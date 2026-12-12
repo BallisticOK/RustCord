@@ -4,22 +4,23 @@ All notable changes to the project ([Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-12
+
+The access-gate bypass now installs on Discord's own early-access Phoenix too, not only PhoeCord's own install; updates land in the right folder; chat-bar buttons wrap correctly; several MessageLogger delete fixes; FakeNitro's HD bypass.
+
 ### Changed
 
 - A release now reaches you with one restart: the "Discord Phoenix (PhoeCord)" shortcut looks for a release when the last check is an hour old (it was a day; at most 5 seconds are spent on the lookup, and a release found is installed in that same start when no Discord is open), and the background proxy looks every hour. The PhoeCord window shows an "Update to X" button in Settings when a downloaded release waits.
 
 ### Fixed
 
+- Discord Phoenix: the access-gate bypass no longer skips Discord's own early-access Phoenix (`%LOCALAPPDATA%\Discord\phoenix-x.y.z`, the client the "Switch to Phoenix" toggle installs). It used to assume that copy's account already had access, so there was nothing to bypass; a live report showed an account blocked by the "No Access" screen on exactly that build, so the hook now always installs, there as everywhere else.
 - An automatic update is installed into the folder of the running PhoeCord (`/D=`), not into a folder an old registry entry names.
-### Fixed
-
 - Discord Phoenix: a long line in the chat input wraps before PhoeCord's chat-bar buttons (the glasses and the bell) as it does before the client's own, instead of running under them. The buttons now take their width in the client's button row.
 - MessageLogger: your own deleted messages are logged again. `ignore_self` was on by default (Vencord's `ignoreSelf` is off), and Vencord's own `ignoreSelf` key from an import was not read. Besides, Phoenix removes a message you delete at once, so the update that shows the kept message was ignored: the kept message now comes back as a new one when Discord confirms the deletion.
 - MessageLogger: your own deleted messages are logged again. `ignore_self` was on by default (Vencord's `ignoreSelf` is off), and Vencord's own `ignoreSelf` key from an import was not read. Besides, Phoenix removes a message you delete at once, so the update that shows the kept message was ignored: the kept message now comes back, silently (@silent, no pings), when Discord confirms the deletion, if it is the newest in its channel; older ones come back with the history.
 - MessageLogger: a message deleted while its DM or channel was not open is kept and put back, as a deleted message, into the history the client loads when you open the channel. DM messages no longer share the cache with servers' messages, so a busy server cannot push them out before they are deleted.
 - MessageLogger's log (`phoecord.log`) now says why a deletion was not logged: not cached, `logDeletes` off, an ephemeral message, or the setting that ignores it (`ignore_self`, `ignore_bots`, `ignoreUsers`, `ignoreChannels`, `ignoreGuilds`).
-### Fixed
-
 - FakeNitro `enableStreamQualityBypass`: the "HD" button of a running stream's tile and popout (the "SD | HD" buttons) is no longer greyed without Nitro. The tile's quality state locks "HD" unless the account has Nitro or the premium check `can_use_hd_stream` allows it; the loader now makes that check answer true (four bytes at its entry, in memory; the exe on disk is never touched), logged as `fake_nitro: enableStreamQualityBypass (HD button) on (rva ...)`. Windows and Linux x86-64; a build where the check is not found or has another shape leaves it off, logged. Not checked on Canary 2.0.101441 yet.
 
 ## [1.0.0] - 2026-12-12

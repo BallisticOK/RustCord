@@ -138,16 +138,11 @@ mod imp {
     /// kept for [`status`]. The search is live (module doc): nothing here depends on
     /// `signatures/*.toml` having an entry for this build.
     pub fn early_install() {
-        // Discord's early-access Phoenix (`Discord\phoenix-x.y.z`, switched on in Discord's own
-        // settings) is the native client for an account Discord let in: it shows no access screen,
-        // so nothing is bypassed there and the client's own check runs untouched.
-        if running_in_early_access() {
-            let _ = STATUS.set(
-                "access_gate hook not installed: Discord's early-access Phoenix (no access screen to pass)"
-                    .into(),
-            );
-            return;
-        }
+        // Used to skip this for Discord's early-access Phoenix (`Discord\phoenix-x.y.z`) on the
+        // assumption that copy's account already had access, so there was no gate to bypass. A
+        // live report (boggymc, 2026-12-12) showed that account blocked on exactly that build, so
+        // the assumption was wrong: the gate is per-account on Discord's side, not tied to which
+        // folder the exe runs from. The hook now always installs.
         let started = Instant::now();
         let line = match std::panic::catch_unwind(try_install) {
             Ok(Ok(rva)) => {
@@ -161,15 +156,6 @@ mod imp {
             Err(_) => "access_gate hook off: the early install panicked".into(),
         };
         let _ = STATUS.set(line);
-    }
-
-    /// Whether this process is the exe of an early-access build folder (`phoenix-x.y.z`).
-    fn running_in_early_access() -> bool {
-        std::env::current_exe().ok().is_some_and(|exe| {
-            exe.parent()
-                .and_then(|d| d.file_name())
-                .is_some_and(|n| crate::version::is_early_access_dir(&n.to_string_lossy()))
-        })
     }
 
     fn try_install() -> Result<u32, String> {
