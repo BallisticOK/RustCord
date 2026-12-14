@@ -209,3 +209,20 @@ jobs:
             build-macos/RustCordInstaller.dmg
             build-windows/RustCordInstallerCli.exe
             build-windows/RustCordInstaller.exe
+
+      - name: Announce the release in Discord
+        run: |
+          [ -z "$DISCORD_WEBHOOK" ] && exit 0
+          jq -n --arg v "$VERSION" --arg role "$ROLE" '{
+              content: "<@&\($role)>",
+              allowed_mentions: { roles: [$role] },
+              embeds: [{
+                  title: "RustCord Installer \($v) is out",
+                  url: "https://rustcord.site/download",
+                  description: "A new installer is ready for Windows, macOS and Linux. Get it at https://rustcord.site/download",
+                  color: 16020150
+              }]
+          }' | curl -sf -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK" || echo "Couldn't post to Discord"
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_UPDATES_WEBHOOK }}
+          ROLE: "1581897158158974976"
