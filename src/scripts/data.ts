@@ -2,8 +2,9 @@ import { PLUGINS_JSON_URL, PLUGIN_READMES_JSON_URL } from "./constants";
 import { fetchJson } from "./fetch";
 import type { PluginData, Trait } from "./types";
 
-export function fetchPlugins() {
-    return fetchJson<PluginData[]>(PLUGINS_JSON_URL);
+export async function fetchPlugins() {
+    const plugins = await fetchJson<PluginData[]>(PLUGINS_JSON_URL);
+    return plugins.filter(p => !p.hidden);
 }
 
 export function fetchPluginReadmes() {

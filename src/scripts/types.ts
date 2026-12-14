@@ -12,6 +12,8 @@ export interface PluginData {
     hasPatches: boolean;
     hasCommands: boolean;
     required: boolean;
+    /** Internal RustCord systems that aren't shown as plugins */
+    hidden?: boolean;
     enabledByDefault: boolean;
     target: "desktop" | "discordDesktop" | "web" | "dev";
     filePath: string;
