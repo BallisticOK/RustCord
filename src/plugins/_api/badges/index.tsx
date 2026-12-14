@@ -29,6 +29,7 @@ import { Text } from "@components/Text";
 import { Devs } from "@utils/constants";
 import { copyWithToast } from "@utils/discord";
 import { Logger } from "@utils/Logger";
+import { RUSTCORD_STICKER, RUSTCORD_STICKER_LARGE } from "@utils/logo";
 import { shouldShowContributorBadge } from "@utils/misc";
 import definePlugin from "@utils/types";
 import { ContextMenuApi, Menu, Modal, openModal, showToast, UserStore } from "@webpack/common";
@@ -38,8 +39,8 @@ const ContributorBadge: ProfileBadge = {
     description: "RustCord Contributor",
     infoLabel: "RustCord",
     rarity: BadgeRarity.MYTHIC,
-    iconSrc: "https://cdn.discordapp.com/emojis/1562267648857997356.webp?size=128",
-    largeIconSrc: "https://cdn.discordapp.com/emojis/1562267648857997356.webp?size=512",
+    iconSrc: RUSTCORD_STICKER,
+    largeIconSrc: RUSTCORD_STICKER_LARGE,
     position: BadgePosition.START,
     shouldShow: ({ userId }) => shouldShowContributorBadge(userId),
     onClick: (_, { userId }) => openContributorModal(UserStore.getUser(userId))
