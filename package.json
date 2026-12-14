@@ -1,0 +1,19 @@
+{
+    "name": "rustcord-bot",
+    "version": "1.0.0",
+    "private": true,
+    "description": "The bot for the RustCord Discord server",
+    "license": "GPL-3.0-or-later",
+    "type": "module",
+    "main": "src/index.js",
+    "scripts": {
+        "start": "node src/index.js",
+        "check": "node --check src/index.js && node scripts/check.js"
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "dependencies": {
+        "discord.js": "^14.28.1"
+    }
+}
