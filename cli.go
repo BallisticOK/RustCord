@@ -578,7 +578,7 @@ func formatDiscordSelectItem(install *DiscordInstall, maxItemWidth, maxDetailWid
 	sep := " - "
 	badge := ""
 	if install.isPatched {
-		badge = " [RustCord Installed]"
+		badge = " [" + install.InstalledMod() + " Installed]"
 	}
 
 	full := branch + sep + install.path + badge
@@ -608,7 +608,7 @@ func formatDiscordSelectItem(install *DiscordInstall, maxItemWidth, maxDetailWid
 
 	details := wrapDetailLine("Path", install.path, maxDetailWidth, nil)
 	if suffixCut {
-		details += "\n" + wrapDetailLine("Status", "RustCord Installed", maxDetailWidth, styleGreen)
+		details += "\n" + wrapDetailLine("Status", install.InstalledMod()+" Installed", maxDetailWidth, styleGreen)
 	}
 
 	return selectItem{

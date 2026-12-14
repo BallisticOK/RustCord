@@ -161,6 +161,8 @@ jobs:
           path: build/*.exe
 
   release:
+    # Only the installer branch publishes; other branches just test that everything builds
+    if: github.ref == 'refs/heads/installer'
     runs-on: ubuntu-latest
     needs: [build-linux, build-mac, build-windows]
 

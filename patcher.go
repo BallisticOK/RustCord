@@ -52,6 +52,11 @@ type DiscordInstall struct {
 	isFlatpak     bool
 	isOpenAsar    *bool
 	relaunchInfo  *RunningDiscord
+
+	// Cached result of InstalledMod, valid while modCheckedFor matches isPatched
+	mod           string
+	modChecked    bool
+	modCheckedFor bool
 }
 
 //region Patch

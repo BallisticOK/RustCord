@@ -985,53 +985,12 @@ func renderHeaderMetadata() g.Widget {
 }
 
 func renderHeader() g.Widget {
-	return g.Custom(func() {
-		iconSize := scaled(76)
-		startPos := imgui.CursorPos()
-		startX := snap(startPos.X)
-		startY := snap(startPos.Y)
-
-		if appIcon != nil {
-			var titleH, metaH float32
-			fontSemiBold(40).style().To(g.Custom(func() {
-				_, titleH = g.CalcTextSize("RustCord Installer")
-			})).Build()
-			var taglineH float32
-			fontRegular(18).style().To(g.Custom(func() {
-				_, taglineH = g.CalcTextSize("Ag")
-			})).Build()
-			fontRegular(18).style().To(g.Custom(func() {
-				_, metaH = g.CalcTextSize("Ag")
-			})).Build()
-
-			stackH := titleH + scaled(8) + taglineH + scaled(4) + metaH + scaled(4)
-			iconY := startY
-			if stackH > iconSize {
-				iconY = snap(startY + (stackH-iconSize)/2)
-			}
-			imgui.SetCursorPos(imgui.Vec2{X: startX, Y: iconY})
-			g.ImageWithRgba(appIcon).Size(iconSize, iconSize).Build()
-
-			imgui.SetCursorPos(imgui.Vec2{X: startX + iconSize + scaled(16), Y: startY})
-		}
-
-		g.Column(
-			fontSemiBold(40).style().
-				SetColor(g.StyleColorText, ThemeAccentPurple).
-				To(g.Label("RustCord Installer")),
-			fontRegular(18).style().
-				SetColor(g.StyleColorText, ThemeAccentBlue).
-				To(g.Label("Your little corner of Discord")),
-			renderHeaderMetadata(),
-		).Build()
-	})
+	return renderHero()
 }
 
 func renderInstallListSection(candidates []any, maxListHeight float32) g.Widget {
 	headingFont := fontSemiBold(28)
 	radioFont := fontSemiBold(20)
-	badgeFont := fontSemiBold(18)
-	pathFont := fontRegular(20)
 
 	return renderAutoHeightCard(
 		"InstallSection",
@@ -1039,8 +998,8 @@ func renderInstallListSection(candidates []any, maxListHeight float32) g.Widget 
 		color.RGBA{},
 		0,
 		0,
-		0,
-		0,
+		scaled(4),
+		scaled(4),
 		scaled(180),
 		maxListHeight,
 		g.Custom(func() {
@@ -1055,13 +1014,13 @@ func renderInstallListSection(candidates []any, maxListHeight float32) g.Widget 
 			headingFont.style().
 				SetColor(g.StyleColorText, ThemeFg1).
 				To(g.Custom(func() {
-					_, titleH = g.CalcTextSize("Select a Discord Install")
+					_, titleH = g.CalcTextSize("Choose your Discord")
 					rowH := titleH
 					if refreshH > rowH {
 						rowH = refreshH
 					}
 					imgui.SetCursorPos(imgui.Vec2{X: startX, Y: snap(startY + (rowH-titleH)/2)})
-					g.Label("Select a Discord Install").Build()
+					g.Label("Choose your Discord").Build()
 				})).Build()
 
 			rowH := titleH
@@ -1077,8 +1036,6 @@ func renderInstallListSection(candidates []any, maxListHeight float32) g.Widget 
 			imgui.SetCursorPos(imgui.Vec2{X: startX, Y: snap(startY + rowH)})
 			imgui.Dummy(imgui.Vec2{X: 0, Y: 0})
 		}),
-		g.Dummy(0, scaled(2)),
-		g.Separator(),
 		g.Dummy(0, scaled(6)),
 
 		&CondWidget{macDiscordScanDenied, func() g.Widget {
@@ -1120,36 +1077,7 @@ func renderInstallListSection(candidates []any, maxListHeight float32) g.Widget 
 			}, nil}
 		}, nil},
 
-		g.RangeBuilder("Discords", discords, func(i int, v any) g.Widget {
-			d := v.(*DiscordInstall)
-			label := branchDisplayName(d.branch)
-
-			items := []alignedRowItem{
-				rowAlignedRadio(label+"##discord_"+strconv.Itoa(i), radioIdx == i, radioFont, makeRadioOnChange(i)),
-			}
-
-			if d.isPatched {
-				items = append(items, rowAlignedLabel("[RustCord Installed]", ThemeAccentGreen, badgeFont))
-			}
-			if d.isOpenAsar != nil && *d.isOpenAsar {
-				items = append(items, rowAlignedLabel("[OpenAsar]", ThemeAccentAqua, badgeFont))
-			}
-			if d.isFlatpak {
-				items = append(items, rowAlignedLabel("[Flatpak]", ThemeAccentBlue, badgeFont))
-			}
-
-			items = append(items, rowAlignedLabel(d.path, ThemeGrey1, pathFont))
-
-			return g.Custom(func() {
-				var rowH float32
-				radioFont.style().To(g.Custom(func() {
-					_, framePadY := g.GetFramePadding()
-					_, textH := g.CalcTextSize("Ag")
-					rowH = textH + framePadY*2
-				})).Build()
-				renderAlignedRow(rowH, scaled(10), items...).Build()
-			})
-		}),
+		renderInstallCards(),
 
 		&CondWidget{showCustomLocation, func() g.Widget {
 			return radioFont.style().To(
@@ -1243,25 +1171,19 @@ func renderInstallListSection(candidates []any, maxListHeight float32) g.Widget 
 
 func renderActionButtons(currentDiscord *DiscordInstall, isOpenAsar bool) g.Widget {
 	return g.Custom(func() {
-		availW, _ := g.GetAvailableRegion()
-		spacingX, _ := g.GetItemSpacing()
-		btnW := snap((availW - spacingX*3) / 4)
-		if btnW < scaled(130) {
-			btnW = scaled(130)
-		}
-		btnH := scaled(52)
-
 		noSelection := !hasValidSelection()
 		waitingGithub := !IsDevInstall && !githubDone.Load()
 		installDisabled := GithubError != nil || waitingGithub || noSelection
 		actionDisabled := noSelection
 
-		installTip := "Patch the selected Discord install with RustCord"
+		label, installTip := primaryActionLabel(currentDiscord)
 		if GithubError != nil {
 			installTip = "Unavailable: failed to fetch RustCord release info from GitHub"
 		} else if waitingGithub {
+			label = "Getting the latest RustCord..."
 			installTip = "Waiting for latest RustCord release info from GitHub..."
 		} else if noSelection {
+			label = "Pick a Discord above"
 			installTip = "Select a Discord installation first"
 		}
 
@@ -1270,28 +1192,74 @@ func renderActionButtons(currentDiscord *DiscordInstall, isOpenAsar bool) g.Widg
 			repairTip = installTip
 		}
 
-		openAsarLabel := Ternary(isOpenAsar, "Uninstall OpenAsar", Ternary(currentDiscord != nil, "Install OpenAsar", "(Un-)Install OpenAsar"))
-		openAsarColor := Ternary(isOpenAsar, ThemeAccentRed, ThemeAccentAqua)
+		uninstallLabel := "Uninstall"
+		uninstallTip := "Remove RustCord from the selected Discord install"
+		if currentDiscord != nil {
+			if mod := currentDiscord.InstalledMod(); mod != "" && mod != ModRustCord {
+				uninstallLabel = "Remove " + Ternary(mod == ModOther, "mod", mod)
+				uninstallTip = "Remove " + mod + " and put Discord back to normal"
+			}
+		}
+
+		openAsarLabel := Ternary(isOpenAsar, "Uninstall OpenAsar", "Install OpenAsar")
 		openAsarTip := Ternary(isOpenAsar, "Restore Discord's original app.asar", "Install OpenAsar for faster startup & performance")
 
-		fontSemiBold(20).style().To(
+		gradientButton("##primary_action", label, scaled(66), installDisabled, installTip, handlePatch).Build()
+		imgui.Dummy(vec(0, scaled(4)))
+
+		availW, _ := g.GetAvailableRegion()
+		spacingX, _ := g.GetItemSpacing()
+		btnW := snap((availW - spacingX*2) / 3)
+		btnH := scaled(42)
+		fontSemiBold(18).style().To(
 			g.Row(
-				accentButton("Install", ThemeAccentPurple, btnW, btnH, installDisabled, installTip, handlePatch),
-				accentButton("Reinstall / Repair", ThemeAccentBlue, btnW, btnH, installDisabled, repairTip, func() {
+				secondaryButton("Repair", btnW, btnH, installDisabled, repairTip, func() {
 					if IsDevInstall {
 						handlePatch()
-					} else {
-						err := InstallLatestBuilds()
-						if err == nil {
-							handlePatch()
-						}
+					} else if err := InstallLatestBuilds(); err == nil {
+						handlePatch()
 					}
 				}),
-				accentButton("Uninstall", ThemeAccentRed, btnW, btnH, actionDisabled, "Remove RustCord from the selected Discord install", handleUnpatch),
-				accentButton(openAsarLabel, openAsarColor, btnW, btnH, actionDisabled, openAsarTip, handleOpenAsar),
+				secondaryButton(uninstallLabel, btnW, btnH, actionDisabled, uninstallTip, handleUnpatch),
+				secondaryButton(openAsarLabel, btnW, btnH, actionDisabled, openAsarTip, handleOpenAsar),
 			),
 		).Build()
 	})
+}
+
+// renderSwapNotice explains what happens when the selected Discord already has another mod.
+func renderSwapNotice(d *DiscordInstall) g.Widget {
+	if d == nil {
+		return g.Dummy(0, 0)
+	}
+	switch d.InstalledMod() {
+	case ModVencord:
+		return g.Column(
+			renderCalloutCard(
+				"SwapNoticeVencord",
+				ThemeAccentYellow,
+				ThemeBgVisualYellow,
+				"Vencord Is Installed",
+				"Press Swap for RustCord and RustCord takes its place. Your Vencord plugins, settings and themes come with you the first time RustCord starts, and Vencord's own files are left untouched as a backup.",
+				nil,
+			),
+			g.Dummy(0, scaled(10)),
+		)
+	case ModEquicord, ModOther:
+		name := Ternary(d.InstalledMod() == ModOther, "Another client mod", d.InstalledMod())
+		return g.Column(
+			renderCalloutCard(
+				"SwapNoticeOther",
+				ThemeAccentOrange,
+				ThemeBgVisualYellow,
+				name+" Is Installed",
+				"Installing RustCord replaces it. Only one client mod can be installed in Discord at a time.",
+				nil,
+			),
+			g.Dummy(0, scaled(10)),
+		)
+	}
+	return g.Dummy(0, 0)
 }
 
 func renderFooter() g.Widget {
@@ -1300,12 +1268,12 @@ func renderFooter() g.Widget {
 	padY := scaled(3)
 
 	items := []alignedRowItem{
-		rowAlignedLink("github.com/BallisticOK/RustCord", "https://github.com/BallisticOK/RustCord", footerFont, padX, padY, func() {
-			g.OpenURL("https://github.com/BallisticOK/RustCord")
+		rowAlignedLink("rustcord.site", "https://rustcord.site", footerFont, padX, padY, func() {
+			g.OpenURL("https://rustcord.site")
 		}),
 		rowAlignedLabel("|", ThemeGrey0, footerFont),
-		rowAlignedLink("Support & FAQ", "https://github.com/BallisticOK/RustCord/issues", footerFont, padX, padY, func() {
-			g.OpenURL("https://github.com/BallisticOK/RustCord/issues")
+		rowAlignedLink("Support & FAQ", "https://rustcord.site/support", footerFont, padX, padY, func() {
+			g.OpenURL("https://rustcord.site/support")
 		}),
 		rowAlignedLabel("|", ThemeGrey0, footerFont),
 		rowAlignedLink("GitHub", RustCordRepoUrl, footerFont, padX, padY, func() {
@@ -1330,6 +1298,9 @@ func renderFooter() g.Widget {
 			rowH = textH + padY*2
 		})).Build()
 		renderAlignedRow(rowH, scaled(6), items...).Build()
+		fontRegular(15).style().
+			SetColor(g.StyleColorText, ThemeGrey1).
+			To(g.Label("Only download RustCord from rustcord.site or github.com/BallisticOK/RustCord. Anything else may be malware.")).Build()
 	})
 }
 
@@ -1352,30 +1323,23 @@ func renderInstaller() g.Widget {
 	}
 
 	return g.Layout{
-		renderCalloutCard(
-			"OfficialDownloadNoticeCard",
-			ThemeAccentYellow,
-			ThemeBgVisualYellow,
-			"Official Download Notice",
-			"GitHub and github.com/BallisticOK/RustCord are the only official places to get RustCord. Any other site claiming to be us is malicious.\n"+
-				"If you downloaded from any other source, delete / uninstall everything immediately, run a malware scan, and change your Discord password.",
-			nil,
-		),
-
-		g.Dummy(0, scaled(16)),
-
 		// Shrink tightly to fit installs, capping at remaining space above the buttons & footer so they never clip.
 		g.Custom(func() {
 			_, availH := g.GetAvailableRegion()
-			reservedBottom := scaled(124) // gap + 52px buttons + spacing + footer
+			reservedBottom := scaled(196) // gap + big button + secondary buttons + footer
+			if currentDiscord != nil && currentDiscord.InstalledMod() != "" && currentDiscord.InstalledMod() != ModRustCord {
+				reservedBottom += scaled(120)
+			}
 			maxListH := availH - reservedBottom
-			if maxListH < scaled(160) {
-				maxListH = scaled(160)
+			if maxListH < scaled(150) {
+				maxListH = scaled(150)
 			}
 			renderInstallListSection(candidates, maxListH).Build()
 		}),
 
-		g.Dummy(0, scaled(18)),
+		g.Dummy(0, scaled(14)),
+
+		renderSwapNotice(currentDiscord),
 
 		renderActionButtons(currentDiscord, isOpenAsar),
 
@@ -1413,6 +1377,7 @@ func loop() {
 
 	g.SingleWindow().
 		Layout(
+			g.Custom(drawBackdrop),
 			fontRegular(20).style().To(
 				renderHeader(),
 				g.Dummy(0, scaled(16)),
