@@ -91,7 +91,11 @@ export function setSession(s: Session | null) {
     else localStorage.removeItem(SESSION_KEY);
 }
 
-export async function api<T = any>(path: string, init: RequestInit & { json?: unknown; } = {}): Promise<T> {
+/** Calls the store API, e.g. api("/me") for /v1/store/me */
+export const api = <T = any>(path: string, init: RequestInit & { json?: unknown; } = {}) => cloudApi<T>(`/v1/store${path}`, init);
+
+/** Calls any Cloud endpoint with the signed-in store session, e.g. cloudApi("/v1/admin/overview") */
+export async function cloudApi<T = any>(path: string, init: RequestInit & { json?: unknown; } = {}): Promise<T> {
     const session = getSession();
     const headers: Record<string, string> = { ...(init.headers as Record<string, string>) };
     if (session) headers.Authorization = `Bearer ${session.token}`;
@@ -100,7 +104,7 @@ export async function api<T = any>(path: string, init: RequestInit & { json?: un
         init.body = JSON.stringify(init.json);
     }
 
-    const res = await fetch(STORE_API + path, { ...init, headers });
+    const res = await fetch(CLOUD_URL + path, { ...init, headers });
     if (res.status === 401) setSession(null);
     if (res.status === 204) return undefined as T;
 
