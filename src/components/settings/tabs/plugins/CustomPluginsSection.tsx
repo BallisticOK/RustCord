@@ -100,7 +100,7 @@ function CustomPluginCard({ entry }: { entry: CustomPluginEntry; }) {
     const error = entry.loadError ?? entry.instance?.error;
 
     return (
-        <Card className={classes(cl("custom-card"), Margins.bottom8)} defaultPadding>
+        <Card className={cl("custom-card")} defaultPadding>
             <div className={cl("custom-header")}>
                 <div>
                     <Heading tag="h4">
@@ -139,8 +139,11 @@ export function CustomPluginsSection() {
 
     if (!CUSTOM_PLUGINS_SUPPORTED) return null;
 
+    const count = entries.length;
+    const running = entries.filter(e => e.instance?.status === "running").length;
+
     return (
-        <Card className={classes(cl("info-card"), Margins.bottom16)} defaultPadding>
+        <Card className={classes(cl("dev-card"), Margins.bottom16)} defaultPadding>
             <FormSwitch
                 title="Plugin Dev Mode"
                 description="Load your own plugins from the RustCord plugins folder. They run in a sandbox and only get the permissions you approve."
@@ -150,17 +153,25 @@ export function CustomPluginsSection() {
             />
 
             {customPlugins.devMode && (
-                <>
-                    <div className={classes(cl("custom-actions"), Margins.top8, Margins.bottom16)}>
+                <div className={cl("dev-body")}>
+                    <div className={cl("dev-toolbar")}>
                         <Button size="small" onClick={() => RustCordNative.customPlugins.openFolder()}>Open plugins folder</Button>
                         <Button size="small" variant="secondary" onClick={() => reloadCustomPlugins()}>Reload plugins</Button>
                         <Button size="small" variant="secondary" onClick={() => RustCordNative.native.openExternal(CUSTOM_PLUGIN_DOCS_URL)}>How to make plugins</Button>
+                        {count > 0 && <span className={cl("dev-count")}>{count} found · {running} running</span>}
                     </div>
 
-                    {entries.length
-                        ? entries.map(entry => <CustomPluginCard key={entry.fileName} entry={entry} />)
-                        : <Paragraph>No plugins yet. Put a file named <code>YourPlugin.plugin.js</code> in the plugins folder and it shows up here.</Paragraph>}
-                </>
+                    {count
+                        ? <div className={cl("dev-list")}>{entries.map(entry => <CustomPluginCard key={entry.fileName} entry={entry} />)}</div>
+                        : (
+                            <div className={cl("dev-empty")}>
+                                <Paragraph>No custom plugins yet.</Paragraph>
+                                <Paragraph className={cl("custom-file")}>
+                                    Put a file named <code>YourPlugin.plugin.js</code> in the plugins folder, then press Reload plugins.
+                                </Paragraph>
+                            </div>
+                        )}
+                </div>
             )}
         </Card>
     );

@@ -59,7 +59,7 @@
 
 .vc-plugins-info-card {
     padding: 1em;
-    height: 8em;
+    min-height: 6em;
     display: flex;
     flex-direction: column;
     gap: 0.25em;
@@ -138,4 +138,50 @@
 
 .vc-plugins-custom-status-stopped {
     color: var(--text-muted);
+}
+
+.vc-plugins-dev-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.vc-plugins-dev-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--background-modifier-accent);
+}
+
+.vc-plugins-dev-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.vc-plugins-dev-count {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.vc-plugins-dev-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vc-plugins-dev-empty {
+    padding: 16px;
+    border: 1px dashed var(--background-modifier-accent);
+    border-radius: 8px;
+    text-align: center;
+}
+
+.vc-plugins-dev-empty code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--background-modifier-accent);
 }

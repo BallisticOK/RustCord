@@ -52,7 +52,7 @@ export const logger = new Logger("PluginSettings", "#a6d189");
 
 function ReloadRequiredCard({ required }: { required: boolean; }) {
     return (
-        <Card variant={required ? "warning" : "normal"} className={cl("info-card")}>
+        <Card variant={required ? "warning" : "normal"} className={classes(cl("info-card"), Margins.bottom16)}>
             {required
                 ? (
                     <>
