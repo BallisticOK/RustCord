@@ -41,7 +41,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 /// The click keys of the buttons: past the other surfaces' bases.
-pub const MEDIA_KEYS: usize = crate::hooks::click::ROUTED_KEYS + (14 << 20);
+pub const MEDIA_KEYS: usize = crate::hooks::click::ROUTED_KEYS + (15 << 20);
 /// How many links the buttons drawn keep at once; an older one's key then means a newer link.
 pub const SLOTS: usize = 512;
 
