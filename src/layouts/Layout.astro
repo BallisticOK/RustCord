@@ -3,6 +3,7 @@ import "normalize.css";
 import "@fontsource-variable/fredoka";
 import "@fontsource-variable/nunito";
 import "@styles/prose.css";
+import "@styles/global.css";
 import Footer from "@components/Footer.astro";
 import NavBar from "@components/NavBar.astro";
 import type { APIContainerComponent } from "discord-api-types/v10";
@@ -13,9 +14,13 @@ export interface Props {
     opengraph?: boolean;
     breadcrumbs?: [name: string, url: string][];
     component?: APIContainerComponent;
+    /** The page lays out its own full-width sections instead of sitting in the page container */
+    full?: boolean;
+    /** No site nav or footer: the page is its own app (the admin dashboard) */
+    bare?: boolean;
 }
 
-const { title, description, opengraph, breadcrumbs, component } = Astro.props;
+const { title, description, opengraph, breadcrumbs, component, full, bare } = Astro.props;
 
 const structuredData = [
     // General website information
@@ -92,7 +97,7 @@ if (Astro.url.pathname === "/") {
 
         <meta name="description" content={description} />
         <meta name="author" content="RustCord and Vencord Contributors" />
-        <meta name="theme-color" content="#fdf3e3" />
+        <meta name="theme-color" content="#120d28" />
 
         {opengraph !== false && (
             <>
@@ -129,27 +134,47 @@ if (Astro.url.pathname === "/") {
             if (options.includes(theme)) document.body.classList.add(theme);
         </script>
 
-        <NavBar />
+        <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 
-        <div>
+        {!bare && <NavBar />}
+
+        <main class={bare ? "page-bare" : full ? "page-full" : "page"}>
             <slot />
-        </div>
+        </main>
 
-        <Footer />
+        {!bare && <Footer />}
+
+        <script>
+            // Fade sections in as they scroll into view
+            const io = new IntersectionObserver(
+                entries => {
+                    for (const e of entries) {
+                        if (e.isIntersecting) {
+                            e.target.classList.add("in");
+                            io.unobserve(e.target);
+                        }
+                    }
+                },
+                { rootMargin: "0px 0px -8% 0px" }
+            );
+            const watch = () => document.querySelectorAll(".reveal:not(.in)").forEach(el => io.observe(el));
+            watch();
+            document.addEventListener("rustcord:rendered", watch);
+        </script>
     </body>
 </html>
 
 <style>
     :root {
         /* Light Theme */
-        --light-bg0: #fffaf2;
-        --light-bg1: #fdf3e3;
-        --light-bg2: #f8ead4;
+        --light-bg0: #fcfaff;
+        --light-bg1: #f5f1ff;
+        --light-bg2: #ece5fb;
         --light-bg3: #ffffff;
         --light-bg4: #f3e6ff;
         --light-bg5: #e9d9ff;
 
-        --light-bgDim: #f8ead4;
+        --light-bgDim: #ece5fb;
 
         --light-bgCurrentWord: #efe2ff;
 
@@ -189,7 +214,7 @@ if (Astro.url.pathname === "/") {
 
         /* Dark Theme */
         --dark-bg0: #17112e;
-        --dark-bg1: #1f1740;
+        --dark-bg1: #1a1336;
         --dark-bg2: #251c4b;
         --dark-bg3: #2c2258;
         --dark-bg4: #34296a;
@@ -403,69 +428,11 @@ if (Astro.url.pathname === "/") {
     }
 
     html {
-        font-family: "Nunito Variable", Nunito, system-ui, sans-serif;
-        font-weight: var(--fontWeightRegular);
-        line-height: 1.5;
-
         color-scheme: dark light;
-    }
-
-    body {
-        --horizontal-margin: 20%;
-
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-
-        min-height: 100vh;
-
-        background-color: var(--bg1);
-        background-image: radial-gradient(var(--dot) 1.4px, transparent 1.6px);
-        background-size: 22px 22px;
-        color: var(--fg0);
-    }
-
-    div {
-        margin: 2em var(--horizontal-margin);
-        height: 100%;
-        flex: 1;
-        position: relative;
-    }
-
-    @media screen and (max-width: 1200px) {
-        body {
-            --horizontal-margin: 5%;
-        }
     }
 </style>
 
 <style is:global>
-    h1,
-    h2,
-    h3,
-    h4,
-    .display {
-        font-family: "Fredoka Variable", Fredoka, "Nunito Variable", sans-serif;
-        letter-spacing: 0;
-        line-height: 1.15;
-    }
-
-    .sticker {
-        background-color: var(--bg3);
-        border: 3px solid var(--ink);
-        border-radius: var(--border-lg);
-        box-shadow: 5px 5px 0 var(--ink);
-    }
-
-    .no-wrap {
-        white-space: nowrap;
-    }
-
-    ::selection {
-        background-color: var(--fg0);
-        color: var(--bg1);
-    }
-
     pre code {
         counter-reset: code-line-number;
         counter-increment: code-line-number 0;
@@ -474,21 +441,21 @@ if (Astro.url.pathname === "/") {
     pre code .line::before {
         content: counter(code-line-number);
         counter-increment: code-line-number;
-
         display: inline-block;
         width: 1rem;
         margin-right: 1.5rem;
         text-align: right;
-
         color: var(--grey0);
-    }
-
-    a {
-        color: var(--accentBlue);
     }
 
     mark {
         background: var(--accentPurple);
         color: var(--bg1);
+        border-radius: 4px;
+        padding: 0 0.15em;
+    }
+
+    .no-wrap {
+        white-space: nowrap;
     }
 </style>

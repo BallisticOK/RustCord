@@ -1,6 +1,7 @@
 ---
 export const prerender = true;
 
+import PageHead from "@components/PageHead.astro";
 import Layout from "@layouts/Layout.astro";
 import { GITHUB_URL } from "@scripts/constants";
 import { fetchOk } from "@scripts/fetch";
@@ -52,8 +53,7 @@ const examples = ["HelloWorld.plugin.js", "CatDetector.plugin.js"];
     description="Make your own RustCord plugins: drop a Name.plugin.js in your plugins folder and go"
     breadcrumbs={[["Docs", "/docs"]]}
 >
-    <h1 class="p-page-title">Make your own plugins 🧩</h1>
-    <p class="p-subtitle">Drop a file in a folder, flick a switch, done!</p>
+    <PageHead eyebrow="Developer docs" title="Make your own plugins" subtitle="Drop a file in a folder, flick a switch, done!" emoji="🧩" />
 
     <div class="docs">
         <aside class="toc">
@@ -90,13 +90,9 @@ const examples = ["HelloWorld.plugin.js", "CatDetector.plugin.js"];
 </Layout>
 
 <style>
-    h1 {
-        color: var(--accentRed);
-    }
-
     .docs {
         display: grid;
-        grid-template-columns: 14rem minmax(0, 1fr);
+        grid-template-columns: 16rem minmax(0, 1fr);
         gap: 2.5rem;
         margin: 0;
     }
@@ -107,14 +103,14 @@ const examples = ["HelloWorld.plugin.js", "CatDetector.plugin.js"];
 
     .toc nav {
         position: sticky;
-        top: 5rem;
-        max-height: calc(100vh - 6rem);
+        top: calc(var(--nav-h) + 1rem);
+        max-height: calc(100vh - var(--nav-h) - 2rem);
         overflow-y: auto;
         padding: 1em;
-        border-radius: var(--border-lg);
-        background-color: var(--bg3);
-        border: 3px solid var(--ink);
-        box-shadow: 4px 4px 0 var(--ink);
+        border-radius: var(--radius-lg);
+        background: var(--glass);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-md);
         font-size: 0.9em;
     }
 
@@ -144,6 +140,17 @@ const examples = ["HelloWorld.plugin.js", "CatDetector.plugin.js"];
 
     .guide {
         min-width: 0;
+        max-width: 92ch;
+        padding: clamp(1.2rem, 3vw, 2.5rem);
+        border-radius: var(--radius-xl);
+        background: var(--glass);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-md);
+        backdrop-filter: blur(16px);
+    }
+
+    .guide > :global(:first-child) {
+        margin-top: 0;
     }
 
     .guide :global(h2) {
@@ -179,8 +186,8 @@ const examples = ["HelloWorld.plugin.js", "CatDetector.plugin.js"];
     .guide :global(pre) {
         padding: 1em;
         border-radius: var(--border-md);
-        background-color: var(--bg3);
-        border: 2px solid var(--ink);
+        background: var(--glass);
+        border: 1px solid var(--line);
         overflow-x: auto;
         font-size: 0.9em;
         line-height: 1.5;
@@ -219,17 +226,17 @@ const examples = ["HelloWorld.plugin.js", "CatDetector.plugin.js"];
         margin: 1em 0;
         padding: 0.5em 1em;
         border-left: 4px solid var(--accentPurple);
-        background-color: var(--bg3);
+        background: var(--glass);
         border-radius: 0 var(--border-sm) var(--border-sm) 0;
     }
 
     .examples {
         margin-top: 2em;
         padding: 1.25em;
-        border-radius: var(--border-lg);
+        border-radius: var(--radius-lg);
         background-color: color-mix(in srgb, var(--accentYellow) 16%, var(--bg3));
-        border: 3px solid var(--ink);
-        box-shadow: 5px 5px 0 var(--ink);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-md);
         transform: rotate(-0.4deg);
     }
 
@@ -246,12 +253,12 @@ const examples = ["HelloWorld.plugin.js", "CatDetector.plugin.js"];
     .example {
         padding: 0.6em 1.2em;
         border-radius: 999px;
-        background-color: var(--bg3);
+        background: var(--glass);
         color: var(--fg0);
         text-decoration: none;
         font-weight: 600;
-        border: 2px solid var(--ink);
-        box-shadow: 3px 3px 0 var(--ink);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-md);
     }
 
     .example:hover {

@@ -2,695 +2,340 @@
 export const prerender = true;
 
 import "@styles/store.css";
+import "@styles/admin.css";
 
+import OptimizedImage from "@components/OptimizedImage.astro";
+import ThemeToggle from "@components/ThemeToggle.svelte";
 import Layout from "@layouts/Layout.astro";
-import { PLUGINS_JSON_URL } from "@scripts/constants";
+import { fetchPlugins } from "@scripts/data";
+
+const nav: [group: string, items: [id: string, label: string, icon: string][]][] = [
+    ["Dashboard", [["overview", "Overview", "🏠"], ["analytics", "Analytics", "📈"]]],
+    ["Community", [["store", "Store review", "🛍️"], ["users", "Users", "👥"], ["bans", "Bans", "🚫"]]],
+    ["Engage", [["announcements", "Announcements", "📣"], ["badges", "Badges", "🏅"], ["discord", "Discord", "💬"]]],
+    ["Control", [["killswitch", "Kill switch", "🧯"], ["switches", "Feature switches", "🎛️"], ["system", "System health", "🩺"], ["audit", "Audit log", "📜"]]]
+];
+
+// GitHub release files have no CORS headers, so the plugin list is baked in at build time
+const pluginNames = (await fetchPlugins()).filter(p => !p.required).map(p => p.name).sort();
 ---
 
-<Layout title="Admin" description="RustCord admin panel" breadcrumbs={[["Admin", "/admin"]]}>
-    <h1 class="p-page-title">Admin panel</h1>
-    <p class="p-subtitle">Everything RustCord, in one place 🛠️</p>
+<Layout title="Admin" description="RustCord admin dashboard" bare>
+    <div id="gate" class="gate" hidden></div>
 
-    <div id="gate"></div>
+    <div id="app" class="app" hidden data-plugins={JSON.stringify(pluginNames)}>
+        <aside class="sidebar" id="sidebar">
+            <a class="sb-brand" href="/">
+                <OptimizedImage src="/assets/logo-nav" class="sb-logo" alt="" />
+                <span><b>RustCord</b><small>Admin</small></span>
+            </a>
 
-    <div id="panel" hidden data-plugins-url={PLUGINS_JSON_URL}>
-        <nav class="tabs" id="tabs">
-            <a href="#overview">Overview</a>
-            <a href="#store">Store <span id="store-count"></span></a>
-            <a href="#users">Users &amp; bans</a>
-            <a href="#badges">Badges</a>
-            <a href="#announcements">Announcements</a>
-            <a href="#killswitch">Kill switch</a>
-            <a href="#discord">Discord</a>
-        </nav>
+            <nav class="sb-nav">
+                {nav.map(([group, items]) => (
+                    <div class="sb-group">
+                        <span class="sb-label">{group}</span>
+                        {items.map(([id, label, icon]) => (
+                            <a href={`#${id}`} data-nav={id}>
+                                <span class="sb-icon">{icon}</span>
+                                <span class="sb-text">{label}</span>
+                                <span class="sb-badge" id={`badge-${id}`} hidden></span>
+                            </a>
+                        ))}
+                    </div>
+                ))}
+            </nav>
 
-        <section data-tab="overview">
-            <div id="warnings"></div>
-            <div id="tiles" class="tiles"></div>
-            <h3>Versions in use</h3>
-            <div id="versions" class="muted"></div>
-        </section>
-
-        <section data-tab="store" hidden>
-            <h2>Waiting for review</h2>
-            <div id="pending"></div>
-            <h2>In the store</h2>
-            <div id="live" class="store-grid"></div>
-            <h2>Turned down or taken down</h2>
-            <div id="other" class="store-grid"></div>
-        </section>
-
-        <section data-tab="users" hidden>
-            <h2>Look someone up</h2>
-            <form id="lookup" class="store-bar">
-                <input id="lookup-id" class="store-input" placeholder="Discord user id" inputmode="numeric" />
-                <button class="btn btn-primary">Look up</button>
-            </form>
-            <div id="user"></div>
-            <h2>Banned</h2>
-            <p class="muted">Banned people can't sign in to Cloud or the store, and don't show a RustCord badge.</p>
-            <div id="bans" class="store-grid"></div>
-        </section>
-
-        <section data-tab="badges" hidden>
-            <h2>Custom badges</h2>
-            <p class="muted">
-                Shown on profiles to everyone using RustCord. Host the image on <code>rustcord.site</code> or
-                <code>cdn.discordapp.com</code>; Discord blocks images from other sites. A square PNG, WebP or GIF works best.
-            </p>
-            <div id="badge-list"></div>
-            <div class="store-bar">
-                <button id="badge-add" class="btn">Add a badge</button>
-                <button id="badge-save" class="btn btn-primary">Save badges</button>
+            <div class="sb-foot">
+                <div class="sb-me">
+                    <img id="me-avatar" alt="" />
+                    <span><b id="me-name"></b><small>Owner</small></span>
+                </div>
+                <div class="sb-foot-actions">
+                    <a class="btn btn-sm btn-ghost" href="/" title="Back to the website">↩ Site</a>
+                    <span class="sb-theme btn btn-sm btn-ghost">
+                        <ThemeToggle client:load>
+                            <span slot="light">☀️ Light</span>
+                            <span slot="dark">🌙 Dark</span>
+                        </ThemeToggle>
+                    </span>
+                    <button id="sign-out" class="btn btn-sm btn-ghost">Sign out</button>
+                </div>
             </div>
-        </section>
+        </aside>
 
-        <section data-tab="announcements" hidden>
-            <h2>Announcements in RustCord</h2>
-            <p class="muted">
-                Everyone sees each announcement once, within 30 minutes. <strong>Info</strong> shows a notification,
-                <strong>Important</strong> a pop-up. Switch one off to stop showing it to people who haven't seen it yet.
-            </p>
-            <div id="notice-list"></div>
-            <div class="store-bar">
-                <button id="notice-add" class="btn">New announcement</button>
-                <button id="notice-save" class="btn btn-primary">Save announcements</button>
+        <div class="main">
+            <header class="topbar">
+                <button class="icon-btn" id="sb-toggle" aria-label="Toggle menu">☰</button>
+                <div class="tb-title">
+                    <span class="tb-crumb" id="tb-crumb">Dashboard</span>
+                    <h1 id="tb-title">Overview</h1>
+                </div>
+                <button class="tb-search" id="open-palette">
+                    <span>🔍 Jump to anything or look up a user…</span>
+                    <kbd>Ctrl K</kbd>
+                </button>
+                <div class="tb-actions">
+                    <span class="tb-updated" id="tb-updated"></span>
+                    <button class="btn btn-sm" id="refresh">⟳ Refresh</button>
+                </div>
+            </header>
+
+            <div class="content">
+                <!-- OVERVIEW -->
+                <section data-view="overview">
+                    <div id="alerts" class="alerts"></div>
+                    <div class="kpis" id="kpis"></div>
+                    <div class="dash-grid">
+                        <div class="panel span-2">
+                            <div class="panel-head">
+                                <h2>Growth</h2>
+                                <div class="seg" id="growth-metric">
+                                    <button data-m="installs" class="on">Installs</button>
+                                    <button data-m="cloudAccounts">Accounts</button>
+                                    <button data-m="badges">Badges</button>
+                                    <button data-m="storeInstalls">Store installs</button>
+                                </div>
+                            </div>
+                            <div id="growth-chart"></div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-head"><h2>Needs attention</h2></div>
+                            <div id="attention" class="attention"></div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-head"><h2>Versions in use</h2></div>
+                            <div id="versions"></div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-head"><h2>Live status</h2><a href="#system" class="panel-link">Details →</a></div>
+                            <div id="status-mini" class="status-list"></div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-head"><h2>Recent activity</h2><a href="#audit" class="panel-link">All →</a></div>
+                            <div id="recent" class="feed"></div>
+                        </div>
+                        <div class="panel span-2">
+                            <div class="panel-head"><h2>Top plugins</h2><a href="#analytics" class="panel-link">Analytics →</a></div>
+                            <div id="top-plugins" class="bars"></div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-head"><h2>Quick actions</h2></div>
+                            <div class="quick">
+                                <a href="#store" class="quick-btn"><span>🛍️</span>Review the store</a>
+                                <a href="#announcements" class="quick-btn"><span>📣</span>New announcement</a>
+                                <a href="#discord" class="quick-btn"><span>💬</span>Post to Discord</a>
+                                <a href="#badges" class="quick-btn"><span>🏅</span>Give a badge</a>
+                                <a href="#killswitch" class="quick-btn"><span>🧯</span>Kill a plugin</a>
+                                <a href="#switches" class="quick-btn"><span>🎛️</span>Pause something</a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ANALYTICS -->
+                <section data-view="analytics" hidden>
+                    <div class="kpis" id="an-kpis"></div>
+                    <div class="dash-grid">
+                        <div class="panel span-3">
+                            <div class="panel-head"><h2>Everything over time</h2><span class="muted">daily, last 120 days</span></div>
+                            <div id="an-chart"></div>
+                        </div>
+                        <div class="panel span-2">
+                            <div class="panel-head">
+                                <h2>Plugin popularity</h2>
+                                <input id="an-search" class="input input-sm" placeholder="Filter plugins…" />
+                            </div>
+                            <div id="an-plugins"></div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-head"><h2>Versions</h2></div>
+                            <div id="an-versions"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- STORE -->
+                <section data-view="store" hidden>
+                    <div class="toolbar">
+                        <div class="seg" id="store-filter">
+                            <button data-f="pending" class="on">Waiting <span id="sf-pending"></span></button>
+                            <button data-f="live">Live <span id="sf-live"></span></button>
+                            <button data-f="other">Turned down <span id="sf-other"></span></button>
+                        </div>
+                        <input id="store-search" class="input grow" placeholder="Search by name, id or author…" />
+                    </div>
+                    <div id="store-list" class="review-list"></div>
+                </section>
+
+                <!-- USERS -->
+                <section data-view="users" hidden>
+                    <div class="toolbar">
+                        <input id="user-search" class="input grow" placeholder="Search by name or Discord id…" />
+                        <div class="seg" id="user-filter">
+                            <button data-f="all" class="on">All</button>
+                            <button data-f="badge">Badge</button>
+                            <button data-f="vencord">From Vencord</button>
+                            <button data-f="authors">Store authors</button>
+                            <button data-f="banned">Banned</button>
+                        </div>
+                        <form id="lookup" class="lookup">
+                            <input id="lookup-id" class="input" placeholder="Look up any id" inputmode="numeric" />
+                            <button class="btn btn-primary">Look up</button>
+                        </form>
+                    </div>
+                    <p class="hint">
+                        Everyone Cloud knows by Discord id: website sign-ins, badge holders, store authors and bans. Cloud
+                        accounts are stored under hashed ids on purpose, so look those up by id.
+                    </p>
+                    <div id="users-table"></div>
+                </section>
+
+                <!-- BANS -->
+                <section data-view="bans" hidden>
+                    <div class="toolbar">
+                        <form id="ban-form" class="lookup grow">
+                            <input id="ban-id" class="input" placeholder="Discord user id to ban" inputmode="numeric" />
+                            <input id="ban-reason" class="input grow" placeholder="Reason (only you see it)" />
+                            <button class="btn btn-bad">Ban…</button>
+                        </form>
+                    </div>
+                    <p class="hint">Banned people can't sign in to Cloud or the store, and don't show a RustCord badge.</p>
+                    <div id="bans-table"></div>
+                </section>
+
+                <!-- ANNOUNCEMENTS -->
+                <section data-view="announcements" hidden>
+                    <div class="toolbar">
+                        <p class="hint inline grow">
+                            Everyone sees each one once, within 30 minutes. <b>Info</b> is a notification, <b>Important</b> a pop-up.
+                        </p>
+                        <button id="notice-add" class="btn">＋ New</button>
+                        <button id="notice-save" class="btn btn-primary">Save &amp; publish</button>
+                    </div>
+                    <div id="notice-list" class="editor-list"></div>
+                </section>
+
+                <!-- BADGES -->
+                <section data-view="badges" hidden>
+                    <div class="toolbar">
+                        <p class="hint inline grow">
+                            Shown on profiles to everyone using RustCord. Host images on <code>rustcord.site</code> or
+                            <code>cdn.discordapp.com</code>.
+                        </p>
+                        <button id="badge-add" class="btn">＋ New badge</button>
+                        <button id="badge-save" class="btn btn-primary">Save badges</button>
+                    </div>
+                    <div id="badge-list" class="badge-grid"></div>
+                </section>
+
+                <!-- DISCORD -->
+                <section data-view="discord" hidden>
+                    <div class="dash-grid">
+                        <div class="panel span-2">
+                            <div class="panel-head"><h2>Post as the bot</h2></div>
+                            <form id="post" class="form-grid">
+                                <label>Channel<select id="post-channel" class="input"></select></label>
+                                <label>Ping<select id="post-ping" class="input"><option value="">Nobody</option></select></label>
+                                <label class="full">Title<input id="post-title" class="input" maxlength="250" /></label>
+                                <label class="full">Message<textarea id="post-body" class="input" rows="7" maxlength="4000" placeholder="Discord markdown works"></textarea></label>
+                                <label class="full">Link<input id="post-link" class="input" placeholder="https:// (optional)" /></label>
+                                <div class="full"><button class="btn btn-primary">Post to Discord</button></div>
+                            </form>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-head"><h2>Preview</h2></div>
+                            <div class="dc-preview">
+                                <div class="dc-msg">
+                                    <OptimizedImage src="/assets/rustcord-app" class="dc-av" alt="" />
+                                    <div class="dc-main">
+                                        <div class="dc-name">RustCord <span class="dc-bot">APP</span> <small>Today</small></div>
+                                        <div id="pv-ping" class="dc-ping" hidden></div>
+                                        <div class="dc-embed">
+                                            <div id="pv-title" class="dc-title">Title</div>
+                                            <div id="pv-body" class="dc-body">Your message shows up here.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="guild-card" class="guild-card"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- KILL SWITCH -->
+                <section data-view="killswitch" hidden>
+                    <div class="callout" style="--tone:var(--accentRed);margin-bottom:1.25rem">
+                        <span>🧯</span>
+                        <div>
+                            Switches a plugin off for every RustCord user, for example after a Discord update breaks it.
+                            People see your reason, and it turns back on by itself when you remove it here.
+                        </div>
+                    </div>
+                    <div class="dash-grid two-col">
+                        <div class="panel">
+                            <div class="panel-head"><h2>Built-in plugins</h2></div>
+                            <form id="kill-plugin-form" class="lookup">
+                                <input id="kill-plugin-name" class="input" list="plugin-names" placeholder="Plugin name" />
+                                <datalist id="plugin-names"></datalist>
+                                <input id="kill-plugin-reason" class="input grow" placeholder="Why (shown to users)" />
+                                <button class="btn">Add</button>
+                            </form>
+                            <div id="kill-plugins" class="kill-list"></div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-head"><h2>Store plugins</h2></div>
+                            <form id="kill-store-form" class="lookup">
+                                <input id="kill-store-id" class="input" list="store-ids" placeholder="Store id" />
+                                <datalist id="store-ids"></datalist>
+                                <input id="kill-store-reason" class="input grow" placeholder="Why (shown to users)" />
+                                <button class="btn">Add</button>
+                            </form>
+                            <div id="kill-store" class="kill-list"></div>
+                        </div>
+                    </div>
+                    <div class="save-bar"><button id="kill-save" class="btn btn-primary">Save kill switch</button></div>
+                </section>
+
+                <!-- FEATURE SWITCHES -->
+                <section data-view="switches" hidden>
+                    <div class="panel narrow">
+                        <div class="panel-head"><h2>Feature switches</h2></div>
+                        <p class="hint">Pause parts of RustCord Cloud without redeploying. Everything else keeps working.</p>
+                        <div id="flags" class="flags"></div>
+                        <label class="field-label">Message shown while something is paused
+                            <input id="flag-note" class="input" maxlength="200" placeholder="e.g. Back in an hour, sorting out spam" />
+                        </label>
+                        <div class="save-bar"><button id="flags-save" class="btn btn-primary">Save switches</button></div>
+                    </div>
+                </section>
+
+                <!-- SYSTEM -->
+                <section data-view="system" hidden>
+                    <div id="system" class="dash-grid"></div>
+                </section>
+
+                <!-- AUDIT -->
+                <section data-view="audit" hidden>
+                    <div class="toolbar">
+                        <input id="audit-search" class="input grow" placeholder="Filter actions…" />
+                    </div>
+                    <div id="audit-table"></div>
+                </section>
             </div>
-        </section>
+        </div>
+    </div>
 
-        <section data-tab="killswitch" hidden>
-            <h2>Kill switch</h2>
-            <p class="muted">
-                Switches a plugin off for everyone, for example after a Discord update breaks it. People are told why, and
-                it turns back on by itself when you take it off this list. Plugins that patch Discord are fully off after a
-                restart.
-            </p>
-            <h3>Built-in plugins</h3>
-            <div id="kill-plugins"></div>
-            <form id="kill-plugin-form" class="store-bar">
-                <input id="kill-plugin-name" class="store-input" list="plugin-names" placeholder="Plugin name" />
-                <datalist id="plugin-names"></datalist>
-                <input id="kill-plugin-reason" class="store-input" placeholder="Why (shown to users)" />
-                <button class="btn">Add</button>
-            </form>
-            <h3>Store plugins</h3>
-            <div id="kill-store"></div>
-            <form id="kill-store-form" class="store-bar">
-                <input id="kill-store-id" class="store-input" list="store-ids" placeholder="Store id" />
-                <datalist id="store-ids"></datalist>
-                <input id="kill-store-reason" class="store-input" placeholder="Why (shown to users)" />
-                <button class="btn">Add</button>
-            </form>
-            <button id="kill-save" class="btn btn-primary">Save kill switch</button>
-        </section>
+    <div id="drawer-back" class="drawer-back" hidden></div>
+    <aside id="drawer" class="drawer" aria-hidden="true"></aside>
 
-        <section data-tab="discord" hidden>
-            <h2>Post to the Discord server</h2>
-            <p class="muted">Posts as the RustCord bot.</p>
-            <form id="post" class="post-form">
-                <label>Channel <select id="post-channel" class="store-select"></select></label>
-                <label>Ping <select id="post-ping" class="store-select"><option value="">Nobody</option></select></label>
-                <input id="post-title" class="store-input" placeholder="Title" maxlength="250" />
-                <textarea id="post-body" class="store-textarea" style="font-family:inherit" placeholder="Message (Discord markdown works)" maxlength="4000"></textarea>
-                <input id="post-link" class="store-input" placeholder="Link (optional, https://)" />
-                <div><button class="btn btn-primary">Post</button></div>
-                <div id="post-result"></div>
-            </form>
-        </section>
-
-        <p class="muted" style="margin-top:3em"><button id="sign-out" class="btn">Sign out</button></p>
+    <div id="palette" class="palette-back" hidden>
+        <div class="palette">
+            <input id="palette-input" class="palette-input" placeholder="Type a page, plugin, store id or Discord user id…" />
+            <div id="palette-list" class="palette-list"></div>
+        </div>
     </div>
 </Layout>
 
 <script>
-    import { api, cloudApi, fmtDate, fmtSize, getSession, h, permissionChips, signIn, signOut, type StoreItem } from "@scripts/store";
-
-    const $ = (id: string) => document.getElementById(id)!;
-    const val = (id: string) => ($(id) as HTMLInputElement).value.trim();
-    const adminApi = <T = any>(path: string, init?: Parameters<typeof cloudApi>[1]) => cloudApi<T>(`/v1/admin${path}`, init);
-    const session = getSession();
-
-    const say = (target: string, text: string, good = false) =>
-        $(target).replaceChildren(h("div", { class: `notice ${good ? "notice-good" : "notice-error"}` }, text));
-
-    function flash(text: string) {
-        const el = h("div", { class: "toast" }, text);
-        document.body.append(el);
-        setTimeout(() => el.remove(), 2500);
-    }
-
-    async function run<T>(fn: () => Promise<T>, done?: string) {
-        try {
-            const r = await fn();
-            if (done) flash(done);
-            return r;
-        } catch (e: any) {
-            alert(e.message);
-        }
-    }
-
-    // #region tabs
-    function showTab() {
-        const tab = (location.hash.slice(1) || "overview").split("/")[0];
-        document.querySelectorAll<HTMLElement>("[data-tab]").forEach(s => (s.hidden = s.dataset.tab !== tab));
-        document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === `#${tab}`));
-    }
-    addEventListener("hashchange", showTab);
-    // #endregion
-
-    // #region overview
-    async function loadOverview() {
-        const o = await adminApi("/overview");
-        const tile = (n: unknown, label: string, href?: string) =>
-            h(href ? "a" : "div", { class: "tile", href }, h("span", { class: "big" }, String(n)), h("span", null, label));
-        $("tiles").replaceChildren(
-            tile(o.activeInstalls, "active installs (30 days, opt-in)"),
-            tile(o.cloudAccounts, "Cloud accounts"),
-            tile(o.badgeUsers, "showing the RustCord badge"),
-            tile(o.vencordBadges, "switched from Vencord"),
-            tile(o.store.pending, "store submissions waiting", "#store"),
-            tile(o.store.live, "in the store", "#store"),
-            tile(o.bans, "banned", "#users"),
-            tile(o.killed, "switched off remotely", "#killswitch"),
-            tile(o.activeNotices, "announcements showing", "#announcements")
-        );
-        $("store-count").textContent = o.store.pending ? `(${o.store.pending})` : "";
-
-        const warn: string[] = [];
-        if (!o.botConnected) warn.push("BOT_TOKEN isn't set on the server, so store posts and the Discord tab won't work.");
-        if (!o.signing) warn.push("STORE_SIGNING_KEY isn't set, so nothing can be approved.");
-        $("warnings").replaceChildren(...warn.map(w => h("div", { class: "notice notice-error" }, w)));
-
-        const versions = Object.entries(o.versions as Record<string, number>).sort((a, b) => b[1] - a[1]);
-        $("versions").textContent = versions.length ? versions.map(([v, n]) => `${v || "unknown"}: ${n}`).join(" · ") : "No stats yet.";
-
-        $("post-channel").replaceChildren(...(o.channels as string[]).sort().map(c => h("option", { value: c }, `#${c}`)));
-        $("post-ping").replaceChildren(h("option", { value: "" }, "Nobody"), ...(o.pings as string[]).sort().map(p => h("option", { value: p }, `@${p} pings`)));
-    }
-    // #endregion
-
-    // #region store review
-    async function review(item: StoreItem, action: "approve" | "reject" | "remove", note = "") {
-        await run(() => api(`/admin/${item.id}/${action}`, { method: "POST", json: { note } }), "Done");
-        loadStore();
-        loadOverview();
-    }
-
-    function reviewCard(item: StoreItem) {
-        const p = item.pending!;
-        const note = h("textarea", { class: "store-textarea", style: "min-height:3em;font-family:inherit", placeholder: "Note for the author (shown on their submit page)" }) as HTMLTextAreaElement;
-        const what = item.live ? `update ${item.live.meta.version} → ${p.meta.version}` : "new";
-        return h("article", { class: "store-card", id: `store/${item.id}`, style: "margin-bottom:1.5em" },
-            h("div", { class: "card-head" },
-                h("img", { src: item.author.avatar, alt: "" }),
-                h("div", null,
-                    h("h3", null, `${p.meta.name} v${p.meta.version}`),
-                    h("span", { class: "muted" }, `${item.kind} · ${what} · by ${item.author.name} (${item.author.id}) · ${fmtSize(p.size)} · ${fmtDate(p.at)}`)
-                )
-            ),
-            h("p", null, p.meta.description),
-            item.kind === "plugin"
-                ? (p.meta.permissions.length || p.meta.network.length ? permissionChips(p.meta.permissions, p.meta.network) : h("span", { class: "muted" }, "No permissions"))
-                : null,
-            p.notes ? h("div", { class: "notice" }, h("strong", null, "Author's notes: "), p.notes) : null,
-            h("pre", { class: "code" }, item.pendingCode ?? ""),
-            item.liveCode ? h("details", null, h("summary", null, `Current live version (v${item.live!.meta.version})`), h("pre", { class: "code" }, item.liveCode)) : null,
-            note,
-            h("div", { class: "card-foot" },
-                h("button", { class: "btn btn-good", onclick: () => review(item, "approve", note.value) }, "Approve and sign"),
-                h("button", {
-                    class: "btn btn-bad",
-                    onclick: () => {
-                        if (!note.value.trim() && !confirm("Turn it down without a note? A short reason helps the author fix it.")) return;
-                        review(item, "reject", note.value);
-                    }
-                }, "Turn down"),
-                h("button", { class: "btn", onclick: () => lookup(item.author.id) }, "View author")
-            )
-        );
-    }
-
-    function smallCard(item: StoreItem) {
-        const meta = (item.live ?? item.pending)?.meta;
-        return h("article", { class: "store-card", id: `store/${item.id}` },
-            h("div", { class: "card-head" },
-                h("img", { src: item.author.avatar, alt: "" }),
-                h("div", null,
-                    h("h3", null, meta?.name ?? item.id),
-                    h("span", { class: "muted" }, `${item.kind} · ${item.id} · by ${item.author.name}${item.live ? ` · v${item.live.meta.version}` : ""}`)
-                )
-            ),
-            h("div", { class: "card-foot" }, h("span", { class: `status status-${item.status}` }, item.status)),
-            item.reviewNote ? h("p", { class: "muted" }, `Note: ${item.reviewNote}`) : null,
-            h("div", { class: "card-foot" },
-                item.live ? h("button", {
-                    class: "btn",
-                    onclick: () => {
-                        const reason = prompt("Why is it being taken down? The author sees this.");
-                        if (reason !== null) review(item, "remove", reason);
-                    }
-                }, "Take down") : null,
-                item.live && item.kind === "plugin" ? h("button", {
-                    class: "btn",
-                    onclick: () => {
-                        killStore[item.id] = "Pulled while it's being looked at";
-                        renderKill();
-                        location.hash = "killswitch";
-                    }
-                }, "Kill switch") : null,
-                h("button", { class: "btn", onclick: () => lookup(item.author.id) }, "Author"),
-                h("button", {
-                    class: "btn btn-bad",
-                    onclick: async () => {
-                        if (!confirm(`Delete ${meta?.name ?? item.id} completely? This can't be undone.`)) return;
-                        await run(() => api(`/admin/${item.id}`, { method: "DELETE" }), "Deleted");
-                        loadStore();
-                    }
-                }, "Delete")
-            )
-        );
-    }
-
-    async function loadStore() {
-        const { items } = await api<{ items: StoreItem[]; }>("/admin/items");
-        const pending = items.filter(i => i.pending);
-        $("pending").replaceChildren(...(pending.length ? pending.map(reviewCard) : [h("div", { class: "empty" }, "All caught up! 🎉")]));
-        const live = items.filter(i => i.live && !i.pending);
-        $("live").replaceChildren(...(live.length ? live.map(smallCard) : [h("div", { class: "empty" }, "Nothing approved yet.")]));
-        const other = items.filter(i => !i.live && !i.pending);
-        $("other").replaceChildren(...(other.length ? other.map(smallCard) : [h("div", { class: "empty" }, "None.")]));
-        $("store-ids").replaceChildren(...items.filter(i => i.kind === "plugin").map(i => h("option", { value: i.id })));
-    }
-    // #endregion
-
-    // #region users and bans
-    async function lookup(id: string) {
-        location.hash = "users";
-        ($("lookup-id") as HTMLInputElement).value = id;
-        let u: any;
-        try {
-            u = await adminApi(`/users/${encodeURIComponent(id)}`);
-        } catch (e: any) {
-            return say("user", e.message);
-        }
-
-        const when = (v: unknown) => (v ? `yes, last ${fmtDate(Number(v))}` : "no");
-        const rows: [string, string][] = [
-            ["Cloud account", u.cloudAccount ? "yes" : "no"],
-            ["Settings sync", when(u.settingsWritten)],
-            ["Full backup", when(u.blobs?.backup)],
-            ["Synced drafts", when(u.blobs?.drafts)],
-            ["RustCord badge", u.badge ? (u.badge === "v" ? "yes, switched from Vencord" : "yes") : "no"],
-            ["Custom badges", u.customBadges.length ? u.customBadges.join(", ") : "none"],
-            ["Store items", u.storeItems.length ? u.storeItems.map((i: any) => `${i.name} (${i.status})`).join(", ") : "none"]
-        ];
-        const reason = h("input", { class: "store-input", placeholder: "Ban reason (only you see it)" }) as HTMLInputElement;
-        const erase = h("input", { type: "checkbox" }) as HTMLInputElement;
-        const takeDown = h("input", { type: "checkbox", checked: true }) as HTMLInputElement;
-
-        $("user").replaceChildren(h("article", { class: "store-card" },
-            h("h3", null, `User ${u.id}${u.owner ? " (you)" : ""}`),
-            u.ban ? h("div", { class: "notice notice-error" }, `Banned ${fmtDate(u.ban.at)}${u.ban.reason ? `: ${u.ban.reason}` : ""}`) : null,
-            h("table", { class: "facts" }, ...rows.map(([k, v]) => h("tr", null, h("th", null, k), h("td", null, v)))),
-            h("div", { class: "card-foot" },
-                u.badge ? h("button", {
-                    class: "btn",
-                    onclick: async () => {
-                        await run(() => adminApi(`/users/${u.id}/badge`, { method: "DELETE" }), "Badge removed");
-                        lookup(u.id);
-                    }
-                }, "Remove badge") : null,
-                u.cloudAccount ? h("button", {
-                    class: "btn btn-bad",
-                    onclick: async () => {
-                        if (!confirm("Erase this person's Cloud account and everything in it? They can sign in again afterwards unless they're banned.")) return;
-                        await run(() => adminApi(`/users/${u.id}/data`, { method: "DELETE" }), "Cloud data erased");
-                        lookup(u.id);
-                    }
-                }, "Erase Cloud data") : null,
-                u.ban ? h("button", {
-                    class: "btn btn-good",
-                    onclick: async () => {
-                        await run(() => adminApi(`/bans/${u.id}`, { method: "DELETE" }), "Unbanned");
-                        lookup(u.id);
-                        loadBans();
-                    }
-                }, "Unban") : null
-            ),
-            !u.ban && !u.owner ? h("div", { class: "ban-box" },
-                h("h4", null, "Ban"),
-                reason,
-                h("label", null, takeDown, " Take down their store items"),
-                h("label", null, erase, " Also erase their Cloud data"),
-                h("div", null, h("button", {
-                    class: "btn btn-bad",
-                    onclick: async () => {
-                        if (!confirm(`Ban ${u.id} from RustCord Cloud, the store and badges?`)) return;
-                        await run(() => adminApi(`/bans/${u.id}`, { method: "PUT", json: { reason: reason.value, eraseData: erase.checked, takeDown: takeDown.checked } }), "Banned");
-                        lookup(u.id);
-                        loadBans();
-                        loadStore();
-                    }
-                }, "Ban"))
-            ) : null
-        ));
-    }
-
-    $("lookup").addEventListener("submit", e => {
-        e.preventDefault();
-        if (val("lookup-id")) lookup(val("lookup-id"));
-    });
-
-    async function loadBans() {
-        const bans = await adminApi<{ id: string; reason: string; at: number; }[]>("/bans");
-        $("bans").replaceChildren(...(bans.length
-            ? bans.sort((a, b) => b.at - a.at).map(b => h("article", { class: "store-card" },
-                h("h3", null, b.id),
-                h("p", { class: "muted" }, `${fmtDate(b.at)}${b.reason ? ` · ${b.reason}` : ""}`),
-                h("div", { class: "card-foot" },
-                    h("button", { class: "btn", onclick: () => lookup(b.id) }, "Details"),
-                    h("button", {
-                        class: "btn btn-good",
-                        onclick: async () => {
-                            await run(() => adminApi(`/bans/${b.id}`, { method: "DELETE" }), "Unbanned");
-                            loadBans();
-                        }
-                    }, "Unban")
-                )))
-            : [h("div", { class: "empty" }, "Nobody is banned.")]));
-    }
-    // #endregion
-
-    // #region badges, announcements and kill switch
-    type Badge = { id: string; label: string; image: string; users: string[]; };
-    type Notice = { id: string; title: string; body: string; link?: string; level: "info" | "important"; active: boolean; until?: number; };
-    let badges: Badge[] = [];
-    let notices: Notice[] = [];
-    let killPlugins: Record<string, string> = {};
-    let killStore: Record<string, string> = {};
-
-    const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
-
-    function input(value: string, set: (v: string) => void, placeholder = "") {
-        const el = h("input", { class: "store-input", placeholder }) as HTMLInputElement;
-        el.value = value;
-        el.addEventListener("input", () => set(el.value));
-        return el;
-    }
-
-    function renderBadges() {
-        $("badge-list").replaceChildren(...(badges.length ? badges.map((b, i) => {
-            const users = h("textarea", { class: "store-textarea", style: "min-height:3.5em", placeholder: "Discord user ids, one per line" }) as HTMLTextAreaElement;
-            users.value = b.users.join("\n");
-            const count = h("span", { class: "muted" }, `id: ${b.id} · ${b.users.length} people`);
-            users.addEventListener("input", () => {
-                b.users = users.value.split(/[\s,]+/).filter(Boolean);
-                count.textContent = `id: ${b.id} · ${b.users.length} people`;
-            });
-            const img = h("img", { class: "badge-preview", alt: "" }) as HTMLImageElement;
-            if (b.image) img.src = b.image;
-            return h("article", { class: "store-card editor" },
-                h("div", { class: "card-head" }, img, h("strong", null, b.label || "New badge")),
-                input(b.label, v => {
-                    b.label = v;
-                    if (b.id.startsWith("new-")) b.id = `new-${slug(v)}`;
-                }, "Label shown on hover"),
-                input(b.image, v => {
-                    b.image = v;
-                    if (/^https:\/\//.test(v)) img.src = v;
-                }, "Image URL (https://...)"),
-                users,
-                h("div", { class: "card-foot" },
-                    count,
-                    h("button", { class: "btn btn-bad", onclick: () => { badges.splice(i, 1); renderBadges(); } }, "Remove")
-                )
-            );
-        }) : [h("div", { class: "empty" }, "No custom badges yet.")]));
-    }
-
-    function renderNotices() {
-        $("notice-list").replaceChildren(...(notices.length ? notices.map((n, i) => {
-            const level = h("select", { class: "store-select" },
-                h("option", { value: "info" }, "Info (notification)"),
-                h("option", { value: "important" }, "Important (pop-up)")) as HTMLSelectElement;
-            level.value = n.level;
-            level.addEventListener("change", () => (n.level = level.value as Notice["level"]));
-            const active = h("input", { type: "checkbox", checked: n.active }) as HTMLInputElement;
-            active.addEventListener("change", () => (n.active = active.checked));
-            const body = h("textarea", { class: "store-textarea", style: "min-height:4em;font-family:inherit", placeholder: "Message" }) as HTMLTextAreaElement;
-            body.value = n.body;
-            body.addEventListener("input", () => (n.body = body.value));
-            const until = h("input", { class: "store-input", type: "date" }) as HTMLInputElement;
-            if (n.until) until.value = new Date(n.until).toISOString().slice(0, 10);
-            until.addEventListener("change", () => (n.until = until.value ? new Date(`${until.value}T23:59:59`).getTime() : 0));
-            return h("article", { class: "store-card editor" },
-                input(n.title, v => (n.title = v), "Title"),
-                body,
-                input(n.link ?? "", v => (n.link = v), "Link (optional, https://)"),
-                h("div", { class: "card-foot" },
-                    level,
-                    h("label", null, active, " Showing"),
-                    h("label", null, "Until ", until),
-                    h("span", { class: "muted" }, `id: ${n.id}`),
-                    h("button", { class: "btn btn-bad", onclick: () => { notices.splice(i, 1); renderNotices(); } }, "Delete")
-                )
-            );
-        }) : [h("div", { class: "empty" }, "No announcements.")]));
-    }
-
-    function renderKill() {
-        const rows = (map: Record<string, string>) => {
-            const entries = Object.entries(map);
-            return entries.length
-                ? entries.map(([name, reason]) => h("div", { class: "kill-row" },
-                    h("strong", null, name),
-                    h("span", { class: "muted" }, reason || "no reason given"),
-                    h("button", { class: "btn", onclick: () => { delete map[name]; renderKill(); } }, "Turn back on")))
-                : [h("div", { class: "muted" }, "Nothing switched off.")];
-        };
-        $("kill-plugins").replaceChildren(...rows(killPlugins));
-        $("kill-store").replaceChildren(...rows(killStore));
-    }
-
-    async function loadSettings() {
-        const s = await adminApi("/settings");
-        badges = s.badges;
-        notices = s.notices;
-        killPlugins = s.killSwitch.plugins;
-        killStore = s.killSwitch.store;
-        renderBadges();
-        renderNotices();
-        renderKill();
-    }
-
-    $("badge-add").addEventListener("click", () => {
-        badges.push({ id: `new-${Date.now().toString(36)}`, label: "", image: "", users: [] });
-        renderBadges();
-    });
-    $("badge-save").addEventListener("click", async () => {
-        for (const b of badges) b.id = slug(b.id.replace(/^new-/, "")) || slug(b.label) || `badge-${Date.now().toString(36)}`;
-        const saved = await run(() => adminApi<Badge[]>("/badges", { method: "PUT", json: badges }), "Badges saved");
-        if (saved) {
-            badges = saved;
-            renderBadges();
-        }
-    });
-
-    $("notice-add").addEventListener("click", () => {
-        notices.unshift({ id: `n-${Date.now().toString(36)}`, title: "", body: "", level: "info", active: true });
-        renderNotices();
-    });
-    $("notice-save").addEventListener("click", async () => {
-        const saved = await run(() => adminApi<Notice[]>("/notices", { method: "PUT", json: notices }), "Announcements saved");
-        if (saved) {
-            notices = saved;
-            renderNotices();
-            loadOverview();
-        }
-    });
-
-    $("kill-plugin-form").addEventListener("submit", e => {
-        e.preventDefault();
-        if (!val("kill-plugin-name")) return;
-        killPlugins[val("kill-plugin-name")] = val("kill-plugin-reason");
-        ($("kill-plugin-name") as HTMLInputElement).value = "";
-        ($("kill-plugin-reason") as HTMLInputElement).value = "";
-        renderKill();
-    });
-    $("kill-store-form").addEventListener("submit", e => {
-        e.preventDefault();
-        if (!val("kill-store-id")) return;
-        killStore[val("kill-store-id")] = val("kill-store-reason");
-        ($("kill-store-id") as HTMLInputElement).value = "";
-        ($("kill-store-reason") as HTMLInputElement).value = "";
-        renderKill();
-    });
-    $("kill-save").addEventListener("click", async () => {
-        const saved = await run(() => adminApi("/killswitch", { method: "PUT", json: { plugins: killPlugins, store: killStore } }), "Kill switch saved");
-        if (saved) {
-            killPlugins = saved.plugins;
-            killStore = saved.store;
-            renderKill();
-            loadOverview();
-        }
-    });
-    // #endregion
-
-    // #region discord
-    $("post").addEventListener("submit", async e => {
-        e.preventDefault();
-        if (!confirm(`Post this to #${val("post-channel")}${val("post-ping") ? ` and ping @${val("post-ping")}` : ""}?`)) return;
-        try {
-            const r = await adminApi("/discord", {
-                method: "POST",
-                json: { channel: val("post-channel"), ping: val("post-ping"), title: val("post-title"), body: val("post-body"), link: val("post-link") }
-            });
-            $("post-result").replaceChildren(h("div", { class: "notice notice-good" }, "Posted! ", h("a", { href: r.url, target: "_blank", rel: "noopener" }, "Open in Discord")));
-            for (const id of ["post-title", "post-body", "post-link"]) ($(id) as HTMLInputElement).value = "";
-        } catch (err: any) {
-            say("post-result", err.message);
-        }
-    });
-    // #endregion
-
-    $("sign-out").addEventListener("click", () => signOut());
-
-    async function start() {
-        $("panel").hidden = false;
-        showTab();
-        try {
-            await Promise.all([loadOverview(), loadStore(), loadBans(), loadSettings()]);
-        } catch (e: any) {
-            $("panel").hidden = true;
-            say("gate", e.message);
-            return;
-        }
-        const target = location.hash.slice(1);
-        if (target.includes("/")) document.getElementById(target)?.scrollIntoView();
-
-        fetch(($("panel") as HTMLElement).dataset.pluginsUrl!)
-            .then(r => r.json())
-            .then((list: { name: string; required?: boolean; }[]) =>
-                $("plugin-names").replaceChildren(...list.filter(p => !p.required).map(p => h("option", { value: p.name }))))
-            .catch(() => { });
-    }
-
-    if (!session) {
-        $("gate").replaceChildren(
-            h("div", { class: "notice" }, "Sign in with the owner's Discord account."),
-            h("button", { class: "btn btn-primary", onclick: () => signIn() }, "Sign in with Discord")
-        );
-    } else if (!session.owner) {
-        $("gate").replaceChildren(
-            h("div", { class: "notice notice-error" }, "Only the RustCord owner can open the admin panel."),
-            h("button", { class: "btn", onclick: () => signOut() }, "Sign out")
-        );
-    } else {
-        start();
-    }
+    import "@scripts/admin/app";
 </script>
-
-<style>
-    .tabs {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5em;
-        margin-bottom: 1.5em;
-    }
-
-    .tabs a {
-        padding: 0.35em 1em;
-        border: 3px solid var(--ink);
-        border-radius: 999px;
-        background: var(--bg3);
-        color: var(--fg0);
-        text-decoration: none;
-        font-weight: 600;
-    }
-
-    .tabs :global(a.active) {
-        background: var(--accentPurple);
-        color: var(--bg0);
-    }
-
-    .tiles {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(11em, 1fr));
-        gap: 1em;
-    }
-
-    .tiles :global(.tile) {
-        display: flex;
-        flex-direction: column;
-        gap: 0.3em;
-        padding: 1em;
-        border-radius: var(--border-lg);
-        background: var(--bg3);
-        border: 3px solid var(--ink);
-        box-shadow: 4px 4px 0 var(--ink);
-        color: var(--fg0);
-        text-decoration: none;
-    }
-
-    .tiles :global(.big) {
-        font-family: "Fredoka Variable", sans-serif;
-        font-size: 2.2em;
-        font-weight: 700;
-        line-height: 1;
-        color: var(--accentPurple);
-    }
-
-    :global(.facts) :global(th) {
-        text-align: left;
-        padding-right: 1em;
-        opacity: 0.7;
-        font-weight: 600;
-    }
-
-    :global(.ban-box) {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5em;
-        padding-top: 0.8em;
-        border-top: 2px dashed var(--ink);
-    }
-
-    :global(.editor) {
-        margin-bottom: 1em;
-    }
-
-    :global(.badge-preview) {
-        width: 2em;
-        height: 2em;
-        object-fit: contain;
-    }
-
-    :global(.kill-row) {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.8em;
-        padding: 0.4em 0;
-    }
-
-    .post-form {
-        display: flex;
-        flex-direction: column;
-        gap: 0.7em;
-        max-width: 40em;
-    }
-
-    :global(.toast) {
-        position: fixed;
-        bottom: 1.5em;
-        left: 50%;
-        transform: translateX(-50%);
-        padding: 0.6em 1.4em;
-        border: 3px solid var(--ink);
-        border-radius: 999px;
-        background: var(--accentGreen);
-        color: var(--bg0);
-        font-weight: 700;
-        z-index: 100;
-    }
-</style>

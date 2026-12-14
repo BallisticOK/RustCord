@@ -20,6 +20,9 @@
         { label: "Browser", render: browserTab }
     ] as const);
 
+    const icons = { Windows: "🪟", Linux: "🐧", macOS: "🍎", Browser: "🌐" } as const;
+    const blurbs = { Windows: "Installer for Windows 10 and 11", Linux: "AppImage-style binary and CLI", macOS: "Universal .dmg for Intel and Apple", Browser: "Chrome, Firefox and userscript" } as const;
+
     const accents = {
         Windows: "Blue",
         Linux: "Green",
@@ -87,10 +90,14 @@
     });
 </script>
 
-<div class="container">
-    <div class="page-header">
-        {@render title?.()}
-        {@render subtitle?.()}
+<div class="dl-wrap">
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Free · open source · no account needed</span>
+            {@render title?.()}
+            {@render subtitle?.()}
+        </div>
+        <div class="head-art" aria-hidden="true">⬇️</div>
     </div>
 
     <div class="downloads">
@@ -101,8 +108,9 @@
         <div class="platforms">
             {#each options as { label }}
                 <label for={`${label}-radio`} style={`--accent: var(--accent${accents[label]})`}>
+                    <span class="icon" aria-hidden="true">{icons[label]}</span>
+                    <span class="txt"><b>{label}</b><small>{blurbs[label]}</small></span>
                     <span class="dot" aria-hidden="true"></span>
-                    {label}
                 </label>
             {/each}
         </div>
@@ -118,22 +126,25 @@
 </div>
 
 <style>
-    .container {
+    .dl-wrap {
         display: flex;
         flex-direction: column;
-        gap: 1.5rem;
-        max-width: 1100px;
     }
 
-    .page-header {
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
+    .head-art {
+        font-size: clamp(3rem, 6vw, 5rem);
+        animation: bob 3s ease-in-out infinite;
+    }
+
+    @keyframes bob {
+        50% {
+            transform: translateY(-8px);
+        }
     }
 
     .downloads {
         display: grid;
-        grid-template-columns: 190px minmax(0, 1fr);
+        grid-template-columns: 300px minmax(0, 1fr);
         gap: 1.5rem;
         align-items: start;
     }
@@ -141,7 +152,9 @@
     .platforms {
         display: flex;
         flex-direction: column;
-        gap: 0.25rem;
+        gap: 0.6rem;
+        position: sticky;
+        top: calc(var(--nav-h) + 1rem);
     }
 
     input {
@@ -161,19 +174,50 @@
         align-items: center;
         gap: 0.6rem;
 
-        padding: 0.7rem 0.9rem;
-        border-radius: var(--border-md);
-
-        color: var(--grey1);
-        font-weight: var(--fontWeightMedium);
-
+        padding: 0.85rem 1rem;
+        border-radius: var(--radius-md);
+        background: var(--glass);
+        border: 1px solid var(--line);
+        color: var(--grey2);
         cursor: pointer;
         user-select: none;
-        transition: color 150ms ease;
+        transition:
+            transform 220ms var(--ease-spring),
+            border-color 180ms ease,
+            box-shadow 180ms ease,
+            background-color 180ms ease;
     }
 
     label:hover {
         color: var(--fg0);
+        transform: translateX(3px);
+    }
+
+    .icon {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        font-size: 1.3rem;
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    .txt {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        line-height: 1.25;
+    }
+
+    .txt b {
+        font: 650 1.02rem var(--font-display);
+        color: var(--fg1);
+    }
+
+    .txt small {
+        font-size: 0.78rem;
+        color: var(--grey1);
     }
 
     #Windows-radio:checked ~ .platforms label[for="Windows-radio"],
@@ -181,7 +225,9 @@
     #macOS-radio:checked ~ .platforms label[for="macOS-radio"],
     #Browser-radio:checked ~ .platforms label[for="Browser-radio"] {
         color: var(--fg1);
-        font-weight: var(--fontWeightSemiBold);
+        background: color-mix(in srgb, var(--accent) 12%, var(--glass-strong));
+        border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+        box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--accent) 70%, transparent);
     }
 
     #Windows-radio:focus-visible ~ .platforms label[for="Windows-radio"],
@@ -215,12 +261,13 @@
         display: none;
         min-width: 0;
 
-        padding: 1.5rem;
+        padding: clamp(1.25rem, 2.5vw, 2.2rem);
 
-        background-color: var(--bg3);
-        border: 3px solid var(--ink);
-        border-radius: var(--border-lg);
-        box-shadow: 5px 5px 0 var(--ink);
+        background: var(--glass);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-md);
+        backdrop-filter: blur(16px);
 
         animation: fade-in 150ms ease-out;
     }
@@ -256,9 +303,9 @@
         }
 
         .platforms {
-            flex-direction: row;
-            gap: 0.25rem;
-            overflow-x: auto;
+            position: static;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
         }
 
         label {
@@ -269,10 +316,8 @@
     }
 
     @media screen and (max-width: 500px) {
-        .platforms {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            overflow: visible;
+        .txt small {
+            display: none;
         }
 
         .download-section {

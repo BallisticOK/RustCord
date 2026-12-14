@@ -1,109 +1,222 @@
 ---
-import { DISCORD_INVITE, GITHUB_URL } from "@scripts/constants";
+import { DISCORD_INVITE, GITHUB_URL, MIRROR_URL } from "@scripts/constants";
+import OptimizedImage from "./OptimizedImage.astro";
 
-import ThemeToggle from "./ThemeToggle.svelte";
+const columns: [string, [label: string, href: string][]][] = [
+    [
+        "RustCord",
+        [
+            ["Download", "/download"],
+            ["Plugins", "/plugins"],
+            ["Store", "/store"],
+            ["Cloud", "/cloud"],
+            ["Stats", "/stats"]
+        ]
+    ],
+    [
+        "Make things",
+        [
+            ["Plugin docs", "/docs"],
+            ["Submit to the store", "/store/submit"],
+            ["Source code", "/source"],
+            ["Report a bug", `${GITHUB_URL}/issues`]
+        ]
+    ],
+    [
+        "Community",
+        [
+            ["Discord server", DISCORD_INVITE],
+            ["Support & FAQ", "/support"],
+            ["GitHub", GITHUB_URL],
+            ["Mirror", MIRROR_URL]
+        ]
+    ]
+];
 ---
 
-<footer>
-    <div class="content">
-        <div class="source-and-disclaimer">
-            <span class="p-overline-s">
-                <a href="/source">source code</a>
-                <span class="divider"> &middot; </span>
-                <a href={DISCORD_INVITE}>discord server</a>
-                <span class="divider"> &mdash; </span>
-                <span>
-                    Made with 💜 &mdash; a fork of <a href="https://vencord.dev">Vencord</a>. Discord is a trademark of
-                    Discord Inc. RustCord is not affiliated with or endorsed by Discord Inc.
-                </span>
-            </span>
+<footer class="footer">
+    <div class="container">
+        <div class="cta card">
+            <OptimizedImage src="/assets/rustcord-sticker" class="cta-mascot" alt="" />
+            <div>
+                <h2>Ready to make Discord cuter?</h2>
+                <p>Free, open source, and your Vencord setup comes along for the ride.</p>
+            </div>
+            <div class="cta-actions">
+                <a class="btn btn-primary btn-lg" href="/download">Get RustCord</a>
+                <a class="btn btn-lg" href={DISCORD_INVITE}>Join the Discord</a>
+            </div>
         </div>
 
-        <div class="socials">
-            <a href={GITHUB_URL} title="RustCord on GitHub">
-                <svg viewBox="0 0 496 512">
-                    <path
-                        fill="currentColor"
-                        d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"
-                    ></path>
-                </svg>
-            </a>
-            <ThemeToggle client:load>
-                <svg viewBox="0 0 512 512" slot="light">
-                    <title>Switch to Light theme</title>
-                    <path
-                        fill="currentColor"
-                        d="m494.2 221.9-59.8-40.5 13.7-71c2.6-13.2-1.6-26.8-11.1-36.4-9.6-9.5-23.2-13.7-36.2-11.1l-70.9 13.7-40.4-59.9c-15.1-22.3-51.9-22.3-67 0l-40.4 59.9-70.8-13.7C98 60.4 84.5 64.5 75 74.1c-9.5 9.6-13.7 23.1-11.1 36.3l13.7 71-59.8 40.5C6.6 229.5 0 242 0 255.5s6.7 26 17.8 33.5l59.8 40.5-13.7 71c-2.6 13.2 1.6 26.8 11.1 36.3 9.5 9.5 22.9 13.7 36.3 11.1l70.8-13.7 40.4 59.9C230 505.3 242.6 512 256 512s26-6.7 33.5-17.8l40.4-59.9 70.9 13.7c13.4 2.7 26.8-1.6 36.3-11.1 9.5-9.5 13.6-23.1 11.1-36.3l-13.7-71 59.8-40.5c11.1-7.5 17.8-20.1 17.8-33.5-.1-13.6-6.7-26.1-17.9-33.7zm-112.9 85.6 17.6 91.2-91-17.6L256 458l-51.9-77-90.9 17.6 17.6-91.2-76.8-52 76.8-52-17.6-91.2 91 17.6L256 53l51.9 76.9 91-17.6-17.6 91.1 76.8 52-76.8 52.1zM256 152c-57.3 0-104 46.7-104 104s46.7 104 104 104 104-46.7 104-104-46.7-104-104-104zm0 160c-30.9 0-56-25.1-56-56s25.1-56 56-56 56 25.1 56 56-25.1 56-56 56z"
-                    ></path>
-                </svg>
-                <svg viewBox="0 0 512 512" slot="dark">
-                    <title>Switch to Dark theme</title>
-                    <path
-                        fill="currentColor"
-                        d="M279.135 512c78.756 0 150.982-35.804 198.844-94.775 28.27-34.831-2.558-85.722-46.249-77.401-82.348 15.683-158.272-47.268-158.272-130.792 0-48.424 26.06-92.292 67.434-115.836 38.745-22.05 28.999-80.788-15.022-88.919A257.936 257.936 0 0 0 279.135 0c-141.36 0-256 114.575-256 256 0 141.36 114.576 256 256 256zm0-464c12.985 0 25.689 1.201 38.016 3.478-54.76 31.163-91.693 90.042-91.693 157.554 0 113.848 103.641 199.2 215.252 177.944C402.574 433.964 344.366 464 279.135 464c-114.875 0-208-93.125-208-208s93.125-208 208-208z"
-                    ></path>
-                </svg>
-            </ThemeToggle>
+        <div class="cols">
+            <div class="about">
+                <a href="/" class="brand">
+                    <OptimizedImage src="/assets/logo-nav" class="brand-img" alt="" />
+                    <span>RustCord</span>
+                </a>
+                <p>
+                    A cosy Discord client mod with 150+ plugins, a safe plugin store and cloud sync. Made with 💜 as a
+                    fork of <a href="https://vencord.dev">Vencord</a>.
+                </p>
+            </div>
+            {columns.map(([title, links]) => (
+                <div class="col">
+                    <h3>{title}</h3>
+                    <ul>
+                        {links.map(([label, href]) => (
+                            <li>
+                                <a href={href}>{label}</a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            ))}
+        </div>
+
+        <div class="legal">
+            <span>© {new Date().getFullYear()} RustCord and Vencord contributors · GPL-3.0</span>
+            <span>
+                Discord is a trademark of Discord Inc. RustCord is not affiliated with or endorsed by Discord Inc.
+            </span>
         </div>
     </div>
 </footer>
 
 <style>
-    .source-and-disclaimer a {
-        color: var(--accentPurple);
+    .footer {
+        margin-top: auto;
+        padding: 3rem 0 2rem;
+        border-top: 1px solid var(--line);
+        background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--accentPurple) 6%, transparent));
+    }
+
+    .cta {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 1.75rem;
+        padding: 1.75rem 2rem;
+        margin-bottom: 3rem;
+        overflow: hidden;
+        background:
+            radial-gradient(80% 160% at 0% 50%, color-mix(in srgb, var(--accentPurple) 28%, transparent), transparent 60%),
+            radial-gradient(60% 140% at 100% 50%, color-mix(in srgb, var(--accentRed) 20%, transparent), transparent 60%),
+            var(--glass);
+    }
+
+    .cta :global(.cta-mascot) {
+        width: 110px;
+        filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.25));
+        animation: bob 4s ease-in-out infinite;
+    }
+
+    .cta h2 {
+        margin: 0 0 0.25rem;
+        font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+    }
+
+    .cta p {
+        margin: 0;
+        color: var(--grey2);
+    }
+
+    .cta-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .cols {
+        display: grid;
+        grid-template-columns: 1.6fr repeat(3, 1fr);
+        gap: 2rem;
+    }
+
+    .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font: 700 1.3rem var(--font-display);
+        color: var(--fg1);
         text-decoration: none;
     }
 
-    footer {
-        margin-top: auto;
-        background-color: var(--bg0);
-        border-top: 3px solid var(--ink);
-        padding: 1rem;
+    .brand :global(.brand-img) {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
     }
 
-    .content {
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        margin: 0 1em;
-    }
-
-    .source-and-disclaimer {
-        display: flex;
-        font-weight: 500;
+    .about p {
+        max-width: 36ch;
         color: var(--grey2);
-        font-size: 90%;
-        margin-right: 1em;
+        font-size: 0.95rem;
     }
 
-    @media screen and (max-width: 900px) {
-        .source-and-disclaimer {
-            flex-direction: column;
+    .col h3 {
+        margin: 0.3rem 0 0.8rem;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--grey1);
+    }
+
+    ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.5rem;
+    }
+
+    .col a {
+        color: var(--fg0);
+        text-decoration: none;
+        font-weight: 600;
+        opacity: 0.85;
+        transition:
+            opacity 150ms ease,
+            color 150ms ease;
+    }
+
+    .col a:hover {
+        opacity: 1;
+        color: var(--accentPurple);
+    }
+
+    .legal {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-top: 2.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--line);
+        font-size: 0.82rem;
+        color: var(--grey1);
+    }
+
+    @keyframes bob {
+        0%,
+        100% {
+            transform: translateY(0) rotate(-3deg);
+        }
+        50% {
+            transform: translateY(-8px) rotate(3deg);
         }
     }
 
-    .socials {
-        display: flex;
-        gap: 1em;
-        align-items: center;
-    }
-
-    .socials a {
-        color: var(--fg0);
-        width: 1.5em;
-        height: 1.5em;
-    }
-
-    svg {
-        width: 1.5em;
-        height: 1.5em;
-        shape-rendering: auto;
-        color: var(--fg0);
-        transition: filter 0.2s ease-in-out;
-    }
-
-    a:hover svg {
-        filter: brightness(1.2);
+    @media (max-width: 900px) {
+        .cta {
+            grid-template-columns: 1fr;
+            text-align: center;
+            justify-items: center;
+        }
+        .cols {
+            grid-template-columns: 1fr 1fr;
+        }
+        .about {
+            grid-column: 1 / -1;
+        }
     }
 </style>

@@ -3,55 +3,12 @@ import type { HTMLAttributes } from "astro/types";
 
 export interface Props extends HTMLAttributes<"a"> {
     href: string;
-    children: any;
+    primary?: boolean;
 }
+
+const { class: cls, "class:list": list, primary, ...rest } = Astro.props;
 ---
 
-<a {...Astro.props}>
+<a class:list={["btn", "btn-lg", { "btn-primary": primary }, cls, list]} {...rest}>
     <slot />
 </a>
-
-<style>
-    a {
-        display: inline-flex;
-        justify-content: center;
-        align-items: center;
-
-        text-decoration: none;
-        text-align: center;
-        background-color: var(--bg3);
-        font-family: "Fredoka Variable", Fredoka, sans-serif;
-        font-weight: 600;
-        font-size: 1.05em;
-        color: var(--fg0);
-        border: 3px solid var(--ink);
-        box-shadow: 4px 4px 0 var(--ink);
-        padding: 0.7em 1.7em;
-        border-radius: 999px;
-
-        transition:
-            transform 120ms ease,
-            box-shadow 120ms ease,
-            background-color 120ms ease;
-    }
-
-    a:hover {
-        transform: translate(-2px, -2px);
-        box-shadow: 6px 6px 0 var(--ink);
-    }
-
-    a:focus-visible {
-        outline: 3px dashed var(--accentPurple);
-        outline-offset: 4px;
-    }
-
-    a:active {
-        transform: translate(3px, 3px);
-        box-shadow: 1px 1px 0 var(--ink);
-    }
-
-    a::selection {
-        background-color: var(--background-color);
-        color: var(--accent);
-    }
-</style>

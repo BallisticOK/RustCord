@@ -1,6 +1,7 @@
 ---
 export const prerender = true;
 
+import PageHead from "@components/PageHead.astro";
 import PluginsList from "@components/pages/plugins/Plugins.svelte";
 import Layout from "@layouts/Layout.astro";
 import { fetchPlugins } from "@scripts/data";
@@ -15,23 +16,15 @@ const plugins = (await fetchPlugins())
     description={`Browse our list of ${plugins.length} RustCord plugins`}
     breadcrumbs={[["Plugins", "/plugins"]]}
 >
-    <div class="container">
-        <h1 class="p-page-title">Plugins</h1>
-        <p class="p-subtitle">
-            We have {plugins.length} plugins available for you to use immediately, with more being made every day.
-        </p>
+    <PageHead
+        eyebrow="Built in"
+        title="Plugins"
+        subtitle={`${plugins.length} plugins ship with RustCord. Turn them on in Settings → RustCord → Plugins. Looking for community plugins? Try the store.`}
+        emoji="🧩"
+    >
+        <a class="btn btn-primary" href="/store">Browse the store</a>
+        <a class="btn" href="/docs">Make your own</a>
+    </PageHead>
 
-        <PluginsList {plugins} client:load />
-    </div>
+    <PluginsList {plugins} client:load />
 </Layout>
-
-<style>
-    h1 {
-        color: var(--accentBlue);
-    }
-
-    .container {
-        display: flex;
-        flex-direction: column;
-    }
-</style>

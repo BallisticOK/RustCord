@@ -1,6 +1,7 @@
 ---
 export const prerender = true;
 
+import PageHead from "@components/PageHead.astro";
 import Layout from "@layouts/Layout.astro";
 import { CLOUD_SOURCE_CODE_URL } from "@scripts/constants";
 ---
@@ -10,72 +11,95 @@ import { CLOUD_SOURCE_CODE_URL } from "@scripts/constants";
     description="Sync your RustCord settings between devices with a cloud you host yourself"
     breadcrumbs={[["Cloud", "/cloud"]]}
 >
-    <h1 class="p-page-title">Cloud</h1>
-    <p class="p-subtitle">Your settings, everywhere, on a server you own ☁️</p>
+    <PageHead
+        eyebrow="Cloud sync"
+        title="RustCord Cloud"
+        subtitle="Your settings, backups and drafts on every device. Optional, off until you turn it on, and you can host it yourself."
+        emoji="☁️"
+    >
+        <a class="btn btn-primary" href="/download">Get RustCord</a>
+        <a class="btn" href={CLOUD_SOURCE_CODE_URL}>Self-host it</a>
+    </PageHead>
 
-    <p>
-        RustCord Cloud keeps your plugins and settings in sync across all your computers and browsers. It's completely
-        optional and off until you turn it on.
-    </p>
+    <div class="grid grid-4 feats">
+        {[
+            ["🔄", "Settings sync", "Change something on one device, pull it down on another."],
+            ["💾", "Full backups", "Settings, themes and plugin data, restorable anywhere."],
+            ["✍️", "Draft sync", "Start typing on your laptop, finish on your desktop."],
+            ["🏅", "RustCord badge", "Other RustCord users can see you use it. Optional."]
+        ].map(([e, t, d]) => (
+            <div class="card card-pad card-hover feat">
+                <span class="fe">{e}</span>
+                <h3>{t}</h3>
+                <p>{d}</p>
+            </div>
+        ))}
+    </div>
 
-    <h2>Features</h2>
-    <ul>
-        <li>
-            <strong>Settings sync</strong>: change something on one device and pull it down on another
-        </li>
-        <li>
-            <strong>Full backups</strong>: keep a copy of your settings, themes and plugin data, and restore it on any
-            device (Settings → Backup &amp; Restore)
-        </li>
-        <li>
-            <strong>Draft sync</strong>: with the DraftSync plugin, a message you start typing on one device is waiting on the
-            others
-        </li>
-        <li>
-            <strong>RustCord badge</strong>: other RustCord users see that you use RustCord (you can turn this off)
-        </li>
-    </ul>
-
-    <h2>Getting started</h2>
-    <ol>
-        <li>
-            Open Discord settings and go to the <strong>Cloud</strong> page under RustCord.
-        </li>
-        <li>
-            Turn on <strong>Enable Cloud Integrations</strong> and approve the Discord login that pops up.
-        </li>
-        <li>
-            Turn on <strong>Settings Sync</strong> and you're done!
-        </li>
-    </ol>
-    <p>
-        RustCord connects to <code>https://cloud.rustcord.site</code> by default. Signing in only shares your Discord
-        user ID with the cloud, and your settings are stored under a hashed key.
-    </p>
-
-    <h2>Hosting your own</h2>
-    <p>
-        Prefer to keep your data on your own server? RustCord Cloud ships as a Docker image (
-        <code>ghcr.io/ballisticok/rustcord:cloud</code>) that runs nicely in Docker Compose or Dockge. The{" "}
-        <a href={CLOUD_SOURCE_CODE_URL}>cloud branch</a> has a compose file and an <code>.env.example</code> listing
-        every option. Then change the <strong>Backend URL</strong> on the Cloud page to your server's address.
-    </p>
-
-    <h2>Links</h2>
-    <ul>
-        <li>
-            <a href={CLOUD_SOURCE_CODE_URL}>Source code</a>
-        </li>
-    </ul>
+    <div class="grid grid-2 two">
+        <section class="card card-pad">
+            <h2>Getting started</h2>
+            <ol class="steps">
+                <li>Open Discord settings and go to <strong>RustCord → Cloud</strong>.</li>
+                <li>Turn on <strong>Enable Cloud Integrations</strong> and approve the Discord login.</li>
+                <li>Turn on <strong>Settings Sync</strong>. That's it!</li>
+            </ol>
+            <p class="note">
+                RustCord connects to <code>https://cloud.rustcord.site</code> by default. Signing in only shares your
+                Discord user id, and your settings are stored under a hashed key.
+            </p>
+        </section>
+        <section class="card card-pad">
+            <h2>Host your own</h2>
+            <p>
+                Cloud ships as a Docker image that runs nicely in Docker Compose or Dockge. The
+                {" "}<a href={CLOUD_SOURCE_CODE_URL}>cloud branch</a> has a compose file and an <code>.env.example</code>
+                with every option.
+            </p>
+            <pre><code>docker pull ghcr.io/ballisticok/rustcord:cloud</code></pre>
+            <p class="note">Then set the <strong>Backend URL</strong> on the Cloud page to your server's address.</p>
+        </section>
+    </div>
 </Layout>
 
 <style>
-    h1 {
-        color: var(--accentYellow);
+    .feats {
+        margin-bottom: 1.25rem;
     }
 
-    h2 {
-        font-size: 2em !important;
-        margin-block: 0.5rem;
+    .fe {
+        font-size: 1.8rem;
+    }
+
+    .feat h3 {
+        margin: 0.6rem 0 0.3rem;
+    }
+
+    .feat p,
+    .note,
+    .two p {
+        margin: 0;
+        color: var(--grey2);
+    }
+
+    .two h2 {
+        margin: 0 0 1rem;
+        font-size: 1.4rem;
+    }
+
+    .steps {
+        display: grid;
+        gap: 0.6rem;
+        margin: 0 0 1rem;
+        padding-left: 1.3rem;
+    }
+
+    pre {
+        margin: 1rem 0;
+    }
+
+    .note {
+        font-size: 0.9rem;
+        margin-top: 0.8rem;
     }
 </style>

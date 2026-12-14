@@ -3,6 +3,7 @@ export const prerender = true;
 
 import "@styles/store.css";
 
+import PageHead from "@components/PageHead.astro";
 import Layout from "@layouts/Layout.astro";
 ---
 
@@ -11,8 +12,7 @@ import Layout from "@layouts/Layout.astro";
     description="Community plugins and themes for RustCord, reviewed and signed before they go in"
     breadcrumbs={[["Store", "/store"]]}
 >
-    <h1 class="p-page-title">Store</h1>
-    <p class="p-subtitle">Plugins and themes made by the community 🛍️</p>
+    <PageHead eyebrow="Community" title="Store" subtitle="Plugins and themes made by the community" emoji="🛍️" />
 
     <div class="notice">
         Everything here was <strong>reviewed and signed</strong> before it went in, and plugins run in a sandbox that can

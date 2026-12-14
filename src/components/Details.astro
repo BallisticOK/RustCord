@@ -9,7 +9,10 @@ const { summary, ...attributes } = Astro.props;
 ---
 
 <details {...attributes}>
-    <summary>{summary}</summary>
+    <summary>
+        <span>{summary}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15.5a1 1 0 0 1-.7-.3l-5-5a1 1 0 1 1 1.4-1.4l4.3 4.3 4.3-4.3a1 1 0 0 1 1.4 1.4l-5 5a1 1 0 0 1-.7.3Z" /></svg>
+    </summary>
     <div class="content">
         <slot />
     </div>
@@ -17,22 +20,55 @@ const { summary, ...attributes } = Astro.props;
 
 <style>
     details {
-        padding-block: 0.5em 1em;
         min-width: 0;
+        border-radius: var(--radius-md);
+        background: var(--glass);
+        border: 1px solid var(--line);
+        backdrop-filter: blur(14px);
+        transition:
+            border-color 200ms ease,
+            box-shadow 200ms ease;
     }
 
-    details[open] .content {
-        border-left: 3px dashed var(--accentPurple);
-        padding-left: 1em;
+    details[open] {
+        border-color: color-mix(in srgb, var(--accentPurple) 40%, transparent);
+        box-shadow: var(--shadow-md);
     }
 
     summary {
-        font-size: 1.2em;
-        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 1.2rem;
+        font: 600 1.04rem var(--font-display);
         cursor: pointer;
+        list-style: none;
     }
 
-    summary::marker {
+    summary::-webkit-details-marker {
         display: none;
+    }
+
+    summary svg {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        color: var(--grey1);
+        transition: transform 250ms var(--ease-spring);
+    }
+
+    details[open] summary svg {
+        transform: rotate(180deg);
+        color: var(--accentPurple);
+    }
+
+    .content {
+        padding: 0 1.2rem 1.1rem;
+        color: var(--grey2);
+    }
+
+    .content :global(> :first-child) {
+        margin-top: 0;
     }
 </style>

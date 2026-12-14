@@ -1,147 +1,311 @@
 ---
 export const prerender = true;
 
+import PageHead from "@components/PageHead.astro";
 import Layout from "@layouts/Layout.astro";
 import { CLOUD_URL } from "@scripts/constants";
 ---
 
 <Layout title="Stats" description="How many people use RustCord and which plugins they like, counted anonymously" breadcrumbs={[["Stats", "/stats"]]}>
-    <h1 class="p-page-title">Stats</h1>
-    <p class="p-subtitle">Who's using what, counted anonymously 📊</p>
+    <PageHead eyebrow="Live numbers" title="Stats" subtitle="Who's using what, counted anonymously" emoji="📊" />
 
     <div class="tiles">
-        <div class="tile">
-            <span class="big" id="installs">…</span>
-            <span>RustCord installs sharing stats in the last <span id="days">30</span> days</span>
-        </div>
-        <div class="tile">
-            <span class="big" id="badges">…</span>
-            <span>people showing the RustCord badge</span>
-        </div>
+        <div class="tile card"><span class="t-emoji">💻</span><span class="big" id="installs">…</span><span>active installs (last <span id="days">30</span> days)</span></div>
+        <div class="tile card"><span class="t-emoji">🏅</span><span class="big" id="badges">…</span><span>people showing the badge</span></div>
+        <div class="tile card"><span class="t-emoji">🛍️</span><span class="big" id="store">…</span><span>store plugins &amp; themes</span></div>
+        <div class="tile card"><span class="t-emoji">🧩</span><span class="big" id="tracked">…</span><span>different plugins in use</span></div>
     </div>
 
-    <h2>Most popular plugins</h2>
-    <p id="status">Loading…</p>
-    <ol id="plugins" class="plugins"></ol>
+    <div class="stats-grid">
+        <section class="card card-pad">
+            <div class="card-title">
+                <h2>Most popular plugins</h2>
+                <span class="muted">share of installs</span>
+            </div>
+            <p id="status">Loading…</p>
+            <ol id="plugins" class="plugins"></ol>
+        </section>
 
-    <h2>How this is counted</h2>
-    <p>
-        Stats are <strong>off unless you turn them on</strong> (Settings → RustCord → "Share anonymous usage stats").
-        When they're on, RustCord sends a random id made on your computer, your RustCord version and the names of the
-        plugins you have switched on, once a day. Nothing about your Discord account is sent. Turning the switch off
-        deletes what was sent. Only installs seen in the last 30 days count, so these numbers are a lower bound.
-    </p>
+        <div class="side">
+            <section class="card card-pad">
+                <div class="card-title"><h2>Versions in use</h2></div>
+                <div class="donut-wrap">
+                    <svg id="donut" viewBox="0 0 42 42" class="donut" aria-hidden="true"></svg>
+                    <ul id="versions" class="legend"></ul>
+                </div>
+            </section>
+            <section class="card card-pad">
+                <div class="card-title"><h2>How this is counted</h2></div>
+                <p class="how">
+                    Stats are <strong>off unless you turn them on</strong> (Settings → RustCord → "Share anonymous usage
+                    stats"). RustCord then sends a random id made on your computer, your RustCord version and the names
+                    of the plugins you have on, once a day. Nothing about your Discord account is sent, and turning the
+                    switch off deletes what was sent. Only installs seen in the last 30 days count.
+                </p>
+            </section>
+        </div>
+    </div>
 </Layout>
 
 <script define:vars={{ CLOUD_URL }}>
     const fmt = n => n.toLocaleString();
+    const $ = id => document.getElementById(id);
+    const COLORS = ["#a78bfa", "#ff8fc7", "#7fd6ff", "#8ee6b8", "#ffd66b", "#ffb072", "#6ee7f0"];
 
     fetch(`${CLOUD_URL}/v1/stats`)
         .then(r => r.json())
         .then(stats => {
-            document.getElementById("installs").textContent = fmt(stats.activeInstalls);
-            document.getElementById("days").textContent = stats.windowDays;
+            $("installs").textContent = fmt(stats.activeInstalls);
+            $("days").textContent = stats.windowDays;
+            $("tracked").textContent = fmt(stats.plugins.length);
 
-            const list = document.getElementById("plugins");
-            const status = document.getElementById("status");
-            const top = stats.plugins.slice(0, 30);
+            const list = $("plugins");
+            const status = $("status");
+            const top = stats.plugins.slice(0, 25);
             if (!top.length) {
                 status.textContent = "No one has shared stats yet. Be the first!";
-                return;
+            } else {
+                status.remove();
+                const total = Math.max(1, stats.activeInstalls);
+                for (const { name, users } of top) {
+                    const li = document.createElement("li");
+                    const label = document.createElement("a");
+                    label.className = "name";
+                    label.href = `/plugins/${encodeURIComponent(name)}`;
+                    label.textContent = name;
+                    const bar = document.createElement("span");
+                    bar.className = "bar";
+                    bar.style.setProperty("--w", `${Math.min(100, (users / total) * 100)}%`);
+                    const count = document.createElement("span");
+                    count.className = "count";
+                    count.textContent = `${Math.round((users / total) * 100)}%`;
+                    count.title = `${fmt(users)} installs`;
+                    li.append(label, bar, count);
+                    list.append(li);
+                }
             }
-            status.remove();
-            const max = top[0].users;
-            for (const { name, users } of top) {
+
+            const versions = Object.entries(stats.versions || {}).sort((a, b) => b[1] - a[1]);
+            const sum = versions.reduce((n, [, v]) => n + v, 0) || 1;
+            const donut = $("donut");
+            const legend = $("versions");
+            let offset = 25;
+            donut.innerHTML = '<circle cx="21" cy="21" r="15.9" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="5"></circle>';
+            versions.slice(0, 7).forEach(([v, n], i) => {
+                const pct = (n / sum) * 100;
+                const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                Object.entries({ cx: 21, cy: 21, r: 15.9, fill: "none", stroke: COLORS[i], "stroke-width": 5, "stroke-dasharray": `${pct} ${100 - pct}`, "stroke-dashoffset": offset }).forEach(([k, val]) => c.setAttribute(k, val));
+                donut.append(c);
+                offset -= pct;
                 const li = document.createElement("li");
-                const label = document.createElement("span");
-                label.className = "name";
-                label.textContent = name;
-                const bar = document.createElement("span");
-                bar.className = "bar";
-                bar.style.setProperty("--w", `${(users / max) * 100}%`);
-                const count = document.createElement("span");
-                count.className = "count";
-                count.textContent = fmt(users);
-                li.append(label, bar, count);
-                list.append(li);
-            }
+                li.innerHTML = `<i style="background:${COLORS[i]}"></i><code></code><b></b>`;
+                li.querySelector("code").textContent = v || "unknown";
+                li.querySelector("b").textContent = `${Math.round(pct)}%`;
+                legend.append(li);
+            });
+            if (!versions.length) legend.innerHTML = "<li>No data yet</li>";
         })
         .catch(() => {
-            document.getElementById("status").textContent = "Couldn't load stats right now. Try again later.";
-            document.getElementById("installs").textContent = "?";
+            $("status").textContent = "Couldn't load stats right now. Try again later.";
+            $("installs").textContent = "?";
         });
 
     fetch(`${CLOUD_URL}/v1/badges`)
         .then(r => r.json())
-        .then(b => document.getElementById("badges").textContent = fmt(b.rustcord.length))
-        .catch(() => document.getElementById("badges").textContent = "?");
+        .then(b => ($("badges").textContent = fmt(b.rustcord.length)))
+        .catch(() => ($("badges").textContent = "?"));
+
+    fetch(`${CLOUD_URL}/v1/store`)
+        .then(r => r.json())
+        .then(s => ($("store").textContent = fmt(s.items.length)))
+        .catch(() => ($("store").textContent = "?"));
 </script>
 
 <style>
     .tiles {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-        gap: 1em;
-        margin-bottom: 2em;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.25rem;
     }
 
     .tile {
         display: flex;
         flex-direction: column;
-        gap: 0.3em;
-        padding: 1.25em;
-        border-radius: var(--border-lg);
-        background-color: var(--bg3);
-        border: 3px solid var(--ink);
-        box-shadow: 4px 4px 0 var(--ink);
+        gap: 0.2rem;
+        padding: 1.3rem 1.4rem;
+        color: var(--grey2);
+        font-size: 0.92rem;
+    }
+
+    .t-emoji {
+        font-size: 1.5rem;
+        margin-bottom: 0.4rem;
     }
 
     .big {
-        font-family: "Fredoka Variable", sans-serif;
-        font-size: 2.6em;
-        font-weight: 700;
+        font: 700 2.5rem var(--font-display);
         line-height: 1;
-        color: var(--accentPurple);
+        background: var(--grad-brand);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+    }
+
+    .side {
+        display: grid;
+        gap: 1.25rem;
+    }
+
+    .card-title {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+
+    .card-title h2 {
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+    .muted {
+        color: var(--grey1);
+        font-size: 0.85rem;
     }
 
     .plugins {
         padding: 0;
+        margin: 0;
         list-style: none;
         counter-reset: rank;
+        display: grid;
+        gap: 0.35rem;
     }
 
     .plugins :global(li) {
         display: grid;
-        grid-template-columns: 2em minmax(8em, 14em) 1fr 4em;
+        grid-template-columns: 2rem minmax(8rem, 15rem) 1fr 3rem;
         align-items: center;
-        gap: 0.6em;
-        padding: 0.25em 0;
+        gap: 0.75rem;
+        padding: 0.35rem 0.5rem;
+        border-radius: 10px;
         counter-increment: rank;
+        transition: background-color 150ms ease;
+    }
+
+    .plugins :global(li:hover) {
+        background: color-mix(in srgb, var(--fg0) 5%, transparent);
     }
 
     .plugins :global(li)::before {
         content: counter(rank);
-        font-weight: 700;
-        color: var(--fg3, inherit);
-        opacity: 0.6;
+        font: 700 0.9rem var(--font-display);
+        color: var(--grey1);
     }
 
     .plugins :global(.name) {
         font-weight: 600;
+        color: var(--fg0);
+        text-decoration: none;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
+    .plugins :global(.name:hover) {
+        color: var(--accentPurple);
+    }
+
     .plugins :global(.bar) {
-        height: 0.9em;
+        height: 10px;
         border-radius: 999px;
-        border: 2px solid var(--ink);
-        background: linear-gradient(to right, var(--accentPurple) var(--w), transparent var(--w));
+        background: color-mix(in srgb, var(--fg0) 8%, transparent);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .plugins :global(.bar)::after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: var(--w);
+        border-radius: 999px;
+        background: var(--grad-brand);
+        animation: grow 900ms var(--ease-out);
+    }
+
+    @keyframes grow {
+        from {
+            width: 0;
+        }
     }
 
     .plugins :global(.count) {
         text-align: right;
         font-variant-numeric: tabular-nums;
+        font-size: 0.85rem;
+        color: var(--grey2);
+    }
+
+    .donut-wrap {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .donut {
+        width: 140px;
+        flex-shrink: 0;
+        transform: rotate(-90deg);
+        color: var(--fg0);
+    }
+
+    .legend {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.4rem;
+        font-size: 0.88rem;
+        flex: 1;
+    }
+
+    .legend :global(li) {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .legend :global(i) {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+    }
+
+    .legend :global(b) {
+        margin-left: auto;
+    }
+
+    .how {
+        margin: 0;
+        color: var(--grey2);
+        font-size: 0.92rem;
+    }
+
+    @media (max-width: 1000px) {
+        .tiles {
+            grid-template-columns: 1fr 1fr;
+        }
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
     }
 </style>

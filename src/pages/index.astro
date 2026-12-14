@@ -1,460 +1,1243 @@
 ---
 export const prerender = true;
 
-import LinkButton from "@components/LinkButton.astro";
 import OptimizedImage from "@components/OptimizedImage.astro";
 import Layout from "@layouts/Layout.astro";
-import { GITHUB_URL } from "@scripts/constants";
+import { DISCORD_INVITE, GITHUB_URL } from "@scripts/constants";
+import { fetchPlugins } from "@scripts/data";
 
-const features = [
+const plugins = (await fetchPlugins()).filter(p => !p.required && !p.name.endsWith("API"));
+const pluginCount = plugins.length;
+
+// Two rows for the scrolling plugin ribbon
+const shuffled = [...plugins].sort((a, b) => (a.name.length * 7 + b.name.length) % 5 - 2);
+const ribbonA = shuffled.slice(0, 28).map(p => p.name);
+const ribbonB = shuffled.slice(28, 56).map(p => p.name);
+
+const mockPlugins = [
+    ["MessageReminders", "Remind me about this later", true],
+    ["NotificationRules", "Quiet hours and keyword alerts", true],
+    ["DiscordMCP", "Let Claude or Codex use Discord", false],
+    ["FocusMode", "Hide the noise while you work", true],
+    ["StripImageMetadata", "Remove GPS from photos", true]
+] as const;
+
+const bento = [
     {
-        icon: "✨",
-        title: "One-click install",
-        description: "A friendly installer puts RustCord into the Discord you already have"
+        size: "wide",
+        tone: "accentPurple",
+        emoji: "🧩",
+        title: `${pluginCount}+ plugins, built in`,
+        text: "Everything's already there. Flick on what you like, tweak its settings, done. No hunting for files.",
+        visual: "toggles"
     },
     {
-        icon: "📦",
-        title: "Bring your Vencord stuff",
-        description: "Switching over? Your plugins, settings and Quick CSS come with you on first launch"
+        size: "tall",
+        tone: "accentRed",
+        emoji: "🛍️",
+        title: "A store you can trust",
+        text: "Community plugins and themes are reviewed and signed before they go in. RustCord checks the signature on every start.",
+        visual: "shield"
     },
     {
-        icon: "🧩",
-        title: "150+ plugins built in",
-        description: "Everything's already there. Flick on what you like and you're done"
+        size: "",
+        tone: "accentBlue",
+        emoji: "📦",
+        title: "Bring your Vencord setup",
+        text: "Plugins, settings, Quick CSS and themes move over on first launch.",
+        visual: ""
     },
     {
-        icon: "🛠️",
-        title: "Make your own plugins",
-        description: "Turn on Plugin Dev Mode, drop a Name.plugin.js in your plugins folder and go"
+        size: "",
+        tone: "accentGreen",
+        emoji: "🛡️",
+        title: "Sandboxed custom plugins",
+        text: "Drop a Name.plugin.js in your folder. It only gets the permissions you approve.",
+        visual: ""
     },
     {
-        icon: "🛡️",
-        title: "Sandboxed and safe",
-        description: "Custom plugins run in a locked box and only get the permissions you approve"
+        size: "",
+        tone: "accentAqua",
+        emoji: "🤖",
+        title: "AI that asks first",
+        text: "DiscordMCP lets Claude or Codex read and draft for you, with approval before anything is sent.",
+        visual: ""
     },
     {
-        icon: "🔒",
-        title: "Privacy friendly",
-        description: "Blocks Discord's analytics and strips location data from your photos"
-    },
-    {
-        icon: "⏰",
+        size: "",
+        tone: "accentOrange",
+        emoji: "⏰",
         title: "Little helpers",
-        description: "Send messages later, bookmark messages, keyword alerts and a focus mode"
+        text: "Reminders, send later, bookmarks, quiet hours and keyword alerts.",
+        visual: ""
     },
     {
-        icon: "🌐",
-        title: "Works in your browser",
-        description: "Use it on discord.com through the extension or the userscript"
+        size: "wide",
+        tone: "accentYellow",
+        emoji: "☁️",
+        title: "Cloud sync, backups and drafts",
+        text: "Settings, backups and unsent drafts follow you between devices. Self-host the cloud if you'd rather.",
+        visual: "sync"
     },
     {
-        icon: "☁️",
-        title: "Cloud sync",
-        description: "Keep your settings in sync across devices, or host the cloud yourself"
+        size: "",
+        tone: "accentPurple",
+        emoji: "🎨",
+        title: "Themes & Quick CSS",
+        text: "Install themes from the store or write your own CSS and see it live.",
+        visual: ""
+    },
+    {
+        size: "",
+        tone: "accentBlue",
+        emoji: "🔒",
+        title: "Privacy friendly",
+        text: "Blocks Discord's tracking and strips location data from photos you send.",
+        visual: ""
     }
-];
-
-const tilts = ["-1.2deg", "0.8deg", "-0.4deg", "1deg", "-0.9deg", "0.5deg", "-0.6deg", "1.1deg", "-1deg"];
-const tints = [
-    "accentPurple",
-    "accentBlue",
-    "accentRed",
-    "accentYellow",
-    "accentGreen",
-    "accentAqua",
-    "accentOrange",
-    "accentPurple",
-    "accentBlue"
 ];
 
 const steps = [
-    { title: "Grab the installer", text: "It finds the Discord you already have. No accounts, no setup." },
-    { title: "Press the big button", text: "Using Vencord? It says Swap for RustCord and brings your stuff along." },
-    { title: "Make it yours", text: "Flick on plugins, pick a theme, or write your own plugin." }
+    ["Grab the installer", "It finds every Discord on your computer. No accounts, no setup.", "⬇️"],
+    ["Press the big button", "Using Vencord? The button says Swap for RustCord and brings your stuff along.", "✨"],
+    ["Make it yours", "Flick on plugins, browse the store, pick a theme, or write your own plugin.", "🎨"]
 ];
 ---
 
-<Layout description="RustCord is a cosy, cute and safe way to make Discord yours">
-    <section class="hero">
-        <div class="hero-text">
-            <span class="tape">a cosy Discord client mod</span>
+<Layout description="RustCord is a cosy, cute and safe way to make Discord yours" full>
+    <!-- HERO -->
+    <section class="hero container">
+        <div class="hero-copy">
+            <a class="eyebrow announce" href="/store">
+                <span class="dot"></span> New: the community plugin store is open →
+            </a>
             <h1>
-                Make Discord feel like
-                <span class="squiggle">
-                    yours
-                    <svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true">
-                        <path d="M2 9 Q 12 2 22 8 T 42 8 T 62 8 T 82 8 T 102 8 T 118 7" />
-                    </svg>
-                </span>
+                Make Discord feel<br />like <span class="gradient-text yours">yours<svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 Q 12 2 22 8 T 42 8 T 62 8 T 82 8 T 102 8 T 118 7" /></svg></span>
             </h1>
             <p class="lede">
-                RustCord adds 150+ plugins, themes and little helpers to the Discord app you already use. It's free,
-                open source, and your Vencord setup moves over by itself.
+                RustCord adds {pluginCount}+ plugins, a reviewed plugin store, cloud sync and cute little helpers to the
+                Discord you already use. Free, open source, and your Vencord setup moves over by itself.
             </p>
-            <div class="buttons">
-                <LinkButton href="/download" class="main-btn">
-                    Download RustCord
-                </LinkButton>
-                <LinkButton href="/docs">Make a plugin</LinkButton>
-                <LinkButton href={GITHUB_URL}>GitHub</LinkButton>
+            <div class="hero-actions">
+                <a class="btn btn-primary btn-lg" href="/download">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1Z" /></svg>
+                    Download for free
+                </a>
+                <a class="btn btn-lg" href="/plugins">Explore plugins</a>
+            </div>
+            <div class="platforms">
+                <span>Works on</span>
+                <span class="pill">Windows</span>
+                <span class="pill">macOS</span>
+                <span class="pill">Linux</span>
+                <span class="pill">Browser</span>
             </div>
         </div>
 
-        <div class="sticker-pile" aria-hidden="true">
-            <OptimizedImage class="pile-app" src="/assets/rustcord-app" alt="" />
-            <OptimizedImage class="pile-badge" src="/assets/rustcord-badge" alt="" />
-            <OptimizedImage class="pile-sticker" src="/assets/rustcord-sticker" alt="" />
-            <svg class="doodle star-a" viewBox="0 0 24 24">
-                <path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" />
-            </svg>
-            <svg class="doodle star-b" viewBox="0 0 24 24">
-                <path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" />
-            </svg>
-            <svg class="doodle heart" viewBox="0 0 24 24">
-                <path d="M12 21 C 5 15 2 11 2 7.5 A 5 5 0 0 1 12 5 A 5 5 0 0 1 22 7.5 C 22 11 19 15 12 21 Z" />
-            </svg>
-        </div>
-    </section>
-
-    <a class="switch-banner sticker" href="/support#I-already-use-Vencord.-Do-I-lose-my-setup?">
-        <span class="switch-emoji" aria-hidden="true">
-            📦
-        </span>
-        <span>
-            <strong>Already on Vencord?</strong> The installer spots it and offers to <em>swap</em>. Your plugins,
-            settings and themes come with you.
-        </span>
-        <span class="arrow" aria-hidden="true">
-            →
-        </span>
-    </a>
-
-    <h2 class="section-title">What's in the box</h2>
-    <section class="features">
-        {features.map(({ icon, title, description }, i) => (
-            <div
-                class="feature-card sticker"
-                style={`--tilt:${tilts[i % tilts.length]};--tint:var(--${tints[i % tints.length]})`}
-            >
-                <span class="tape-strip" aria-hidden="true" />
-                <div class="feature-icon" aria-hidden="true">
-                    {icon}
+        <div class="hero-art" aria-hidden="true">
+            <div class="mock card">
+                <div class="mock-bar">
+                    <span></span><span></span><span></span>
+                    <em>Settings · RustCord · Plugins</em>
                 </div>
-                <h3 class="feature-title">{title}</h3>
-                <p class="feature-desc">{description}</p>
+                <div class="mock-body">
+                    <aside class="mock-servers">
+                        <OptimizedImage src="/assets/rustcord-sticker" class="mock-home" alt="" />
+                        <i></i><i></i><i></i><i></i>
+                    </aside>
+                    <aside class="mock-side">
+                        <b>RustCord</b>
+                        <span class="on">Plugins</span>
+                        <span>Store</span>
+                        <span>Themes</span>
+                        <span>Cloud</span>
+                        <span>Updater</span>
+                    </aside>
+                    <div class="mock-main">
+                        <div class="mock-search">🔍 Search {pluginCount} plugins…</div>
+                        {mockPlugins.map(([name, desc, on], i) => (
+                            <div class="mock-row" style={`--i:${i}`}>
+                                <div>
+                                    <strong>{name}</strong>
+                                    <small>{desc}</small>
+                                </div>
+                                <span class:list={["toggle", { on }]} style={`--d:${i * 0.9}s`}></span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
             </div>
-        ))}
+
+            <div class="float badge-float card">
+                <OptimizedImage src="/assets/rustcord-badge" alt="" />
+                <div><b>RustCord User</b><small>badge unlocked</small></div>
+            </div>
+            <div class="float signed-float card">
+                <span>✅</span>
+                <div><b>Signature checked</b><small>Store plugin verified</small></div>
+            </div>
+            <OptimizedImage src="/assets/rustcord-sticker" class="float mascot-float" alt="" />
+            <svg class="sparkle s1" viewBox="0 0 24 24"><path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" /></svg>
+            <svg class="sparkle s2" viewBox="0 0 24 24"><path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" /></svg>
+            <svg class="sparkle s3" viewBox="0 0 24 24"><path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" /></svg>
+        </div>
     </section>
 
-    <h2 class="section-title">Three steps, that's it</h2>
-    <ol class="steps">
-        {steps.map(({ title, text }, i) => (
-            <li class="step sticker">
-                <span class="step-num">{i + 1}</span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-            </li>
-        ))}
-    </ol>
+    <!-- LIVE NUMBERS -->
+    <section class="container">
+        <div class="numbers card reveal">
+            <div><b id="n-installs">—</b><span>active installs</span></div>
+            <div><b>{pluginCount}+</b><span>built-in plugins</span></div>
+            <div><b id="n-store">—</b><span>store plugins & themes</span></div>
+            <div><b id="n-badges">—</b><span>people showing the badge</span></div>
+        </div>
+    </section>
+
+    <!-- PLUGIN RIBBON -->
+    <section class="ribbon" aria-label="Some of the built-in plugins">
+        <div class="ribbon-track">
+            {[...ribbonA, ...ribbonA].map(n => <a href={`/plugins/${n}`}>{n}</a>)}
+        </div>
+        <div class="ribbon-track reverse">
+            {[...ribbonB, ...ribbonB].map(n => <a href={`/plugins/${n}`}>{n}</a>)}
+        </div>
+    </section>
+
+    <!-- BENTO -->
+    <section class="section container">
+        <div class="section-head reveal">
+            <span class="eyebrow">What's in the box</span>
+            <h2>Everything you'd want, <span class="gradient-text">nothing you don't</span></h2>
+            <p>Turn on only what you like. Everything else stays out of the way.</p>
+        </div>
+        <div class="bento">
+            {bento.map(b => (
+                <article class:list={["bento-card card card-hover reveal", b.size]} style={`--tone:var(--${b.tone})`}>
+                    <div class="bento-emoji">{b.emoji}</div>
+                    <h3>{b.title}</h3>
+                    <p>{b.text}</p>
+                    {b.visual === "toggles" && (
+                        <div class="v-toggles" aria-hidden="true">
+                            {["BetterFolders", "ShowHiddenChannels", "SpotifyControls", "Translate", "PinDMs", "ViewIcons"].map((n, i) => (
+                                <span class="chipt"><span class:list={["toggle", { on: i % 3 !== 1 }]} style={`--d:${i * 0.7}s`}></span>{n}</span>
+                            ))}
+                        </div>
+                    )}
+                    {b.visual === "shield" && (
+                        <div class="v-shield" aria-hidden="true">
+                            <div class="shield">🛡️</div>
+                            <code>rustcord-store:v1 · ed25519 ✓</code>
+                            <code>sha256 matches ✓</code>
+                            <code>permissions approved ✓</code>
+                        </div>
+                    )}
+                    {b.visual === "sync" && (
+                        <div class="v-sync" aria-hidden="true">
+                            <span>💻</span><i></i><span>☁️</span><i></i><span>🖥️</span>
+                        </div>
+                    )}
+                </article>
+            ))}
+        </div>
+    </section>
+
+    <!-- VENCORD -->
+    <section class="section container">
+        <div class="switch card reveal">
+            <div class="switch-copy">
+                <span class="eyebrow">Coming from Vencord?</span>
+                <h2>Swap in one click.<br />Keep <span class="gradient-text">everything</span>.</h2>
+                <p>
+                    The installer spots Vencord and offers to swap. On first launch RustCord reads your Vencord folder
+                    (it never changes it), so your plugins, their settings, Quick CSS and themes are all there.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="/download">Swap for RustCord</a>
+                    <a class="btn" href="/support">How it works</a>
+                </div>
+            </div>
+            <div class="swap-art" aria-hidden="true">
+                <div class="swap-card old"><b>Vencord</b><small>131 plugins · themes · Quick CSS</small></div>
+                <div class="swap-arrow">→</div>
+                <div class="swap-card new"><OptimizedImage src="/assets/rustcord-app" alt="" /><b>RustCord</b><small>131 plugins · themes · Quick CSS</small></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STORE PREVIEW -->
+    <section class="section container">
+        <div class="section-head split reveal">
+            <div>
+                <span class="eyebrow">Fresh from the store</span>
+                <h2>Made by the community</h2>
+            </div>
+            <a class="btn" href="/store">Browse the store →</a>
+        </div>
+        <div id="store-preview" class="grid grid-3"></div>
+    </section>
+
+    <!-- STEPS -->
+    <section class="section container">
+        <div class="section-head reveal">
+            <span class="eyebrow">Getting started</span>
+            <h2>Three steps, that's it</h2>
+        </div>
+        <ol class="steps grid grid-3">
+            {steps.map(([title, text, emoji], i) => (
+                <li class="step card card-pad reveal" style={`transition-delay:${i * 90}ms`}>
+                    <span class="step-num">{i + 1}</span>
+                    <span class="step-emoji">{emoji}</span>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                </li>
+            ))}
+        </ol>
+        <p class="more reveal">
+            Questions? <a href="/support">Read the FAQ</a> or <a href={DISCORD_INVITE}>ask in the Discord</a>. Curious
+            how it works? <a href={GITHUB_URL}>It's all on GitHub</a>.
+        </p>
+    </section>
 </Layout>
 
+<script>
+    import { CLOUD_URL } from "@scripts/constants";
+    import { h, STORE_API, type StoreListing } from "@scripts/store";
+
+    const fmt = (n: number) => new Intl.NumberFormat("en", { notation: n > 9999 ? "compact" : "standard" }).format(n);
+
+    function countUp(el: HTMLElement | null, to: number) {
+        if (!el) return;
+        const start = performance.now();
+        const step = (t: number) => {
+            const p = Math.min(1, (t - start) / 900);
+            el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 3))));
+            if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    }
+
+    const get = (url: string) => fetch(url).then(r => (r.ok ? r.json() : Promise.reject()));
+
+    get(`${CLOUD_URL}/v1/stats`).then(s => countUp(document.getElementById("n-installs"), s.activeInstalls)).catch(() => {});
+    get(`${CLOUD_URL}/v1/badges`).then(b => countUp(document.getElementById("n-badges"), b.rustcord?.length ?? 0)).catch(() => {});
+
+    const preview = document.getElementById("store-preview")!;
+    get(STORE_API)
+        .then((data: { items: StoreListing[] }) => {
+            countUp(document.getElementById("n-store"), data.items.length);
+            const items = data.items.slice(0, 6);
+            if (!items.length) {
+                preview.replaceChildren(
+                    h("div", { class: "store-empty card card-pad" },
+                        h("span", { class: "big" }, "🛍️"),
+                        h("h3", null, "The store just opened"),
+                        h("p", null, "Nothing in it yet. Made a plugin or theme? Be the very first."),
+                        h("a", { class: "btn btn-primary", href: "/store/submit" }, "Submit yours")
+                    )
+                );
+                return;
+            }
+            preview.replaceChildren(...items.map(i =>
+                h("a", { class: "store-mini card card-pad card-hover", href: `/store#${i.id}` },
+                    h("div", { class: "who" },
+                        h("img", { src: i.author.avatar, alt: "", loading: "lazy" }),
+                        h("div", null, h("b", null, i.name), h("small", null, `by ${i.author.name}`))
+                    ),
+                    h("p", null, i.description),
+                    h("div", { class: "store-mini-foot" },
+                        h("span", { class: "pill" }, i.kind),
+                        h("small", null, `${i.installs} installs · v${i.version}`)
+                    )
+                )
+            ));
+        })
+        .catch(() => preview.replaceChildren(h("p", { class: "muted" }, "Couldn't reach the store right now.")));
+</script>
+
 <style>
+    /* ---------- hero ---------- */
     .hero {
         display: grid;
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-        gap: 2rem;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+        gap: clamp(2rem, 5vw, 5rem);
         align-items: center;
-        margin: 1rem 0 2.5rem;
+        min-height: calc(100vh - var(--nav-h) - 9rem);
+        padding-block: clamp(2rem, 5vw, 4.5rem) 2.5rem;
     }
 
-    .tape {
-        display: inline-block;
-        padding: 0.3em 0.9em;
-        background-color: color-mix(in srgb, var(--accentYellow) 55%, var(--bg3));
-        border: 2px solid var(--ink);
-        transform: rotate(-3deg);
-        font-family: "Fredoka Variable", Fredoka, sans-serif;
-        font-weight: 600;
-        color: var(--ink);
+    .announce {
+        text-decoration: none;
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 0.88rem;
+        transition: transform 250ms var(--ease-spring);
     }
 
-    h1 {
-        font-size: clamp(2.6rem, 5vw, 4.2rem);
-        line-height: 1.05;
-        font-weight: 700;
-        margin: 0.6em 0 0.4em;
-        color: var(--fg1);
+    .announce:hover {
+        transform: translateX(3px);
     }
 
-    .squiggle {
+    .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accentGreen);
+        box-shadow: 0 0 0 0 var(--accentGreen);
+        animation: ping 2s infinite;
+    }
+
+    @keyframes ping {
+        70% {
+            box-shadow: 0 0 0 8px transparent;
+        }
+    }
+
+    .hero h1 {
+        margin: 1.1rem 0 1.2rem;
+        font-size: clamp(2.8rem, 5.6vw, 5.4rem);
+        line-height: 1.02;
+        letter-spacing: -0.025em;
+    }
+
+    .yours {
         position: relative;
         display: inline-block;
-        color: var(--accentPurple);
+        padding-bottom: 0.08em;
     }
 
-    .squiggle svg {
+    .yours svg {
         position: absolute;
         left: 0;
-        bottom: -0.12em;
+        bottom: -0.1em;
         width: 100%;
-        height: 0.35em;
+        height: 0.3em;
         fill: none;
         stroke: var(--accentRed);
-        stroke-width: 4;
+        stroke-width: 3.5;
         stroke-linecap: round;
+        stroke-dasharray: 160;
+        stroke-dashoffset: 160;
+        animation: draw 1.2s 0.5s var(--ease-out) forwards;
+    }
+
+    @keyframes draw {
+        to {
+            stroke-dashoffset: 0;
+        }
     }
 
     .lede {
-        font-size: 1.2em;
-        line-height: 1.6;
-        max-width: 34em;
-        color: var(--fg0);
+        max-width: 54ch;
+        font-size: clamp(1.05rem, 1.4vw, 1.22rem);
+        color: var(--grey2);
+        margin: 0 0 2rem;
     }
 
-    .buttons {
+    .hero-actions {
         display: flex;
         flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    .platforms {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        margin-top: 1.8rem;
+        font-size: 0.9rem;
+        color: var(--grey1);
+    }
+
+    /* mock window */
+    .hero-art {
+        position: relative;
+        perspective: 1600px;
+    }
+
+    .mock {
+        overflow: hidden;
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-lg), var(--glow);
+        transform: rotateY(-9deg) rotateX(5deg);
+        transform-style: preserve-3d;
+        transition: transform 700ms var(--ease-out);
+        animation: rise 900ms var(--ease-out) both;
+    }
+
+    .hero-art:hover .mock {
+        transform: rotateY(-3deg) rotateX(2deg);
+    }
+
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(30px) rotateY(-14deg) rotateX(8deg);
+        }
+    }
+
+    .mock-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.7rem 1rem;
+        border-bottom: 1px solid var(--line);
+        background: color-mix(in srgb, var(--fg0) 4%, transparent);
+    }
+
+    .mock-bar span {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #ff6b8b;
+    }
+
+    .mock-bar span:nth-child(2) {
+        background: #ffc65c;
+    }
+
+    .mock-bar span:nth-child(3) {
+        background: #4fd69c;
+    }
+
+    .mock-bar em {
+        margin-left: 0.8rem;
+        font-style: normal;
+        font-size: 0.78rem;
+        color: var(--grey1);
+    }
+
+    .mock-body {
+        display: grid;
+        grid-template-columns: 58px 150px 1fr;
+        min-height: 370px;
+    }
+
+    .mock-servers {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 0;
+        background: color-mix(in srgb, var(--fg0) 5%, transparent);
+    }
+
+    .mock-servers :global(.mock-home) {
+        width: 42px;
+        height: 42px;
+        object-fit: contain;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--accentPurple) 25%, transparent);
+        padding: 2px;
+    }
+
+    .mock-servers i {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--fg0) 10%, transparent);
+    }
+
+    .mock-servers i:nth-of-type(2) {
+        background: linear-gradient(135deg, #ff9ac8, #ffb36b);
+    }
+
+    .mock-servers i:nth-of-type(3) {
+        background: linear-gradient(135deg, #7fd6ff, #8b5cf6);
+    }
+
+    .mock-side {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 14px 10px;
+        font-size: 0.82rem;
+        border-right: 1px solid var(--line);
+    }
+
+    .mock-side b {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--grey1);
+        margin: 0 0 4px 8px;
+    }
+
+    .mock-side span {
+        padding: 6px 8px;
+        border-radius: 8px;
+        color: var(--grey2);
+    }
+
+    .mock-side .on {
+        color: var(--fg1);
+        background: color-mix(in srgb, var(--accentPurple) 22%, transparent);
+    }
+
+    .mock-main {
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .mock-search {
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        color: var(--grey1);
+        background: color-mix(in srgb, var(--fg0) 6%, transparent);
+        margin-bottom: 4px;
+    }
+
+    .mock-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: color-mix(in srgb, var(--fg0) 4%, transparent);
+        border: 1px solid var(--line);
+        animation: rise 700ms calc(var(--i) * 90ms + 300ms) var(--ease-out) both;
+    }
+
+    .mock-row strong {
+        display: block;
+        font: 600 0.88rem var(--font-display);
+    }
+
+    .mock-row small {
+        font-size: 0.74rem;
+        color: var(--grey1);
+    }
+
+    .toggle {
+        flex-shrink: 0;
+        position: relative;
+        width: 36px;
+        height: 21px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--fg0) 18%, transparent);
+        animation: flip 7s var(--d, 0s) infinite;
+    }
+
+    .toggle::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        transition: transform 300ms var(--ease-spring);
+        animation: knob 7s var(--d, 0s) infinite;
+    }
+
+    .toggle.on {
+        background: #3fcf8e;
+        animation-name: flip-on;
+    }
+
+    .toggle.on::after {
+        transform: translateX(15px);
+        animation-name: knob-on;
+    }
+
+    @keyframes flip {
+        0%, 70%, 100% { background: color-mix(in srgb, var(--fg0) 18%, transparent); }
+        75%, 95% { background: #3fcf8e; }
+    }
+    @keyframes knob {
+        0%, 70%, 100% { transform: none; }
+        75%, 95% { transform: translateX(15px); }
+    }
+    @keyframes flip-on {
+        0%, 80%, 100% { background: #3fcf8e; }
+        85%, 95% { background: color-mix(in srgb, var(--fg0) 18%, transparent); }
+    }
+    @keyframes knob-on {
+        0%, 80%, 100% { transform: translateX(15px); }
+        85%, 95% { transform: none; }
+    }
+
+    .float {
+        position: absolute;
+        z-index: 2;
+    }
+
+    .badge-float,
+    .signed-float {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.65rem 0.95rem;
+        border-radius: 16px;
+        background: var(--glass-strong);
+        box-shadow: var(--shadow-lg);
+        font-size: 0.85rem;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    .badge-float b,
+    .signed-float b {
+        display: block;
+        font-family: var(--font-display);
+    }
+
+    .badge-float small,
+    .signed-float small {
+        color: var(--grey1);
+        font-size: 0.75rem;
+    }
+
+    .badge-float {
+        left: -2.5rem;
+        bottom: 2.5rem;
+    }
+
+    .badge-float :global(img) {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+    }
+
+    .signed-float {
+        right: -1.5rem;
+        top: -1.2rem;
+        animation-delay: -3s;
+    }
+
+    .signed-float span {
+        font-size: 1.4rem;
+    }
+
+    .hero-art :global(.mascot-float) {
+        right: -1.5rem;
+        bottom: -2.5rem;
+        width: clamp(110px, 12vw, 170px);
+        filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.35));
+        animation: float 5s -1s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(-2deg); }
+        50% { transform: translateY(-12px) rotate(2deg); }
+    }
+
+    .sparkle {
+        position: absolute;
+        fill: var(--accentYellow);
+        animation: twinkle 3s ease-in-out infinite;
+    }
+
+    .s1 { width: 26px; left: 8%; top: -6%; }
+    .s2 { width: 16px; right: 22%; bottom: -8%; fill: var(--accentRed); animation-delay: -1s; }
+    .s3 { width: 20px; left: -4%; top: 40%; fill: var(--accentAqua); animation-delay: -2s; }
+
+    @keyframes twinkle {
+        0%, 100% { transform: scale(0.6) rotate(0); opacity: 0.4; }
+        50% { transform: scale(1.1) rotate(45deg); opacity: 1; }
+    }
+
+    /* ---------- numbers ---------- */
+    .numbers {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 1.5rem;
+    }
+
+    .numbers div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.1rem;
+        text-align: center;
+        padding: 0.5rem;
+    }
+
+    .numbers div + div {
+        border-left: 1px solid var(--line);
+    }
+
+    .numbers b {
+        font: 700 clamp(1.8rem, 3vw, 2.6rem) var(--font-display);
+        background: var(--grad-brand);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .numbers span {
+        color: var(--grey1);
+        font-size: 0.9rem;
+    }
+
+    /* ---------- ribbon ---------- */
+    .ribbon {
+        display: grid;
+        gap: 0.8rem;
+        padding-block: 3.5rem 0;
+        overflow: hidden;
+        mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+    }
+
+    .ribbon-track {
+        display: flex;
+        gap: 0.7rem;
+        width: max-content;
+        animation: marquee 70s linear infinite;
+    }
+
+    .ribbon-track.reverse {
+        animation-direction: reverse;
+        animation-duration: 85s;
+    }
+
+    .ribbon:hover .ribbon-track {
+        animation-play-state: paused;
+    }
+
+    .ribbon a {
+        padding: 0.5rem 1.1rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--glass);
+        color: var(--fg0);
+        font: 600 0.92rem var(--font-display);
+        text-decoration: none;
+        white-space: nowrap;
+        transition:
+            background-color 160ms ease,
+            color 160ms ease;
+    }
+
+    .ribbon a:hover {
+        color: #fff;
+        background: var(--accentPurple);
+    }
+
+    @keyframes marquee {
+        to {
+            transform: translateX(-50%);
+        }
+    }
+
+    /* ---------- sections ---------- */
+    .section-head {
+        max-width: 760px;
+        margin: 0 auto 2.5rem;
+        text-align: center;
+    }
+
+    .section-head h2 {
+        margin: 0.9rem 0 0.6rem;
+    }
+
+    .section-head p {
+        margin: 0;
+        color: var(--grey2);
+        font-size: 1.08rem;
+    }
+
+    .section-head.split {
+        max-width: none;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
         gap: 1rem;
+        text-align: left;
+    }
+
+    /* ---------- bento ---------- */
+    .bento {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: minmax(210px, auto);
+        grid-auto-flow: dense;
+        gap: 1.1rem;
+    }
+
+    .bento-card {
+        padding: 1.5rem;
+        overflow: hidden;
+        background:
+            radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone) 18%, transparent), transparent 60%),
+            var(--glass);
+    }
+
+    .bento-card.wide {
+        grid-column: span 2;
+    }
+
+    .bento-card.tall {
+        grid-row: span 2;
+    }
+
+    .bento-emoji {
+        display: grid;
+        place-items: center;
+        width: 50px;
+        height: 50px;
+        font-size: 1.6rem;
+        border-radius: 15px;
+        background: color-mix(in srgb, var(--tone) 22%, transparent);
+        border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+        margin-bottom: 1rem;
+        transition: transform 400ms var(--ease-spring);
+    }
+
+    .bento-card:hover .bento-emoji {
+        transform: rotate(-10deg) scale(1.1);
+    }
+
+    .bento-card h3 {
+        margin: 0 0 0.4rem;
+        font-size: 1.25rem;
+    }
+
+    .bento-card p {
+        margin: 0;
+        color: var(--grey2);
+        font-size: 0.96rem;
+    }
+
+    .v-toggles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1.2rem;
+    }
+
+    .chipt {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.7rem 0.35rem 0.4rem;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--fg0) 5%, transparent);
+        border: 1px solid var(--line);
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    .v-shield {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
         margin-top: 1.5rem;
     }
 
-    .main-btn {
-        background-color: var(--accentPurple);
-        color: var(--bg3);
+    .shield {
+        font-size: 4.5rem;
+        text-align: center;
+        margin-bottom: 0.5rem;
+        animation: float 5s ease-in-out infinite;
     }
 
-    .sticker-pile {
-        position: relative;
-        aspect-ratio: 1 / 0.9;
-        margin: 0;
+    .v-shield code {
+        display: block;
+        padding: 0.45rem 0.7rem;
+        font-size: 0.78rem;
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--accentGreen) 12%, transparent);
+        border-color: color-mix(in srgb, var(--accentGreen) 30%, transparent);
     }
 
-    .sticker-pile :global(img) {
-        position: absolute;
-        filter: drop-shadow(5px 6px 0 var(--ink));
-        transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .sticker-pile :global(.pile-app) {
-        width: 52%;
-        left: 4%;
-        top: 4%;
-        transform: rotate(-7deg);
-        border-radius: 22%;
-    }
-
-    .sticker-pile :global(.pile-badge) {
-        width: 40%;
-        right: 2%;
-        top: 0;
-        transform: rotate(9deg);
-    }
-
-    .sticker-pile :global(.pile-sticker) {
-        width: 74%;
-        left: 18%;
-        bottom: 0;
-        transform: rotate(-3deg);
-    }
-
-    .sticker-pile:hover :global(.pile-app) {
-        transform: rotate(-11deg) translateY(-6px);
-    }
-
-    .sticker-pile:hover :global(.pile-badge) {
-        transform: rotate(15deg) translateY(-4px);
-    }
-
-    .doodle {
-        position: absolute;
-        fill: var(--accentYellow);
-        stroke: var(--ink);
-        stroke-width: 1.5;
-    }
-
-    .star-a {
-        width: 46px;
-        left: 0;
-        bottom: 18%;
-    }
-
-    .star-b {
-        width: 28px;
-        right: 8%;
-        bottom: 34%;
-        fill: var(--accentBlue);
-    }
-
-    .heart {
-        width: 34px;
-        right: 42%;
-        top: 2%;
-        fill: var(--accentRed);
-        transform: rotate(-12deg);
-    }
-
-    .switch-banner {
+    .v-sync {
         display: flex;
         align-items: center;
-        gap: 1em;
-        padding: 1em 1.4em;
-        margin-bottom: 3rem;
-        color: var(--fg0);
-        text-decoration: none;
-        background-color: color-mix(in srgb, var(--accentBlue) 16%, var(--bg3));
-        transform: rotate(-0.6deg);
-        transition: transform 150ms ease;
+        gap: 0.6rem;
+        margin-top: 1.4rem;
+        font-size: 1.8rem;
     }
 
-    .switch-banner:hover {
-        transform: rotate(0deg) translateY(-2px);
+    .v-sync i {
+        flex: 1;
+        height: 3px;
+        border-radius: 3px;
+        background: linear-gradient(90deg, transparent, var(--tone), transparent);
+        background-size: 200% 100%;
+        animation: flow 1.8s linear infinite;
     }
 
-    .switch-emoji {
-        font-size: 1.8em;
+    @keyframes flow {
+        from { background-position: 100% 0; }
+        to { background-position: -100% 0; }
     }
 
-    .switch-banner .arrow {
-        margin-left: auto;
-        font-size: 1.5em;
-        font-weight: 700;
-    }
-
-    .section-title {
-        font-size: 2.1em;
-        margin: 0 0 1rem;
-        color: var(--fg1);
-    }
-
-    .features {
+    /* ---------- vencord ---------- */
+    .switch {
         display: grid;
-        gap: 1.4em;
-        grid-template-columns: repeat(3, 1fr);
-        margin-bottom: 3rem;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 2rem;
+        align-items: center;
+        padding: clamp(1.6rem, 4vw, 3.2rem);
+        overflow: hidden;
+        background:
+            radial-gradient(70% 120% at 100% 50%, color-mix(in srgb, var(--accentBlue) 20%, transparent), transparent 60%),
+            radial-gradient(60% 100% at 0% 0%, color-mix(in srgb, var(--accentPurple) 18%, transparent), transparent 60%),
+            var(--glass);
     }
 
-    @media screen and (max-width: 1000px) {
-        .features {
-            grid-template-columns: repeat(2, 1fr);
-        }
+    .switch h2 {
+        margin: 0.9rem 0 0.8rem;
     }
 
-    @media screen and (max-width: 800px) {
-        .hero {
-            grid-template-columns: 1fr;
-        }
-
-        .sticker-pile {
-            max-width: 420px;
-            width: 100%;
-            justify-self: center;
-        }
+    .switch p {
+        color: var(--grey2);
+        margin: 0 0 1.5rem;
     }
 
-    @media screen and (max-width: 600px) {
-        .features {
-            grid-template-columns: 1fr;
-        }
+    .swap-art {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
     }
 
-    .feature-card {
-        position: relative;
-        padding: 1.4em 1.2em 1.2em;
-        transform: rotate(var(--tilt));
-        transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    .swap-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 1.3rem 1.2rem;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--line);
+        background: var(--glass-strong);
+        box-shadow: var(--shadow-md);
+        text-align: center;
+        min-width: 160px;
     }
 
-    .feature-card:hover {
-        transform: rotate(0deg) scale(1.03);
+    .swap-card b {
+        font: 700 1.15rem var(--font-display);
     }
 
-    .tape-strip {
-        position: absolute;
-        top: -12px;
-        left: 50%;
-        width: 70px;
-        height: 22px;
-        transform: translateX(-50%) rotate(-4deg);
-        background-color: color-mix(in srgb, var(--tint) 45%, transparent);
-        border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent);
+    .swap-card small {
+        color: var(--grey1);
+        font-size: 0.78rem;
     }
 
-    .feature-icon {
+    .swap-card.old {
+        opacity: 0.6;
+        transform: rotate(-4deg);
+    }
+
+    .swap-card.old::before {
+        content: "VC";
         display: grid;
         place-items: center;
-        width: 2.4em;
-        height: 2.4em;
-        font-size: 1.4em;
-        border-radius: 50%;
-        background-color: color-mix(in srgb, var(--tint) 28%, var(--bg3));
-        border: 2px solid var(--ink);
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        font: 700 1.3rem var(--font-display);
+        color: #fff;
+        background: linear-gradient(135deg, #ff9ac8, #c06bff);
+        margin-bottom: 0.4rem;
     }
 
-    .feature-title {
-        font-size: 1.25em;
-        margin: 0.7em 0 0.3em;
-        color: var(--fg1);
+    .swap-card.new {
+        transform: rotate(3deg);
+        border-color: color-mix(in srgb, var(--accentPurple) 45%, transparent);
+        box-shadow: var(--glow), var(--shadow-lg);
     }
 
-    .feature-desc {
+    .swap-card.new :global(img) {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        margin-bottom: 0.4rem;
+    }
+
+    .swap-arrow {
+        font: 700 2rem var(--font-display);
+        color: var(--accentPurple);
+        animation: nudge 1.6s ease-in-out infinite;
+    }
+
+    @keyframes nudge {
+        50% { transform: translateX(6px); }
+    }
+
+    /* ---------- store preview ---------- */
+    #store-preview :global(.store-mini) {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    #store-preview :global(.store-mini p) {
         margin: 0;
-        line-height: 1.5;
+        color: var(--grey2);
+        font-size: 0.93rem;
     }
 
+    #store-preview :global(.who) {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+    }
+
+    #store-preview :global(.who img) {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+    }
+
+    #store-preview :global(.who b) {
+        display: block;
+        font: 650 1.05rem var(--font-display);
+    }
+
+    #store-preview :global(.who small),
+    #store-preview :global(.store-mini-foot small) {
+        color: var(--grey1);
+    }
+
+    #store-preview :global(.store-mini-foot) {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: auto;
+    }
+
+    #store-preview :global(.store-empty) {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.5rem;
+        border-style: dashed;
+        border-width: 2px;
+    }
+
+    #store-preview :global(.store-empty h3) {
+        margin: 0;
+    }
+
+    #store-preview :global(.store-empty p) {
+        margin: 0 0 0.8rem;
+        color: var(--grey2);
+    }
+
+    #store-preview :global(.big) {
+        font-size: 3rem;
+    }
+
+    /* ---------- steps ---------- */
     .steps {
         list-style: none;
         padding: 0;
-        margin: 0 0 2rem;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1.4em;
-    }
-
-    @media screen and (max-width: 800px) {
-        .steps {
-            grid-template-columns: 1fr;
-        }
+        margin: 0;
+        counter-reset: none;
     }
 
     .step {
         position: relative;
-        padding: 1.6em 1.2em 1.2em;
-        background-color: color-mix(in srgb, var(--accentYellow) 14%, var(--bg3));
-    }
-
-    .step:nth-child(2) {
-        transform: rotate(1deg);
-        background-color: color-mix(in srgb, var(--accentRed) 12%, var(--bg3));
-    }
-
-    .step:nth-child(3) {
-        transform: rotate(-1deg);
-        background-color: color-mix(in srgb, var(--accentGreen) 14%, var(--bg3));
+        overflow: hidden;
     }
 
     .step-num {
         position: absolute;
-        top: -18px;
-        left: 18px;
-        display: grid;
-        place-items: center;
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        background-color: var(--accentPurple);
-        color: var(--bg3);
-        border: 3px solid var(--ink);
-        font-family: "Fredoka Variable", Fredoka, sans-serif;
-        font-weight: 700;
+        right: 1rem;
+        top: -0.8rem;
+        font: 700 6rem var(--font-display);
+        line-height: 1;
+        color: color-mix(in srgb, var(--accentPurple) 16%, transparent);
+    }
+
+    .step-emoji {
+        font-size: 2rem;
     }
 
     .step h3 {
-        margin: 0.2em 0 0.3em;
-        font-size: 1.3em;
-        color: var(--fg1);
+        margin: 0.6rem 0 0.3rem;
     }
 
     .step p {
         margin: 0;
+        color: var(--grey2);
+    }
+
+    .more {
+        text-align: center;
+        margin-top: 2rem;
+        color: var(--grey2);
+    }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 1100px) {
+        .hero {
+            grid-template-columns: 1fr;
+            min-height: 0;
+        }
+        .hero-art {
+            max-width: 680px;
+            margin: 1rem auto 2rem;
+            width: 100%;
+        }
+        .bento {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .bento-card.tall {
+            grid-row: auto;
+        }
+        .switch {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .numbers {
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+        .numbers div + div {
+            border-left: none;
+        }
+        .bento {
+            grid-template-columns: 1fr;
+        }
+        .bento-card.wide {
+            grid-column: auto;
+        }
+        .mock-body {
+            grid-template-columns: 50px 1fr;
+        }
+        .mock-side {
+            display: none;
+        }
+        .badge-float {
+            left: 0;
+        }
+        .signed-float {
+            right: 0;
+        }
+        .swap-art {
+            flex-direction: column;
+        }
+        .section-head.split {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .mock,
+        .mock-row,
+        .float,
+        .toggle,
+        .toggle::after,
+        .ribbon-track,
+        .sparkle,
+        .shield {
+            animation: none !important;
+        }
     }
 </style>

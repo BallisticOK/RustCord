@@ -1,75 +1,67 @@
 ---
 export const prerender = true;
 
+import OptimizedImage from "@components/OptimizedImage.astro";
 import Layout from "@layouts/Layout.astro";
 ---
 
 <Layout title="404" description="Uh oh" opengraph={false}>
-    <div>
-        <img src="/assets/oneko-jump.png" aria-hidden="true" />
-        <h1>404</h1>
-        <p class="light">it's dark here...</p>
-        <p class="dark">are you lost?</p>
-        <a href="/">let's go home...</a>
+    <div class="lost">
+        <OptimizedImage src="/assets/rustcord-sticker" class="mascot" alt="" />
+        <h1><span class="gradient-text">404</span></h1>
+        <h2>This page wandered off</h2>
+        <p>It might have moved, or it never existed. Our mascot is looking for it.</p>
+        <div class="actions">
+            <a class="btn btn-primary btn-lg" href="/">Take me home</a>
+            <a class="btn btn-lg" href="/plugins">Browse plugins</a>
+        </div>
     </div>
 </Layout>
 
 <style>
-    @font-face {
-        font-family: "Minecraft";
-        src: url("/fonts/Minecraft-Regular.woff") format("woff");
-        font-weight: normal;
-        font-style: normal;
-    }
-
-    div {
+    .lost {
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-    }
-
-    body {
-        background-color: #141617;
-    }
-
-    h1,
-    p,
-    a {
-        font-family: Minecraft, Inter, system-ui, sans-serif !important;
         text-align: center;
+        padding-block: 4rem;
+    }
+
+    .lost :global(.mascot) {
+        width: 180px;
+        filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.3));
+        animation: wobble 3s ease-in-out infinite;
     }
 
     h1 {
-        color: white;
-        font-size: 6em;
-        margin-bottom: -0.5em;
+        margin: 1rem 0 0;
+        font-size: clamp(5rem, 14vw, 9rem);
+        line-height: 1;
+    }
+
+    h2 {
+        margin: 0.4rem 0 0.6rem;
     }
 
     p {
-        font-size: 3em;
+        margin: 0 0 1.8rem;
+        color: var(--grey2);
     }
 
-    img {
-        display: block;
-        image-rendering: pixelated;
-
-        width: 100px;
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        justify-content: center;
     }
 
-    p {
-        color: #ea6962;
-    }
-
-    @media (prefers-color-scheme: dark) {
-        .light {
-            display: none;
+    @keyframes wobble {
+        0%,
+        100% {
+            transform: rotate(-6deg) translateY(0);
         }
-    }
-
-    @media (prefers-color-scheme: light) {
-        .dark {
-            display: none;
+        50% {
+            transform: rotate(6deg) translateY(-10px);
         }
     }
 </style>

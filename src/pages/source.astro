@@ -1,4 +1,5 @@
 ---
+import PageHead from "@components/PageHead.astro";
 import Layout from "@layouts/Layout.astro";
 import { GITHUB_URL } from "@scripts/constants";
 
@@ -34,12 +35,11 @@ const Upstream = [
 ---
 
 <Layout title="Source Code" description="Where to find the source code for every part of RustCord">
-    <h1 class="p-page-title">Source Code</h1>
-    <p class="p-subtitle">Everything lives in one repository, one branch per project 🌱</p>
+    <PageHead eyebrow="Open source" title="Source Code" subtitle="Everything lives in one repository, one branch per project" emoji="🌱" />
 
     <div class="cards">
         {Branches.map(({ name, branch, description }) => (
-            <a class="card" href={`${GITHUB_URL}/tree/${branch}`}>
+            <a class="card card-pad card-hover src" href={`${GITHUB_URL}/tree/${branch}`}>
                 <h3>{name}</h3>
                 <span class="branch">{branch}</span>
                 <p>{description}</p>
@@ -47,6 +47,7 @@ const Upstream = [
         ))}
     </div>
 
+    <section class="card card-pad giants">
     <h2>Standing on the shoulders of giants</h2>
     <p>
         RustCord is a fork of Vencord and its sister projects, made by the Vencord contributors. Their code is used
@@ -59,49 +60,64 @@ const Upstream = [
             </li>
         ))}
     </ul>
+    </section>
 </Layout>
 
 <style>
     .cards {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-        gap: 1em;
-        margin-bottom: 2em;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+        gap: 1rem;
+        margin-bottom: 1.25rem;
     }
 
-    .card {
+    .src {
         display: block;
-        padding: 1.25em;
-        border-radius: var(--border-lg);
-        background-color: var(--bg3);
-        border: 3px solid var(--ink);
-        box-shadow: 4px 4px 0 var(--ink);
         color: var(--fg0);
         text-decoration: none;
-        transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .card:hover {
-        transform: translateY(-4px);
     }
 
     h3 {
         margin: 0;
-        color: var(--accentPurple);
     }
 
     .branch {
         display: inline-block;
-        margin-top: 0.4em;
-        padding: 0.1em 0.6em;
+        margin-top: 0.5em;
+        padding: 0.12em 0.65em;
         border-radius: 999px;
-        font-family: monospace;
-        font-size: 0.85em;
-        background-color: var(--bgCurrentWord);
+        font-family: var(--font-mono);
+        font-size: 0.8em;
+        background: color-mix(in srgb, var(--accentBlue) 16%, transparent);
         color: var(--accentBlue);
     }
 
-    p {
-        margin-bottom: 0;
+    .src p,
+    .giants p {
+        margin: 0.6rem 0 0;
+        color: var(--grey2);
+    }
+
+    .giants h2 {
+        margin: 0;
+        font-size: 1.4rem;
+    }
+
+    .giants ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        list-style: none;
+        padding: 0;
+        margin: 1rem 0 0;
+    }
+
+    .giants li a {
+        display: inline-block;
+        padding: 0.35rem 0.9rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        text-decoration: none;
+        font-weight: 600;
     }
 </style>

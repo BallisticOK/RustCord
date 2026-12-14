@@ -3,6 +3,7 @@ export const prerender = true;
 
 import "@styles/store.css";
 
+import PageHead from "@components/PageHead.astro";
 import Layout from "@layouts/Layout.astro";
 ---
 
@@ -11,10 +12,9 @@ import Layout from "@layouts/Layout.astro";
     description="Submit a RustCord plugin or theme to the store"
     breadcrumbs={[["Store", "/store"], ["Submit", "/store/submit"]]}
 >
-    <h1 class="p-page-title">Submit to the store</h1>
-    <p class="p-subtitle">Share your plugin or theme with everyone ✨</p>
+    <PageHead eyebrow="Store" title="Submit to the store" subtitle="Share your plugin or theme with everyone" emoji="✨" />
 
-    <div id="signed-out" hidden>
+    <div id="signed-out" class="card card-pad signed-out" hidden>
         <div class="notice">
             Sign in with Discord so we know who made it. We only see your Discord name and picture. Want to learn how
             to make a plugin first? Read the <a href="/docs">plugin guide</a>.
@@ -31,6 +31,8 @@ import Layout from "@layouts/Layout.astro";
             </div>
         </div>
 
+        <div class="submit-layout">
+        <section class="card card-pad">
         <h2>New plugin, theme or update</h2>
         <form id="form">
             <p>
@@ -53,14 +55,18 @@ import Layout from "@layouts/Layout.astro";
             </p>
             <div id="result"></div>
         </form>
+        </section>
 
-        <h2>The rules</h2>
+        <aside class="card card-pad rules">
+        <h2>📜 The rules</h2>
         <ul>
             <li>Plugins only get the permissions they list in <code>@permissions</code>, and only the sites in <code>@network</code>. Ask for as little as you can; anything high-risk needs a reason in the notes.</li>
             <li>No minified or obfuscated code. The reviewer has to be able to read it.</li>
             <li>Nothing that automates accounts, collects data people didn't agree to, or breaks Discord's rules for other people.</li>
             <li>For an update, raise <code>@version</code> and submit again. The old version stays live until the update is approved.</li>
         </ul>
+        </aside>
+        </div>
 
         <h2>Your submissions</h2>
         <div id="mine" class="store-grid"></div>
@@ -135,8 +141,8 @@ import Layout from "@layouts/Layout.astro";
         box.className = `notice ${error ? "notice-error" : "notice-good"}`;
         box.replaceChildren(
             error ? h("strong", null, error) : h("strong", null, `${meta!.name} v${meta!.version}`),
-            meta?.description ? h("p", null, meta.description) : null,
-            meta && (meta.permissions.length || meta.network.length) ? permissionChips(meta.permissions, meta.network) : null
+            meta?.description ? h("p", null, meta.description) : "",
+            meta && (meta.permissions.length || meta.network.length) ? permissionChips(meta.permissions, meta.network) : ""
         );
     }
 
@@ -184,3 +190,45 @@ import Layout from "@layouts/Layout.astro";
         $("signed-out").hidden = false;
     }
 </script>
+
+<style>
+    .submit-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+        margin-bottom: 2rem;
+    }
+
+    .submit-layout h2 {
+        margin-top: 0;
+        font-size: 1.35rem;
+    }
+
+    .rules {
+        position: sticky;
+        top: calc(var(--nav-h) + 1rem);
+    }
+
+    .rules ul {
+        display: grid;
+        gap: 0.7rem;
+        padding-left: 1.2rem;
+        margin: 0;
+        color: var(--grey2);
+        font-size: 0.93rem;
+    }
+
+    .signed-out {
+        max-width: 640px;
+    }
+
+    @media (max-width: 1000px) {
+        .submit-layout {
+            grid-template-columns: 1fr;
+        }
+        .rules {
+            position: static;
+        }
+    }
+</style>

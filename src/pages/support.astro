@@ -3,6 +3,7 @@ export const prerender = true;
 
 import Details from "@components/Details.astro";
 import LinkButton from "@components/LinkButton.astro";
+import PageHead from "@components/PageHead.astro";
 import Layout from "@layouts/Layout.astro";
 import { DISCORD_INVITE } from "@scripts/constants";
 import { getSortedCollection } from "@scripts/collections";
@@ -33,20 +34,19 @@ const structuredData = JSON.stringify({
     description="Browse support articles and frequently asked questions about RustCord"
     breadcrumbs={[["Support & FAQ", "/support"]]}
 >
-    <h1 class="p-page-title">Support & FAQ</h1>
-    <p class="p-subtitle">Questions that we're asked often.</p>
+    <PageHead eyebrow="Help" title="Support & FAQ" subtitle="Questions that we're asked often." emoji="💬" />
 
     <div class="discord-callout sticker">
         <div>
             <strong>Still stuck?</strong> Ask in the help forum on the RustCord Discord server. It's also where updates,
             plugins and themes get shared.
         </div>
-        <LinkButton href={DISCORD_INVITE}>Join the Discord</LinkButton>
+        <LinkButton href={DISCORD_INVITE} primary>Join the Discord</LinkButton>
     </div>
 
     <div class="faq-sections">
         <section>
-            <h2>Troubleshooting</h2>
+            <h2><span>🛠️</span> Troubleshooting</h2>
             <div class="questions">
                 {support.map(async f => {
                     const { Content } = await render(f);
@@ -60,7 +60,7 @@ const structuredData = JSON.stringify({
         </section>
 
         <section>
-            <h2>Frequently Asked Questions</h2>
+            <h2><span>💡</span> Frequently asked</h2>
             <div class="questions">
                 {faq.map(async f => {
                     const { Content } = await render(f);
@@ -74,7 +74,7 @@ const structuredData = JSON.stringify({
         </section>
     </div>
 
-    <p>
+    <p class="still">
         Still lost? <a href="https://github.com/BallisticOK/RustCord/issues">Open an issue on GitHub</a> and we'll help
         you out!
     </p>
@@ -113,59 +113,57 @@ const structuredData = JSON.stringify({
         align-items: center;
         justify-content: space-between;
         gap: 1em;
-        padding: 1em 1.25em;
-        margin-bottom: 2em;
-    }
-
-    h1 {
-        color: var(--accentAqua);
+        padding: 1.1em 1.4em;
+        margin-bottom: 2.5rem;
+        background:
+            radial-gradient(80% 200% at 0% 50%, color-mix(in srgb, #5865f2 22%, transparent), transparent 60%),
+            var(--glass);
     }
 
     h2 {
-        font-size: 2.5em;
-        line-height: 2.5rem;
-        margin-block: 1em 0.5em;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.6rem;
+        margin: 0 0 1rem;
     }
 
     .faq-sections {
         display: grid;
-        gap: 2em;
-        margin-bottom: 3rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem;
+        align-items: start;
+        margin-bottom: 2rem;
     }
 
     .questions {
         display: grid;
-        gap: 1em;
+        gap: 0.7rem;
     }
 
-    .questions > :global(details) {
-        border-bottom: 1px solid var(--fg0-muted);
+    .still {
+        text-align: center;
+        color: var(--grey2);
     }
-
-    /* style some markdown elements */
 
     .questions :global(code:not(pre > code)) {
-        background-color: var(--bg0);
-        border-radius: var(--border-xs);
-        text-align: center;
-        padding: 0 4px;
-        margin: 0 2px;
         overflow-wrap: anywhere;
     }
 
     .questions :global(.astro-code) {
-        padding: 1em;
-        background-color: var(--bg0) !important;
-        border-radius: var(--border-sm);
-
         overflow-x: auto;
         min-width: 0;
         max-width: 100%;
     }
 
     .questions :global(h3) {
-        margin: 1em 0;
-        font-size: 1.2em;
-        line-height: 1.4em;
+        margin: 1em 0 0.5em;
+        font-size: 1.1em;
+    }
+
+    @media (max-width: 1000px) {
+        .faq-sections {
+            grid-template-columns: 1fr;
+        }
     }
 </style>

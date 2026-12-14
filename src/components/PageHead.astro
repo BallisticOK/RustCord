@@ -1,0 +1,59 @@
+---
+export interface Props {
+    title: string;
+    subtitle?: string;
+    eyebrow?: string;
+    emoji?: string;
+}
+
+const { title, subtitle, eyebrow, emoji } = Astro.props;
+---
+
+<header class="page-head">
+    <div class="ph-text">
+        {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+        <h1>{title}</h1>
+        {subtitle && <p>{subtitle}</p>}
+        <div class="ph-actions"><slot /></div>
+    </div>
+    {emoji && <div class="ph-emoji" aria-hidden="true">{emoji}</div>}
+</header>
+
+<style>
+    .ph-text {
+        min-width: 0;
+    }
+
+    .ph-actions:not(:empty) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+        margin-top: 1.3rem;
+    }
+
+    .ph-emoji {
+        display: grid;
+        place-items: center;
+        width: clamp(84px, 10vw, 128px);
+        aspect-ratio: 1;
+        font-size: clamp(2.6rem, 5vw, 4rem);
+        border-radius: 32px;
+        background: linear-gradient(140deg, color-mix(in srgb, var(--accentPurple) 30%, transparent), color-mix(in srgb, var(--accentRed) 22%, transparent));
+        border: 1px solid var(--line-strong);
+        box-shadow: var(--shadow-md);
+        transform: rotate(6deg);
+        animation: ph-bob 5s ease-in-out infinite;
+    }
+
+    @keyframes ph-bob {
+        50% {
+            transform: rotate(-4deg) translateY(-6px);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .ph-emoji {
+            display: none;
+        }
+    }
+</style>

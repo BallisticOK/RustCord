@@ -22,13 +22,13 @@
 <style>
     div {
         width: 100%;
-        border: 3px solid var(--border);
-        border-radius: var(--border-md);
-        box-shadow: 4px 4px 0 var(--border);
-        padding: 0.5rem 1rem;
+        border: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+        border-left: 4px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 0.4rem 1.1rem;
         margin: 0.5rem 0;
         box-sizing: border-box;
-        background-color: var(--background);
+        background: color-mix(in srgb, var(--border) 10%, var(--glass));
     }
 
     div:last-child {
