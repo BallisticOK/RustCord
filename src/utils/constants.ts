@@ -723,7 +723,7 @@ export const Devs = /* #__PURE__*/ Object.freeze({
     // Replace 0n with your Discord user id to get the contributor badge
     BallisticOK: {
         name: "BallisticOK",
-        id: 0n
+        id: 1095331935787679795n
     }
 } satisfies Record<string, Dev>);
 
