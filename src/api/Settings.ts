@@ -146,7 +146,7 @@ const DefaultSettings: Settings = {
 
     cloud: {
         authenticated: false,
-        url: "http://localhost:8080/",
+        url: "https://cloud.rustcord.site/",
         settingsSync: false,
         settingsSyncVersion: 0
     }

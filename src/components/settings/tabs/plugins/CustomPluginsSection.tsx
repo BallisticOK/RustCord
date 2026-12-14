@@ -21,7 +21,7 @@ import { Modal, openModal, Select, TextInput, useState } from "@webpack/common";
 
 import { cl } from ".";
 
-export const CUSTOM_PLUGIN_DOCS_URL = "https://github.com/BallisticOK/RustCord/blob/main/docs/custom-plugins.md";
+export const CUSTOM_PLUGIN_DOCS_URL = "https://rustcord.site/docs";
 
 function SettingField({ entry, def }: { entry: CustomPluginEntry; def: SettingDef; }) {
     const [value, setValue] = useState(() => getSettingValues(entry.instance!)[def.key]);
