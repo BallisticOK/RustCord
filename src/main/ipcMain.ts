@@ -92,6 +92,15 @@ ipcMain.handle(IpcEvents.SET_QUICK_CSS, (_, css) =>
 
 ipcMain.handle(IpcEvents.GET_THEMES_LIST, () => listThemes());
 ipcMain.handle(IpcEvents.GET_THEME_DATA, (_, fileName) => getThemeData(fileName));
+// Used when restoring a backup. Only plain .css files directly inside the themes folder
+ipcMain.handle(IpcEvents.SAVE_THEME, (_, fileName: string, data: string) => {
+    if (typeof fileName !== "string" || typeof data !== "string" || !/^[^\\/:*?"<>|]+\.css$/i.test(fileName)) {
+        throw new Error("Invalid theme file name");
+    }
+    const safePath = ensureSafePath(THEMES_DIR, fileName);
+    if (!safePath) throw new Error("Invalid theme file name");
+    writeFileSync(safePath, data);
+});
 ipcMain.handle(IpcEvents.GET_THEME_SYSTEM_VALUES, () => {
     let accentColor = systemPreferences.getAccentColor?.() ?? "";
 

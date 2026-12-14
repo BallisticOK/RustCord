@@ -45,7 +45,7 @@ function parseDelay(input: string) {
     return parts.reduce((ms, part) => ms + parseFloat(part) * UNITS[part.at(-1)!], 0);
 }
 
-function parseTime(input: string) {
+export function parseTime(input: string) {
     const delay = parseDelay(input);
     if (delay != null) return Date.now() + delay;
 

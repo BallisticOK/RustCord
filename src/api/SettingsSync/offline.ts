@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import * as DataStore from "@api/DataStore";
 import { PlainSettings } from "@api/Settings";
 import { Logger } from "@utils/Logger";
 import { chooseFile, saveFile } from "@utils/web";
@@ -49,17 +50,59 @@ export async function importSettings(data: string) {
         await RustCordNative.quickCss.set(parsed.quickCss);
     } else
         throw new Error("Invalid Settings. Is this even a RustCord Settings file?");
+
+    // Full backups also carry themes and plugin data
+    if (parsed.themes && typeof parsed.themes === "object") {
+        for (const [fileName, css] of Object.entries(parsed.themes)) {
+            if (typeof css !== "string") continue;
+            try {
+                await RustCordNative.themes.uploadTheme(fileName, css);
+            } catch (e) {
+                logger.warn(`Skipped theme ${fileName}`, e);
+            }
+        }
+    }
+    if (parsed.pluginData && typeof parsed.pluginData === "object") {
+        const entries = Object.entries(parsed.pluginData).filter(([key]) => !PRIVATE_KEYS.includes(key));
+        await DataStore.setMany(entries as [string, unknown][]);
+    }
 }
 
-export async function exportSettings({ minify }: { minify?: boolean; } = {}) {
+// Login secrets stay on the device they were made on
+const PRIVATE_KEYS = ["RustCord_cloudSecret", "DiscordMCP_token"];
+
+async function exportPluginData() {
+    const data: Record<string, unknown> = {};
+    for (const [key, value] of await DataStore.entries()) {
+        if (typeof key !== "string" || PRIVATE_KEYS.includes(key)) continue;
+        // Plugin data can hold binary values that don't survive JSON; leave those out
+        try {
+            if (JSON.stringify(value) !== undefined) data[key] = value;
+        } catch { }
+    }
+    return data;
+}
+
+async function exportThemes() {
+    const themes: Record<string, string> = {};
+    for (const { fileName } of await RustCordNative.themes.getThemesList()) {
+        const css = await RustCordNative.themes.getThemeData(fileName);
+        if (css != null) themes[fileName] = css;
+    }
+    return themes;
+}
+
+/** Exports settings and Quick CSS. With `full`, also themes and plugin data (everything except login secrets) */
+export async function exportSettings({ minify, full }: { minify?: boolean; full?: boolean; } = {}) {
     const settings = RustCordNative.settings.get();
     const quickCss = await RustCordNative.quickCss.get();
-    return JSON.stringify({ settings, quickCss }, null, minify ? undefined : 4);
+    const extra = full ? { themes: await exportThemes(), pluginData: await exportPluginData() } : {};
+    return JSON.stringify({ settings, quickCss, ...extra }, null, minify ? undefined : 4);
 }
 
-export async function downloadSettingsBackup() {
-    const filename = `rustcord-settings-backup-${moment().format("YYYY-MM-DD")}.json`;
-    const backup = await exportSettings();
+export async function downloadSettingsBackup({ full }: { full?: boolean; } = {}) {
+    const filename = `rustcord-${full ? "full" : "settings"}-backup-${moment().format("YYYY-MM-DD")}.json`;
+    const backup = await exportSettings({ full });
     const data = new TextEncoder().encode(backup);
 
     if (IS_DISCORD_DESKTOP) {

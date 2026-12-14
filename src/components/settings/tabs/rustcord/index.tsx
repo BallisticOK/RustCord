@@ -71,6 +71,11 @@ function Switches() {
             description: "Other RustCord users see a RustCord badge on your profile (and a Switched from Vencord one if you came from Vencord). Needs you to be signed in to RustCord Cloud. Turn off to take your name off the list"
         },
         {
+            key: "shareStats",
+            title: "Share anonymous usage stats",
+            description: "Once a day, sends a random id (not your Discord account), your RustCord version and which plugins you have on. Used for the public stats on rustcord.site. Turning it off deletes what was sent"
+        },
+        {
             value: disableAnalytics,
             updateSetting(newValue) {
                 NoTrack.settings.store.disableAnalytics = newValue;

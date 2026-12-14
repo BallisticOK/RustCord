@@ -70,6 +70,8 @@ export interface Settings {
     rustcordBadge: boolean;
     /** Set when this install found Vencord data, so the "Switched from Vencord" badge can be shown */
     cameFromVencord: boolean;
+    /** Send anonymous usage stats (a random install id, version and enabled plugin names) to RustCord Cloud */
+    shareStats: boolean;
     plugins: {
         [plugin: string]: {
             enabled: boolean;
@@ -131,6 +133,7 @@ const DefaultSettings: Settings = {
     nativeTitleBar: false,
     rustcordBadge: true,
     cameFromVencord: false,
+    shareStats: false,
     plugins: {},
 
     uiElements: {

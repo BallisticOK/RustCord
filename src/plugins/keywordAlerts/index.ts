@@ -56,8 +56,71 @@ const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Don't alert for messages sent by bots",
         default: true
+    },
+    sound: {
+        type: OptionType.SELECT,
+        description: "Sound to play for an alert",
+        options: [
+            { label: "None", value: "none" },
+            { label: "Chime", value: "chime", default: true },
+            { label: "Ping", value: "ping" },
+            { label: "Alarm (three beeps)", value: "alarm" }
+        ]
+    },
+    volume: {
+        type: OptionType.SLIDER,
+        description: "Alert sound volume",
+        markers: [0, 25, 50, 75, 100],
+        default: 60,
+        stickToMarkers: false
+    },
+    desktopPopup: {
+        type: OptionType.BOOLEAN,
+        description: "Also show a desktop popup, even while Discord is focused",
+        default: false
     }
 });
+
+// Notes as [frequency in Hz, start offset in seconds]
+const SOUNDS: Record<string, Array<[number, number]>> = {
+    chime: [[880, 0], [1318.5, 0.12]],
+    ping: [[1568, 0]],
+    alarm: [[988, 0], [988, 0.22], [988, 0.44]]
+};
+
+let audio: AudioContext | undefined;
+
+function playSound() {
+    const notes = SOUNDS[settings.store.sound];
+    if (!notes) return;
+    audio ??= new AudioContext();
+    const volume = settings.store.volume / 100 * 0.3;
+    for (const [freq, offset] of notes) {
+        const start = audio.currentTime + offset;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(volume, start);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.35);
+        osc.connect(gain).connect(audio.destination);
+        osc.start(start);
+        osc.stop(start + 0.4);
+    }
+}
+
+function showDesktopPopup(title: string, body: string, icon: string | undefined, onClick: () => void) {
+    if (typeof Notification === "undefined") return;
+    const show = () => {
+        const n = new Notification(title, { body, icon, silent: true });
+        n.onclick = () => {
+            window.focus();
+            onClick();
+        };
+    };
+    if (Notification.permission === "granted") show();
+    else if (Notification.permission !== "denied") Notification.requestPermission().then(p => p === "granted" && show());
+}
 
 function findMatch(message: Message, guildId: string | undefined) {
     const { content } = message;
@@ -96,12 +159,18 @@ export default definePlugin({
                 ? `${GuildStore.getGuild(guildId)?.name ?? "Server"} › #${channel?.name}`
                 : "Direct message";
 
-            showNotification({
-                title: `${message.author.globalName ?? message.author.username} in ${where}`,
-                body: message.content.slice(0, 200),
-                icon: UserStore.getUser(message.author.id)?.getAvatarURL?.(undefined, 64),
-                onClick: () => NavigationRouter.transitionTo(`/channels/${guildId ?? "@me"}/${message.channel_id}/${message.id}`)
-            });
+            const title = `${message.author.globalName ?? message.author.username} in ${where}`;
+            const body = message.content.slice(0, 200);
+            const icon = UserStore.getUser(message.author.id)?.getAvatarURL?.(undefined, 64);
+            const open = () => NavigationRouter.transitionTo(`/channels/${guildId ?? "@me"}/${message.channel_id}/${message.id}`);
+
+            showNotification({ title, body, icon, onClick: open });
+            if (settings.store.desktopPopup) showDesktopPopup(title, body, icon, open);
+            try {
+                playSound();
+            } catch (e) {
+                logger.warn("Couldn't play the alert sound", e);
+            }
         }
     }
 });

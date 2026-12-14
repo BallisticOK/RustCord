@@ -29,6 +29,7 @@ export const enum IpcEvents {
 
     GET_THEMES_LIST = "RustCordGetThemesList",
     GET_THEME_DATA = "RustCordGetThemeData",
+    SAVE_THEME = "RustCordSaveTheme",
     GET_THEME_SYSTEM_VALUES = "RustCordGetThemeSystemValues",
     THEME_UPDATE = "RustCordThemeUpdate",
 

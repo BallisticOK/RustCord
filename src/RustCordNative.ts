@@ -33,9 +33,7 @@ for (const [plugin, methods] of Object.entries(pluginIpcMap)) {
 
 export default {
     themes: {
-        uploadTheme: async (fileName: string, fileData: string): Promise<void> => {
-            throw new Error("uploadTheme is WEB only");
-        },
+        uploadTheme: (fileName: string, fileData: string) => invoke<void>(IpcEvents.SAVE_THEME, fileName, fileData),
         deleteTheme: async (fileName: string): Promise<void> => {
             throw new Error("deleteTheme is WEB only");
         },
