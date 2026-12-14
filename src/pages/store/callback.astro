@@ -1,40 +1,14 @@
 ---
 export const prerender = true;
 
-import "@styles/store.css";
-
 import Layout from "@layouts/Layout.astro";
 ---
 
-<Layout title="Signing in" description="Signing in to the RustCord store" breadcrumbs={[["Store", "/store"]]}>
+<!-- Old sign-in address. Forwards to /auth/callback, keeping Discord's code and state. -->
+<Layout title="Signing in" description="Signing in to RustCord with Discord">
     <h1 class="p-page-title">Signing in…</h1>
-    <p id="status" class="p-subtitle">One moment while we check with Discord.</p>
 </Layout>
 
 <script>
-    import { api, setSession, type Session } from "@scripts/store";
-
-    const status = document.getElementById("status")!;
-    const params = new URLSearchParams(location.search);
-    const code = params.get("code");
-    const state = params.get("state");
-    const expected = sessionStorage.getItem("rustcord-store-state");
-    const back = sessionStorage.getItem("rustcord-store-return") || "/store/submit";
-    sessionStorage.removeItem("rustcord-store-state");
-
-    // Strip the code from the address bar right away
-    history.replaceState(null, "", location.pathname);
-
-    if (params.get("error")) {
-        status.textContent = "Sign-in was cancelled. You can close this page or go back and try again.";
-    } else if (!code || !state || state !== expected) {
-        status.textContent = "That sign-in link wasn't started from this page. Go back and press Sign in again.";
-    } else {
-        api<Session>("/login", { method: "POST", json: { code } })
-            .then(session => {
-                setSession(session);
-                location.replace(back.startsWith("/") ? back : "/store/submit");
-            })
-            .catch(e => (status.textContent = `Couldn't sign in: ${e.message}`));
-    }
+    location.replace("/auth/callback" + location.search);
 </script>

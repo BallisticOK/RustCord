@@ -3,7 +3,7 @@
 import { CLOUD_URL } from "./constants";
 
 export const STORE_API = `${CLOUD_URL}/v1/store`;
-export const STORE_REDIRECT = "https://rustcord.site/store/callback";
+export const STORE_REDIRECT = "https://rustcord.site/auth/callback";
 
 const SESSION_KEY = "rustcord-store-session";
 
