@@ -59,7 +59,8 @@ export default definePlugin({
     name: "RustCordHomeButton",
     description: "Shows the RustCord mascot in place of the Discord logo on the home button",
     authors: [Devs.BallisticOK],
-    enabledByDefault: true,
+    required: true,
+    hidden: true,
 
     start() {
         setDynamicStyle(STYLE_ID, css);

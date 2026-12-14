@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { RendererSettings } from "@main/settings";
 import { RUSTCORD_STICKER_LARGE } from "@utils/logo";
 import type { BrowserWindow, BrowserWindowConstructorOptions } from "electron";
 
@@ -54,8 +53,6 @@ export function isSplashWindow(options: BrowserWindowConstructorOptions | undefi
 }
 
 export function brandSplashWindow(win: BrowserWindow) {
-    if (RendererSettings.store.plugins?.RustCordLoadingScreen?.enabled === false) return;
-
     win.webContents.on("dom-ready", () => {
         win.webContents.insertCSS(css).catch(() => { });
     });

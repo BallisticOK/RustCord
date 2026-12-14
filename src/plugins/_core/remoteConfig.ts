@@ -125,6 +125,7 @@ export default definePlugin({
     description: "Shows announcements from the RustCord team and switches off plugins that broke after a Discord update",
     authors: [Devs.BallisticOK],
     required: true,
+    hidden: true,
 
     start() {
         setTimeout(check, 10_000);

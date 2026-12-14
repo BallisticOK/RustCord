@@ -40,6 +40,7 @@ interface PluginData {
     hasPatches: boolean;
     hasCommands: boolean;
     required: boolean;
+    hidden: boolean;
     enabledByDefault: boolean;
     target?: PluginTarget;
     filePath: string;
@@ -113,6 +114,7 @@ async function parseFile(fileName: string) {
             hasCommands: false,
             enabledByDefault: false,
             required: false,
+            hidden: false,
             tags: [] as string[],
             searchTerms: [] as string[],
         } as PluginData;
@@ -157,6 +159,7 @@ async function parseFile(fileName: string) {
                     data.dependencies = (elements as NodeArray<StringLiteral>).map(e => e.text);
                     break;
                 case "required":
+                case "hidden":
                 case "enabledByDefault":
                     data[key] = value.kind === SyntaxKind.TrueKeyword;
                     break;

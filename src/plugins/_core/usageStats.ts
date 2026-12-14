@@ -82,6 +82,7 @@ export default definePlugin({
     description: "Sends anonymous usage stats to RustCord Cloud, only if you turn on \"Share anonymous usage stats\"",
     authors: [Devs.BallisticOK],
     required: true,
+    hidden: true,
 
     start() {
         SettingsStore.addChangeListener("shareStats", on => on ? report(true) : forget());

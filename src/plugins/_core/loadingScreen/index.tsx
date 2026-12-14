@@ -32,7 +32,8 @@ export default definePlugin({
     name: "RustCordLoadingScreen",
     description: "Puts the RustCord logo on Discord's loading screen and on the updater window that opens first",
     authors: [Devs.BallisticOK],
-    enabledByDefault: true,
+    required: true,
+    hidden: true,
     managedStyle: style,
 
     patches: [

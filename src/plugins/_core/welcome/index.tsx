@@ -125,6 +125,7 @@ export default definePlugin({
     description: "Shows a welcome screen the first time RustCord starts",
     authors: [Devs.BallisticOK],
     required: true,
+    hidden: true,
 
     flux: {
         async CONNECTION_OPEN() {

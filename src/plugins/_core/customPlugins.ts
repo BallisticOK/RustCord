@@ -13,6 +13,7 @@ export default definePlugin({
     description: "Runs sandboxed community plugins, and your own from the plugins folder when Plugin Dev Mode is on",
     authors: [Devs.BallisticOK],
     required: true,
+    hidden: true,
     // Custom plugins add buttons, commands and message hooks through these
     dependencies: ["ChatInputButtonAPI", "CommandsAPI", "ContextMenuAPI", "MessageAccessoriesAPI", "MessageEventsAPI", "MessagePopoverAPI"],
 
