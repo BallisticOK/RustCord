@@ -5,7 +5,7 @@
  */
 
 import { RendererSettings } from "@main/settings";
-import { RUSTCORD_LOGO } from "@utils/logo";
+import { RUSTCORD_STICKER_LARGE } from "@utils/logo";
 import type { BrowserWindow, BrowserWindowConstructorOptions } from "electron";
 
 // Discord's updater window ("Starting...", "Checking for updates...") lives in app.asar as a
@@ -19,11 +19,10 @@ html, body, #splash {
 }
 
 #splash .splash-inner img {
-    content: url("${RUSTCORD_LOGO}");
-    width: 116px;
-    height: 116px;
-    margin-bottom: 44px;
-    border-radius: 26px;
+    content: url("${RUSTCORD_STICKER_LARGE}");
+    width: 128px;
+    height: 128px;
+    margin-bottom: 38px;
     filter: drop-shadow(0 0 16px rgb(167 112 255 / 55%));
     animation: rc-splash-bob 2.4s ease-in-out infinite;
 }

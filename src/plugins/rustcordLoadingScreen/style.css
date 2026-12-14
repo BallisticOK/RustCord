@@ -14,9 +14,8 @@
 }
 
 .rc-loading-logo img {
-    width: 136px;
-    height: 136px;
-    border-radius: 30px;
+    width: 160px;
+    height: 160px;
     filter: drop-shadow(0 0 18px rgb(167 112 255 / 55%));
     animation: rc-loading-bob 2.4s ease-in-out infinite;
     user-select: none;

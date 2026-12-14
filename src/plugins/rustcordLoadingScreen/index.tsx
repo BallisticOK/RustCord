@@ -5,7 +5,7 @@
  */
 
 import { Devs } from "@utils/constants";
-import { RUSTCORD_LOGO } from "@utils/logo";
+import { RUSTCORD_STICKER_LARGE } from "@utils/logo";
 import definePlugin from "@utils/types";
 import { useEffect } from "@webpack/common";
 
@@ -23,7 +23,7 @@ function LoadingLogo({ className, onReady }: LogoProps) {
 
     return (
         <div className={`rc-loading-logo ${className ?? ""}`}>
-            <img src={RUSTCORD_LOGO} alt="RustCord" draggable={false} />
+            <img src={RUSTCORD_STICKER_LARGE} alt="RustCord" draggable={false} />
         </div>
     );
 }
