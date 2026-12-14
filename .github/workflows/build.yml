@@ -11,6 +11,10 @@ on:
             - scripts/build/**
             - package.json
             - pnpm-lock.yaml
+# Two builds uploading to the devbuild release at once collide on asset names
+concurrency:
+    group: devbuild-release
+    cancel-in-progress: false
 env:
     FORCE_COLOR: true
     plugins_changed: false
