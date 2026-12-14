@@ -6,8 +6,8 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/redis/go-redis/v9"
 
-	g "github.com/vencord/backend/globals"
-	"github.com/vencord/backend/util"
+	g "github.com/ballisticok/rustcord-cloud/globals"
+	"github.com/ballisticok/rustcord-cloud/util"
 )
 
 // /v1/settings

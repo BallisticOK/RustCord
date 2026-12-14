@@ -1,4 +1,4 @@
-module github.com/vencord/backend
+module github.com/ballisticok/rustcord-cloud
 
 go 1.27
 

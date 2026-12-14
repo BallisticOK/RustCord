@@ -3,12 +3,11 @@ name: Test
 on:
     push:
         branches:
-            - dev
+            - cloud
 
     pull_request:
         branches:
-            - main
-            - dev
+            - cloud
 
     merge_group:
 

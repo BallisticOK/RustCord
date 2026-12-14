@@ -1,4 +1,4 @@
-// Vencord Cloud, the API for the Vencord client mod
+// RustCord Cloud, the API for the RustCord client mod
 // Copyright (C) 2023 Vendicated and contributors
 //
 // This program is free software: you can redistribute it and/or modify
@@ -31,9 +31,9 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/redis/go-redis/v9"
 
-	g "github.com/vencord/backend/globals"
-	"github.com/vencord/backend/routes"
-	"github.com/vencord/backend/util"
+	g "github.com/ballisticok/rustcord-cloud/globals"
+	"github.com/ballisticok/rustcord-cloud/routes"
+	"github.com/ballisticok/rustcord-cloud/util"
 )
 
 func requireAuth(c *fiber.Ctx) error {
@@ -118,7 +118,7 @@ func main() {
 
 	if os.Getenv("PROMETHEUS") == "true" {
 		promauto.NewGaugeFunc(prometheus.GaugeOpts{
-			Name: "vencord_accounts_registered",
+			Name: "rustcord_accounts_registered",
 			Help: "The total number of accounts registered",
 		}, func() float64 {
 			iter := g.RDB.Scan(context.Background(), 0, "secrets:*", 0).Iterator()
@@ -135,7 +135,7 @@ func main() {
 			return float64(count)
 		})
 
-		prometheus := fiberprometheus.New("vencord")
+		prometheus := fiberprometheus.New("rustcord")
 		prometheus.RegisterAt(app, "/metrics")
 		app.Use(prometheus.Middleware)
 	}

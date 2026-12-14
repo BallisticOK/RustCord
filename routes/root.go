@@ -3,8 +3,8 @@ package routes
 import (
 	"github.com/gofiber/fiber/v2"
 
-	g "github.com/vencord/backend/globals"
-	"github.com/vencord/backend/util"
+	g "github.com/ballisticok/rustcord-cloud/globals"
+	"github.com/ballisticok/rustcord-cloud/util"
 )
 
 // /v1

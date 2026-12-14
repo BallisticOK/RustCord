@@ -1,6 +1,6 @@
-# Vencloud
+# RustCord Cloud
 
-Vencloud is Vencord's API for cloud settings sync!
+RustCord Cloud is RustCord's API for cloud settings sync!
 
 ## Self Hosting
 
@@ -11,14 +11,14 @@ We provide a Docker build, so you don't need anything installed besides Docker!
 
 ### Using Docker and GitHub Container Registry
 
-We publish a built, stable image on [GHCR](https://ghcr.io/vencord/vencloud). Pull the image using `ghcr.io/vencord/vencloud`. Use the
+We publish a built, stable image on [GHCR](https://ghcr.io/ballisticok/rustcord-cloud). Pull the image using `ghcr.io/ballisticok/rustcord-cloud`. Use the
 `docker-compose.yml` file we have in this repository as a reference for further setup!
 
 ### From Git
 
 First of all, you'll have to clone the source code to a convenient location:
 ```sh
-git clone https://github.com/Vencord/Vencloud
+git clone -b cloud https://github.com/BallisticOK/RustCord RustCord-Cloud
 ```
 
 ### Setting up the Config
@@ -28,7 +28,7 @@ All variables are documented there!
 
 ### Running
 
-Don't forget to direct your terminal to the Vencloud directory, e.g. via `cd Vencloud`!
+Don't forget to direct your terminal to the RustCord Cloud directory, e.g. via `cd RustCord-Cloud`!
 
 #### Via Docker
 
@@ -48,7 +48,7 @@ Please note that only the docker setup is supported by us.
 The native instructions are only provided for advanced users and we can't provide support if you get stuck!
 When in doubt, please use the docker setup.
 
-Alongside the Vencloud setup, you will also have to setup Redis. This will not be covered here, please refer to the Redis documentation.
+Alongside the RustCord Cloud setup, you will also have to setup Redis. This will not be covered here, please refer to the Redis documentation.
 
 1. Install the [Go programming language](https://go.dev/dl/)
 2. Build the code: `go build -o backend`
@@ -59,3 +59,9 @@ Alongside the Vencloud setup, you will also have to setup Redis. This will not b
 
    ./backend
    ```
+
+## Credits & License
+
+RustCord Cloud is a fork of [Vencloud](https://github.com/Vencord/Vencloud) by Vendicated and contributors,
+licensed under the [GNU AGPL v3](LICENSE). If you host a modified version for others, the AGPL requires you to
+offer them its source code. It is not affiliated with or endorsed by the Vencord project.
