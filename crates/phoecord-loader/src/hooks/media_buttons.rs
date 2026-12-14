@@ -459,9 +459,10 @@ impl<M: Memory + Send + Sync + 'static> MediaButton<M> {
         if !button.clickable {
             return Ok(false);
         }
+        let pinned = [button.element];
         let composed = Composed {
             pinned: Some((
-                &[button.element],
+                &pinned,
                 Placement {
                     top: 6.0,
                     right: 6.0,
