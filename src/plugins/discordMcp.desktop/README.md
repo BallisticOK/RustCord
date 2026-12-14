@@ -4,10 +4,29 @@ Lets AI apps that speak the [Model Context Protocol](https://modelcontextprotoco
 
 ## What the AI can do
 
-- See which servers, channels and DMs you have
-- Read recent messages and search a server or DM
-- Look up users
-- **Ask** to send a message. RustCord shows you the exact message and where it's going, and nothing is sent unless you press **Send**. You can turn sending off completely in the plugin settings.
+### Read (always allowed)
+
+- Your account, the channel you have open, your servers, channels, DMs, roles and loaded members (with online status)
+- Messages in channels, threads, forum posts and DMs, single messages in full, pinned messages and threads
+- Search a server or DM
+- What's unread and your recent mentions ("what did I miss?")
+- Look at images people posted
+- Your Bookmarks and scheduled messages
+
+### On your own screen (no approval needed, nobody else sees it)
+
+- Open a channel or jump to a message
+- **Draft a message**: type text into your message box without sending it, so you can check it and press Enter yourself
+- Bookmark a message
+- Show a server invite. You decide whether to join.
+
+### Actions (you approve each one)
+
+Send a message or reply, schedule a message, upload a file, add or remove a reaction, edit or delete your own messages, and change your status or custom status. RustCord shows you exactly what will happen, and nothing happens unless you press the button. Turn **Allow actions** off to block all of these.
+
+### Extra-risky actions (off by default, always ask)
+
+Start a new DM, send a friend request, leave a server, and time out, kick or ban members (only where you already have the permission). Turn on **Extra-risky actions** in the settings to offer them. They always ask, even in risk mode.
 
 ## Setting it up
 
@@ -19,8 +38,8 @@ The server only listens on `127.0.0.1`, needs the token for every request and re
 
 ## A word of warning
 
-Discord doesn't allow automating user accounts. Reading is low-risk, but letting an AI send lots of messages can get your account flagged, which is why every message needs your approval and sending is limited to 5 messages a minute.
+Discord doesn't allow automating user accounts. Reading is low-risk, but letting an AI act for you a lot can get your account flagged. That's why actions need your approval and are limited to 10 a minute.
 
 ### Risk mode
 
-If you'd rather not approve every message, turn on **Risk mode** in the plugin's settings. AI apps then send straight away, and you get a small notice after each message. RustCord asks you to confirm before switching it on, and still stops at 15 messages a minute. This makes it more likely Discord flags your account, so only use it if you accept that.
+If you'd rather not approve every action, turn on **Risk mode** in the plugin's settings. AI apps then act straight away, and you get a small notice after each one. RustCord asks you to confirm before switching it on, still stops at 20 actions a minute, and the extra-risky actions keep asking. This makes it more likely Discord flags your account, so only use it if you accept that.

@@ -13,7 +13,10 @@ import { IpcMainInvokeEvent, WebContents } from "electron";
 import { createServer, IncomingMessage, Server, ServerResponse } from "http";
 
 const SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
-const MAX_BODY = 1024 * 1024;
+// Room for a base64 file upload of up to 8MB
+const MAX_BODY = 12 * 1024 * 1024;
+const MAX_IMAGE = 5 * 1024 * 1024;
+const IMAGE_HOSTS = ["cdn.discordapp.com", "media.discordapp.net"];
 
 export interface McpTool {
     name: string;
@@ -96,8 +99,9 @@ async function handleMessage(msg: any) {
                         capabilities: { tools: { listChanged: false } },
                         serverInfo: { name: "rustcord-discord", title: "RustCord Discord", version: "1.0.0" },
                         instructions:
-                            "Tools for reading the user's Discord through RustCord. Sending a message shows the user an approval " +
-                            "prompt in Discord and only goes through if they approve it. Keep messages short and only send when asked."
+                            "Tools for using the user's Discord through RustCord. Reading is free. Actions that change something " +
+                            "(sending, reacting, editing, deleting, uploading, status) usually show the user an approval prompt and only " +
+                            "happen if they approve. Only act when the user asked you to, and prefer draft_message when unsure."
                     }
                 };
             }
@@ -179,4 +183,23 @@ export function stopServer() {
     server?.closeAllConnections?.();
     server = null;
     sender = null;
+}
+
+// Attachments are fetched here rather than in Discord's page, which can't read them because of CORS
+export async function fetchImage(_: IpcMainInvokeEvent, url: string): Promise<{ error?: string; mimeType?: string; data?: string; }> {
+    let parsed: URL;
+    try {
+        parsed = new URL(url);
+    } catch {
+        return { error: "Bad url" };
+    }
+    if (parsed.protocol !== "https:" || !IMAGE_HOSTS.includes(parsed.hostname)) return { error: "Only Discord attachment links can be opened" };
+
+    const res = await fetch(parsed);
+    if (!res.ok) return { error: `Discord answered ${res.status}` };
+    const mimeType = res.headers.get("content-type")?.split(";")[0] ?? "";
+    if (!mimeType.startsWith("image/")) return { error: "That attachment is not an image" };
+    const buffer = Buffer.from(await res.arrayBuffer());
+    if (buffer.length > MAX_IMAGE) return { error: "That image is too large (over 5MB)" };
+    return { mimeType, data: buffer.toString("base64") };
 }

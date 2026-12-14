@@ -103,6 +103,18 @@ async function flush() {
     }
 }
 
+// `when` is anything /sendlater accepts. Returns null if the time can't be read or is in the past
+export async function scheduleMessage(channelId: string, content: string, when: string) {
+    const sendAt = parseTime(when);
+    if (sendAt == null || sendAt <= Date.now()) return null;
+    const msg: ScheduledMessage = { id: Math.random().toString(36).slice(2, 7), channelId, content, sendAt };
+    queue.push(msg);
+    await save();
+    return msg;
+}
+
+export const listScheduled = () => queue.toSorted((a, b) => a.sendAt - b.sendAt);
+
 export default definePlugin({
     name: "ScheduledMessages",
     description: "Schedule messages to be sent later with /sendlater. Discord must be open when they are due",

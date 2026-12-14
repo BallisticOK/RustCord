@@ -70,6 +70,15 @@ function toggleBookmark(msg: Message) {
     showToast({ text: "Message bookmarked", variant: "success" });
 }
 
+// For messages that aren't in Discord's message store, e.g. ones fetched by DiscordMCP
+export function saveBookmark(b: Omit<Bookmark, "savedAt" | "folder"> & { folder?: string; }) {
+    if (isBookmarked(b.messageId)) return false;
+    settings.store.bookmarks = [...settings.store.bookmarks, { folder: "Saved", ...b, savedAt: Date.now() }];
+    return true;
+}
+
+export const listBookmarks = () => settings.store.bookmarks;
+
 function locationOf(b: Bookmark) {
     const channel = ChannelStore.getChannel(b.channelId);
     if (!b.guildId) return channel?.name || "Direct message";
