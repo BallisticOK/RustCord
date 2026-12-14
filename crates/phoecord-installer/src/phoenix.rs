@@ -348,6 +348,10 @@ pub mod gate_only {
     /// unchecked too.
     #[must_use]
     pub fn unchecked_build(exe: &Path, signatures: Option<&Path>) -> Option<GateOnlyWhy> {
+        // Gate-only is the Windows loader's: macOS and Linux start through the proxy.
+        if !cfg!(windows) {
+            return None;
+        }
         // A macOS Phoenix has no PE version: its bundle's Info.plist has it.
         let version = crate::pe_version::file_version(exe)
             .or_else(|| crate::discord_build::mac_bundle_version(exe));

@@ -6,12 +6,13 @@ All notable changes to the project ([Keep a Changelog](https://keepachangelog.co
 
 ## [1.0.10] - 2026-12-14
 
-Linux: the settings' links work; ShikiCodeblocks leaves plain code blocks alone.
+Linux: the settings' links work; ShikiCodeblocks leaves plain code blocks alone; no false gate-only warning on macOS and Linux.
 
 ### Fixed
 
 - Linux: the links and buttons of PhoeCord's settings (GitHub, Discord, the settings folder) open with `xdg-open` instead of Windows Explorer
 - ShikiCodeblocks: a code block with nothing to colour (no language, or an unknown one) is left as the client draws it
+- macOS, Linux: the window no longer says a Discord build "starts gate-only" or did not pass the check; gate-only exists on Windows only
 
 ## [1.0.9] - 2026-12-14
 
