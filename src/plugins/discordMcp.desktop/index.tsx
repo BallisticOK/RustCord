@@ -244,7 +244,9 @@ const actionTools = (): McpTool[] => [
         name: "set_status", title: "Set status", description: `Change the user's online status and/or custom status. ${approvalNote()}`,
         inputSchema: obj({
             status: { type: "string", enum: ["online", "idle", "dnd", "invisible"], description: "Online status" },
-            custom_text: str("Custom status text. An empty string clears it")
+            custom_text: str("Custom status text. An empty string clears it"),
+            emoji: str("Optional emoji shown with the custom status, as a single Unicode emoji such as 🎮"),
+            clear_after_minutes: num("Optional: clear the custom status after this many minutes (1-10080). Leave out to keep it until changed")
         })
     }
 ];
@@ -779,11 +781,14 @@ async function runAction(name: string, args: Record<string, any>, channelId: str
         case "set_status": {
             const status = args.status ? String(args.status) : undefined;
             const custom = args.custom_text === undefined ? undefined : String(args.custom_text).slice(0, 128);
+            const emoji = args.emoji ? String(args.emoji).trim().slice(0, 32) : "";
+            const clearAfter = args.clear_after_minutes === undefined ? 0 : Number(args.clear_after_minutes);
+            if (!Number.isFinite(clearAfter) || clearAfter < 0 || clearAfter > 10080) return fail("clear_after_minutes must be between 1 and 10080.");
             if (status && !["online", "idle", "dnd", "invisible"].includes(status)) return fail("status must be online, idle, dnd or invisible.");
             if (!status && custom === undefined) return fail("Give a status, custom_text, or both.");
             const parts = [
                 status && `status to ${status}`,
-                custom !== undefined && (custom ? `custom status to "${custom}"` : "custom status to nothing")
+                custom !== undefined && (custom ? `custom status to "${emoji ? emoji + " " : ""}${custom}"${clearAfter ? ` for ${clearAfter} min` : ""}` : "custom status to nothing")
             ].filter(Boolean).join(" and ");
             return act({
                 summary: `set your ${parts}`,
@@ -792,7 +797,16 @@ async function runAction(name: string, args: Record<string, any>, channelId: str
             }, async () => {
                 if (status) await StatusSetting.updateSetting(status);
                 if (custom !== undefined) {
-                    await CustomStatusSetting.updateSetting(custom ? { text: custom, emojiId: "0", emojiName: "", expiresAtMs: "0" } : undefined);
+                    // Every field of Discord's CustomStatus message has to be set: its encoder throws
+                    // "unknown value undefined" on a missing one (createdAtMs was added in late 2026)
+                    const now = Date.now();
+                    await CustomStatusSetting.updateSetting(custom ? {
+                        text: custom,
+                        emojiId: "0",
+                        emojiName: emoji,
+                        expiresAtMs: clearAfter ? String(now + Math.round(clearAfter * 60_000)) : "0",
+                        createdAtMs: String(now)
+                    } : undefined);
                 }
             });
         }
