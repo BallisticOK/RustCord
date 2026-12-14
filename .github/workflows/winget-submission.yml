@@ -12,32 +12,33 @@ on:
 
 jobs:
   winget:
+    if: vars.RUSTCORD_PUBLISH == 'true'
     name: Publish winget package
     runs-on: windows-latest
     steps:
       - name: Submit package to Winget Community Repo (Stable)
         uses: vedantmgoyal2009/winget-releaser@4ffc7888bffd451b357355dc214d43bb9f23917e # v2
         with:
-          identifier: Vendicated.Vencord
+          identifier: BallisticOK.RustCord
           token: ${{ secrets.WINGET_PAT }}
-          installers-regex: 'VencordInstallerCli\.exe'
+          installers-regex: 'RustCordInstallerCli\.exe'
           release-tag: ${{ inputs.tag || github.event.release.tag_name }}
           fork-user: shiggybot
 
       - name: Submit package to Winget Community Repo (PTB)
         uses: vedantmgoyal2009/winget-releaser@4ffc7888bffd451b357355dc214d43bb9f23917e # v2
         with:
-          identifier: Vendicated.Vencord.PTB
+          identifier: BallisticOK.RustCord.PTB
           token: ${{ secrets.WINGET_PAT }}
-          installers-regex: 'VencordInstallerCli\.exe'
+          installers-regex: 'RustCordInstallerCli\.exe'
           release-tag: ${{ inputs.tag || github.event.release.tag_name }}
           fork-user: shiggybot
 
       - name: Submit package to Winget Community Repo (Canary)
         uses: vedantmgoyal2009/winget-releaser@4ffc7888bffd451b357355dc214d43bb9f23917e # v2
         with:
-          identifier: Vendicated.Vencord.Canary
+          identifier: BallisticOK.RustCord.Canary
           token: ${{ secrets.WINGET_PAT }}
-          installers-regex: 'VencordInstallerCli\.exe'
+          installers-regex: 'RustCordInstallerCli\.exe'
           release-tag: ${{ inputs.tag || github.event.release.tag_name }}
           fork-user: shiggybot

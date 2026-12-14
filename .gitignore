@@ -1,4 +1,4 @@
-vencordinstaller
+rustcordinstaller
 *.exe
 *.syso
 *.old

@@ -1,21 +1,21 @@
 /*
  * SPDX-License-Identifier: GPL-3.0
- * Vencord Installer, a cross platform gui/cli app for installing Vencord
+ * RustCord Installer, a cross platform gui/cli app for installing RustCord
  * Copyright (c) 2023 Vendicated and Vencord contributors
  */
 
 package main
 
 import (
-	"vencordinstaller/buildinfo"
+	"rustcordinstaller/buildinfo"
 )
 
-const ReleaseUrl = "https://api.github.com/repos/Vendicated/Vencord/releases/latest"
-const ReleaseUrlFallback = "https://vencord.dev/releases/vencord"
-const InstallerReleaseUrl = "https://api.github.com/repos/Vencord/Installer/releases/latest"
-const InstallerReleaseUrlFallback = "https://vencord.dev/releases/installer"
+const ReleaseUrl = "https://api.github.com/repos/BallisticOK/RustCord/releases/tags/devbuild"
+const ReleaseUrlFallback = ReleaseUrl // no mirror yet; equal urls disable the retry
+const InstallerReleaseUrl = "https://api.github.com/repos/BallisticOK/RustCord/releases/latest"
+const InstallerReleaseUrlFallback = InstallerReleaseUrl
 
-var UserAgent = "VencordInstaller/" + buildinfo.InstallerGitHash + " (https://github.com/Vencord/Installer)"
+var UserAgent = "RustCordInstaller/" + buildinfo.InstallerGitHash + " (https://github.com/BallisticOK/RustCord/tree/installer)"
 
 var LinuxDiscordNames = []string{
 	"Discord",

@@ -23,6 +23,6 @@ cmake --build /tmp/cimgui --parallel 4
 cp -f /tmp/glfw/src/libglfw3.a /tmp/cimgui/cimgui.a "$cimgui/lib/linux/x64/"
 make GUI=1
 
-required_glibc=$(readelf --version-info build/VencordInstaller-linux | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1)
+required_glibc=$(readelf --version-info build/RustCordInstaller-linux | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1)
 echo "Highest required glibc symbol version: $required_glibc"
 printf '%s\n' "$required_glibc" GLIBC_2.31 | sort -VC

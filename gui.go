@@ -2,7 +2,7 @@
 
 /*
  * SPDX-License-Identifier: GPL-3.0
- * Vencord Installer, a cross platform gui/cli app for installing Vencord
+ * RustCord Installer, a cross platform gui/cli app for installing RustCord
  * Copyright (c) 2023 Vendicated and Vencord contributors
  */
 
@@ -27,7 +27,7 @@ import (
 	"strconv"
 	"strings"
 	"sync/atomic"
-	"vencordinstaller/buildinfo"
+	"rustcordinstaller/buildinfo"
 
 	"github.com/AllenDang/cimgui-go/backend/glfwbackend"
 	"github.com/AllenDang/cimgui-go/imgui"
@@ -38,8 +38,8 @@ import (
 )
 
 const (
-	VencordRepoUrl   = "https://github.com/Vendicated/Vencord"
-	InstallerRepoUrl = "https://github.com/Vencord/Installer"
+	RustCordRepoUrl   = "https://github.com/BallisticOK/RustCord"
+	InstallerRepoUrl = "https://github.com/BallisticOK/RustCord/tree/installer"
 )
 
 var (
@@ -207,7 +207,7 @@ func handleWheelZoom() {
 
 func main() {
 	const width, height = 1200, 800
-	win = g.NewMasterWindow("Vencord Installer", width, height, 0)
+	win = g.NewMasterWindow("RustCord Installer", width, height, 0)
 	wayland := C.glfwGetPlatform() == C.GLFW_PLATFORM_WAYLAND
 	// GLFW 3.3 scaled the initial window on platforms with pixel-based window coordinates.
 	if runtime.GOOS == "windows" || (runtime.GOOS == "linux" && !wayland) {
@@ -362,7 +362,7 @@ func InstallLatestBuilds() (err error) {
 
 	err = installLatestBuilds()
 	if err != nil {
-		ShowErrorModal("Failed to install the latest Vencord builds from GitHub", err.Error(), "https://vencord.dev/support/#Failed-to-install-the-latest-Vencord-builds-from-GitHub")
+		ShowErrorModal("Failed to install the latest RustCord builds from GitHub", err.Error(), "https://github.com/BallisticOK/RustCord/issues")
 	}
 	return
 }
@@ -459,7 +459,7 @@ func handleErr(di *DiscordInstall, err error, action string) {
 		}
 	}
 
-	ShowErrorModal("Failed to "+action+" this Install.", err.Error(), "https://vencord.dev/support/#Failed-to-patch-this-Install")
+	ShowErrorModal("Failed to "+action+" this Install.", err.Error(), "https://github.com/BallisticOK/RustCord/issues")
 }
 
 func HandleScuffedInstall() {
@@ -467,7 +467,7 @@ func HandleScuffedInstall() {
 }
 
 const fullDiskAccessNotice = "Open Full Disk Access in System Settings.\n\n" +
-	"If Vencord Installer is already listed, select it and click (-) to REMOVE it. " +
+	"If RustCord Installer is already listed, select it and click (-) to REMOVE it. " +
 	"Just toggling the switch won't work.\n" +
 	"Click (+) to add it back, enable access, then restart the installer."
 
@@ -579,8 +579,8 @@ func makeRadioOnChange(i int) func() {
 	}
 }
 
-func vencordCommitUrl(hash string) string {
-	return VencordRepoUrl + "/commit/" + hash
+func rustcordCommitUrl(hash string) string {
+	return RustCordRepoUrl + "/commit/" + hash
 }
 
 func installerCommitUrl(hash string) string {
@@ -594,8 +594,8 @@ func renderFilesDirErr() g.Widget {
 			"FilesDirErrCard",
 			ThemeAccentRed,
 			ThemeBgVisualRed,
-			"Failed to initialize Vencord data directory",
-			"Error: Failed to create "+FilesDirErr.Error()+"\nResolve this error, then restart Vencord Installer.",
+			"Failed to initialize RustCord data directory",
+			"Error: Failed to create "+FilesDirErr.Error()+"\nResolve this error, then restart RustCord Installer.",
 			nil,
 		),
 	}
@@ -940,13 +940,13 @@ func renderHeaderMetadata() g.Widget {
 	case GithubError != nil:
 		buildItems = append(buildItems, rowAlignedLabel("Offline / Release fetch failed", ThemeAccentRed, metaSemi))
 	case !githubDone.Load():
-		buildItems = append(buildItems, rowAlignedLabel("Checking latest Vencord build...", ThemeGrey1, metaFont))
+		buildItems = append(buildItems, rowAlignedLabel("Checking latest RustCord build...", ThemeGrey1, metaFont))
 	case LatestHash != "" && LatestHash != "Unknown":
 		hash := LatestHash
-		url := vencordCommitUrl(hash)
+		url := rustcordCommitUrl(hash)
 		buildItems = append(buildItems,
-			rowAlignedLabel("Latest Vencord:", ThemeGrey2, metaFont),
-			rowAlignedLink(hash, "Open Vencord commit "+hash+" on GitHub", metaSemi, padX, padY, func() {
+			rowAlignedLabel("Latest RustCord:", ThemeGrey2, metaFont),
+			rowAlignedLink(hash, "Open RustCord commit "+hash+" on GitHub", metaSemi, padX, padY, func() {
 				g.OpenURL(url)
 			}),
 		)
@@ -954,11 +954,11 @@ func renderHeaderMetadata() g.Widget {
 			buildItems = append(buildItems, rowAlignedLabel("(Up to date)", ThemeAccentGreen, metaFont))
 		} else if InstalledHash != "" && InstalledHash != "None" {
 			installed := InstalledHash
-			installedUrl := vencordCommitUrl(installed)
+			installedUrl := rustcordCommitUrl(installed)
 			buildItems = append(buildItems,
 				rowAlignedLabel("|", ThemeGrey0, metaFont),
 				rowAlignedLabel("Installed:", ThemeGrey2, metaFont),
-				rowAlignedLink(installed, "Open installed Vencord commit "+installed+" on GitHub", metaSemi, padX, padY, func() {
+				rowAlignedLink(installed, "Open installed RustCord commit "+installed+" on GitHub", metaSemi, padX, padY, func() {
 					g.OpenURL(installedUrl)
 				}),
 			)
@@ -994,7 +994,7 @@ func renderHeader() g.Widget {
 		if appIcon != nil {
 			var titleH, metaH float32
 			fontSemiBold(40).style().To(g.Custom(func() {
-				_, titleH = g.CalcTextSize("Vencord Installer")
+				_, titleH = g.CalcTextSize("RustCord Installer")
 			})).Build()
 			fontRegular(18).style().To(g.Custom(func() {
 				_, metaH = g.CalcTextSize("Ag")
@@ -1014,7 +1014,7 @@ func renderHeader() g.Widget {
 		g.Column(
 			fontSemiBold(40).style().
 				SetColor(g.StyleColorText, ThemeAccentPurple).
-				To(g.Label("Vencord Installer")),
+				To(g.Label("RustCord Installer")),
 			renderHeaderMetadata(),
 		).Build()
 	})
@@ -1080,7 +1080,7 @@ func renderInstallListSection(candidates []any, maxListHeight float32) g.Widget 
 				ThemeAccentRed,
 				ThemeBgVisualRed,
 				"Permission denied while looking for Discord",
-				fullDiskAccessNotice+"\n\nIf it's not listed, add Vencord Installer with (+), enable access, then click Refresh.",
+				fullDiskAccessNotice+"\n\nIf it's not listed, add RustCord Installer with (+), enable access, then click Refresh.",
 				fullDiskAccessButton(),
 			)
 		}, nil},
@@ -1122,7 +1122,7 @@ func renderInstallListSection(candidates []any, maxListHeight float32) g.Widget 
 			}
 
 			if d.isPatched {
-				items = append(items, rowAlignedLabel("[Vencord Installed]", ThemeAccentGreen, badgeFont))
+				items = append(items, rowAlignedLabel("[RustCord Installed]", ThemeAccentGreen, badgeFont))
 			}
 			if d.isOpenAsar != nil && *d.isOpenAsar {
 				items = append(items, rowAlignedLabel("[OpenAsar]", ThemeAccentAqua, badgeFont))
@@ -1249,16 +1249,16 @@ func renderActionButtons(currentDiscord *DiscordInstall, isOpenAsar bool) g.Widg
 		installDisabled := GithubError != nil || waitingGithub || noSelection
 		actionDisabled := noSelection
 
-		installTip := "Patch the selected Discord install with Vencord"
+		installTip := "Patch the selected Discord install with RustCord"
 		if GithubError != nil {
-			installTip = "Unavailable: failed to fetch Vencord release info from GitHub"
+			installTip = "Unavailable: failed to fetch RustCord release info from GitHub"
 		} else if waitingGithub {
-			installTip = "Waiting for latest Vencord release info from GitHub..."
+			installTip = "Waiting for latest RustCord release info from GitHub..."
 		} else if noSelection {
 			installTip = "Select a Discord installation first"
 		}
 
-		repairTip := "Re-download the latest Vencord build and repair the selected install"
+		repairTip := "Re-download the latest RustCord build and repair the selected install"
 		if installDisabled {
 			repairTip = installTip
 		}
@@ -1280,7 +1280,7 @@ func renderActionButtons(currentDiscord *DiscordInstall, isOpenAsar bool) g.Widg
 						}
 					}
 				}),
-				accentButton("Uninstall", ThemeAccentRed, btnW, btnH, actionDisabled, "Remove Vencord from the selected Discord install", handleUnpatch),
+				accentButton("Uninstall", ThemeAccentRed, btnW, btnH, actionDisabled, "Remove RustCord from the selected Discord install", handleUnpatch),
 				accentButton(openAsarLabel, openAsarColor, btnW, btnH, actionDisabled, openAsarTip, handleOpenAsar),
 			),
 		).Build()
@@ -1293,16 +1293,16 @@ func renderFooter() g.Widget {
 	padY := scaled(3)
 
 	items := []alignedRowItem{
-		rowAlignedLink("vencord.dev", "https://vencord.dev", footerFont, padX, padY, func() {
-			g.OpenURL("https://vencord.dev")
+		rowAlignedLink("github.com/BallisticOK/RustCord", "https://github.com/BallisticOK/RustCord", footerFont, padX, padY, func() {
+			g.OpenURL("https://github.com/BallisticOK/RustCord")
 		}),
 		rowAlignedLabel("|", ThemeGrey0, footerFont),
-		rowAlignedLink("Support & FAQ", "https://vencord.dev/support", footerFont, padX, padY, func() {
-			g.OpenURL("https://vencord.dev/support")
+		rowAlignedLink("Support & FAQ", "https://github.com/BallisticOK/RustCord/issues", footerFont, padX, padY, func() {
+			g.OpenURL("https://github.com/BallisticOK/RustCord/issues")
 		}),
 		rowAlignedLabel("|", ThemeGrey0, footerFont),
-		rowAlignedLink("GitHub", VencordRepoUrl, footerFont, padX, padY, func() {
-			g.OpenURL(VencordRepoUrl)
+		rowAlignedLink("GitHub", RustCordRepoUrl, footerFont, padX, padY, func() {
+			g.OpenURL(RustCordRepoUrl)
 		}),
 	}
 
@@ -1350,7 +1350,7 @@ func renderInstaller() g.Widget {
 			ThemeAccentYellow,
 			ThemeBgVisualYellow,
 			"Official Download Notice",
-			"GitHub and vencord.dev are the only official places to get Vencord. Any other site claiming to be us is malicious.\n"+
+			"GitHub and github.com/BallisticOK/RustCord are the only official places to get RustCord. Any other site claiming to be us is malicious.\n"+
 				"If you downloaded from any other source, delete / uninstall everything immediately, run a malware scan, and change your Discord password.",
 			nil,
 		),
@@ -1376,21 +1376,21 @@ func renderInstaller() g.Widget {
 
 		renderFooter(),
 
-		PostActionModal("#patched", "Installed!", "Vencord was successfully installed!", "Vencord was successfully installed!"),
-		PostActionModal("#unpatched", "Uninstalled", "Vencord has been uninstalled!", "Vencord has been uninstalled!"),
+		PostActionModal("#patched", "Installed!", "RustCord was successfully installed!", "RustCord was successfully installed!"),
+		PostActionModal("#unpatched", "Uninstalled", "RustCord has been uninstalled!", "RustCord has been uninstalled!"),
 		InfoModal("#scuffed-install", "Hold On!", "You have a broken Discord Install.\n"+
 			"Sometimes Discord decides to install to the wrong location for some reason!\n"+
-			"You need to fix this before patching, otherwise Vencord will likely not work.\n\n"+
+			"You need to fix this before patching, otherwise RustCord will likely not work.\n\n"+
 			"Use the below button to jump there and delete any folder called Discord or Squirrel.\n"+
 			"If the folder is now empty, feel free to go back a step and delete that folder too.\n"+
 			"Then see if Discord still starts. If not, reinstall it."),
 		RawInfoModal("#openasar-confirm", "OpenAsar", "OpenAsar is an open-source alternative of Discord desktop's app.asar.\n"+
-			"Vencord is in no way affiliated with OpenAsar.\n"+
+			"RustCord is in no way affiliated with OpenAsar.\n"+
 			"You're installing OpenAsar at your own risk. If you run into issues with OpenAsar,\n"+
 			"no support will be provided, join the OpenAsar Server instead!\n\n"+
 			"To install OpenAsar, press Accept and click 'Install OpenAsar' again.", "", true),
 		InfoModal("#insufficient-permissions", "Insufficient Permissions",
-			fullDiskAccessNotice+"\n\nIf it's not listed, add Vencord Installer with (+) and enable access."),
+			fullDiskAccessNotice+"\n\nIf it's not listed, add RustCord Installer with (+) and enable access."),
 		PostActionModal("#openasar-patched", "Successfully Installed OpenAsar", "OpenAsar was successfully installed!", "If Discord is still open, fully close it first. Then start it again and verify OpenAsar installed successfully!"),
 		PostActionModal("#openasar-unpatched", "Successfully Uninstalled OpenAsar", "OpenAsar has been uninstalled!", "If Discord is still open, fully close it first. Then start it again and it should be back to stock!"),
 		InfoModal("#invalid-custom-location", "Invalid Location", "The specified location is not a valid Discord install.\nMake sure you select the base folder.\n\nHint: Discord snap is not supported. Use flatpak or .deb."),
@@ -1419,7 +1419,7 @@ func loop() {
 								ThemeAccentRed,
 								ThemeBgVisualRed,
 								"Failed to fetch release info from GitHub",
-								"Vencord build downloads are currently unavailable.",
+								"RustCord build downloads are currently unavailable.",
 								g.Column(
 									g.Custom(func() {
 										labelFont := fontRegular(20)
@@ -1435,8 +1435,8 @@ func loop() {
 											rowH,
 											scaled(2),
 											rowAlignedLabel("If this issue persists, visit", ThemeFg1, labelFont),
-											rowAlignedLink("our support page", "https://vencord.dev/support", linkFont, padX, padY, func() {
-												g.OpenURL("https://vencord.dev/support")
+											rowAlignedLink("our support page", "https://github.com/BallisticOK/RustCord/issues", linkFont, padX, padY, func() {
+												g.OpenURL("https://github.com/BallisticOK/RustCord/issues")
 											}),
 											rowAlignedLabel("for help.", ThemeFg1, labelFont),
 										).Build()

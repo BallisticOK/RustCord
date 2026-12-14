@@ -2,7 +2,7 @@
 
 /*
  * SPDX-License-Identifier: GPL-3.0
- * Vencord Installer, a cross platform gui/cli app for installing Vencord
+ * RustCord Installer, a cross platform gui/cli app for installing RustCord
  * Copyright (c) 2023 Vendicated and Vencord contributors
  */
 
@@ -24,8 +24,8 @@ var interRegularBytes []byte
 //go:embed fonts/Inter-SemiBold.ttf
 var interSemiBoldBytes []byte
 
-// Vencord.dev dark theme palette (Gruvbox Material Dark)
-// Directly matched to https://vencord.dev CSS custom properties.
+// RustCord.dev dark theme palette (Gruvbox Material Dark)
+// Directly matched to https://github.com/BallisticOK/RustCord CSS custom properties.
 var (
 	// Backgrounds
 	ThemeBgDim         = color.RGBA{0x14, 0x16, 0x17, 0xff} // --dark-bgDim: #141617
@@ -157,17 +157,17 @@ func withAlpha(c color.RGBA, a uint8) color.RGBA {
 	return c
 }
 
-// accentHover matches vencord.dev's 80% hover blend on dark backgrounds.
+// accentHover matches github.com/BallisticOK/RustCord's 80% hover blend on dark backgrounds.
 func accentHover(c color.RGBA) color.RGBA {
 	return blendColor(c, ThemeBg1, 0.82)
 }
 
-// accentActive matches vencord.dev's pressed state blend.
+// accentActive matches github.com/BallisticOK/RustCord's pressed state blend.
 func accentActive(c color.RGBA) color.RGBA {
 	return blendColor(c, ThemeBg0, 0.70)
 }
 
-// applyTheme applies the vencord.dev dark theme globally to ImGui and the master window.
+// applyTheme applies the github.com/BallisticOK/RustCord dark theme globally to ImGui and the master window.
 func applyTheme(w *g.MasterWindow) {
 	// giu now applies monitor DPI to all platforms. On macOS and Linux the
 	// installer uses window coordinates and ImGui handles framebuffer density.
@@ -260,7 +260,7 @@ func applyTheme(w *g.MasterWindow) {
 	w.SetStyle(style)
 }
 
-// pushGlobalStyleVars applies consistent vencord.dev rounding, border, and spacing vars for the frame.
+// pushGlobalStyleVars applies consistent github.com/BallisticOK/RustCord rounding, border, and spacing vars for the frame.
 // Returns the number of pushed style vars to pass to g.PopStyleV.
 func pushGlobalStyleVars() int {
 	imgui.PushStyleVarFloat(imgui.StyleVarWindowRounding, 0)
@@ -276,7 +276,7 @@ func pushGlobalStyleVars() int {
 	return 10
 }
 
-// accentButton renders a filled accent button with dark high-contrast text, matching vencord.dev's primary button style.
+// accentButton renders a filled accent button with dark high-contrast text, matching github.com/BallisticOK/RustCord's primary button style.
 func accentButton(label string, accent color.RGBA, width, height float32, disabled bool, tip string, onClick func()) g.Widget {
 	widgets := g.Layout{
 		g.Button(label).
@@ -298,7 +298,7 @@ func accentButton(label string, accent color.RGBA, width, height float32, disabl
 		To(widgets...)
 }
 
-// secondaryButton renders an outlined dark button matching vencord.dev's secondary action buttons.
+// secondaryButton renders an outlined dark button matching github.com/BallisticOK/RustCord's secondary action buttons.
 func secondaryButton(label string, width, height float32, disabled bool, tip string, onClick func()) g.Widget {
 	widgets := g.Layout{
 		g.Button(label).
@@ -321,7 +321,7 @@ func secondaryButton(label string, width, height float32, disabled bool, tip str
 		To(widgets...)
 }
 
-// buildInlineActionLink renders a compact clickable link styled in vencord.dev's accentBlue
+// buildInlineActionLink renders a compact clickable link styled in github.com/BallisticOK/RustCord's accentBlue
 // and returns the rendered button width.
 func buildInlineActionLink(label, tip string, padX, padY float32, onClick func()) float32 {
 	var width float32
@@ -501,7 +501,7 @@ func renderAutoHeightCard(
 	})
 }
 
-// renderCalloutCard renders a vencord.dev-style callout box with a 2px accent border,
+// renderCalloutCard renders a github.com/BallisticOK/RustCord-style callout box with a 2px accent border,
 // tinted dark background, and exact symmetric top/bottom padding.
 func renderCalloutCard(id string, borderColor, bgColor color.RGBA, title, body string, extra g.Widget) g.Widget {
 	content := g.Layout{}

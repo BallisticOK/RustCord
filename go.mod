@@ -1,4 +1,4 @@
-module vencordinstaller
+module rustcordinstaller
 
 go 1.25.0
 

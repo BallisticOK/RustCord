@@ -1,12 +1,12 @@
-# Vencord Installer
+# RustCord Installer
 
-The Vencord Installer allows you to install [Vencord, the cutest Discord Desktop client mod](https://vencord.dev)
+The RustCord Installer allows you to install [RustCord, the cutest Discord Desktop client mod](https://github.com/BallisticOK/RustCord)
 
 <img width="1777" height="1144" alt="Screenshot From 2026-11-27 17-57-05" src="https://github.com/user-attachments/assets/8d439d1f-b6c9-40f0-9008-e0d8fddf8a44" />
 
 ## Usage
 
-See https://vencord.dev/download
+See https://github.com/BallisticOK/RustCord/releases/latest
 
 ## Building from source
 
@@ -43,3 +43,8 @@ Building with `make` is preferred, as it sets some variables and passes other us
 
 - With make: `make`
 - Without make: `go build -tags cli`
+
+## Credits & License
+
+The RustCord Installer is a fork of the [Vencord Installer](https://github.com/Vencord/Installer) by Vendicated and contributors,
+licensed under the [GNU GPL v3](LICENSE). It is not affiliated with or endorsed by the Vencord project.

@@ -5,15 +5,15 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
 	<key>CFBundleDisplayName</key>
-	<string>Vencord Installer</string>
+	<string>RustCord Installer</string>
 	<key>CFBundleExecutable</key>
-	<string>VencordInstaller</string>
+	<string>RustCordInstaller</string>
 	<key>CFBundleIdentifier</key>
-	<string>dev.vendicated.vencordinstaller</string>
+	<string>dev.ballisticok.rustcordinstaller</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Vencord Installer</string>
+	<string>RustCord Installer</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

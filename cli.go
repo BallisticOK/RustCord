@@ -2,7 +2,7 @@
 
 /*
  * SPDX-License-Identifier: GPL-3.0
- * Vencord Installer, a cross platform gui/cli app for installing Vencord
+ * RustCord Installer, a cross platform gui/cli app for installing RustCord
  * Copyright (c) 2023 Vendicated and Vencord contributors
  */
 
@@ -15,7 +15,7 @@ import (
 	"os"
 	"runtime"
 	"strings"
-	"vencordinstaller/buildinfo"
+	"rustcordinstaller/buildinfo"
 
 	"github.com/fatih/color"
 )
@@ -79,9 +79,9 @@ func main() {
 	var helpFlag = flag.Bool("help", false, "View usage instructions")
 	var versionFlag = flag.Bool("version", false, "View the program version")
 	var updateSelfFlag = flag.Bool("update-self", false, "Update me to the latest version")
-	var installFlag = flag.Bool("install", false, "Install Vencord")
-	var updateFlag = flag.Bool("repair", false, "Repair Vencord")
-	var uninstallFlag = flag.Bool("uninstall", false, "Uninstall Vencord")
+	var installFlag = flag.Bool("install", false, "Install RustCord")
+	var updateFlag = flag.Bool("repair", false, "Repair RustCord")
+	var uninstallFlag = flag.Bool("uninstall", false, "Uninstall RustCord")
 	var installOpenAsarFlag = flag.Bool("install-openasar", false, "Install OpenAsar")
 	var uninstallOpenAsarFlag = flag.Bool("uninstall-openasar", false, "Uninstall OpenAsar")
 	var locationFlag = flag.String("location", "", "The location of the Discord install to modify")
@@ -95,7 +95,7 @@ func main() {
 
 	if *versionFlag {
 		fmt.Println(
-			styleBoldCyan.Sprint("Vencord Installer Cli"),
+			styleBoldCyan.Sprint("RustCord Installer Cli"),
 			styleGreen.Sprint(buildinfo.InstallerTag),
 			styleFaint.Sprint("("+buildinfo.InstallerGitHash+")"),
 		)
@@ -127,7 +127,7 @@ func main() {
 
 	if *installFlag || *updateFlag {
 		if !<-GithubDoneChan {
-			die("Not " + Ternary(*installFlag, "installing", "updating") + " as fetching release data failed. If this issue persists, see https://vencord.dev/support")
+			die("Not " + Ternary(*installFlag, "installing", "updating") + " as fetching release data failed. If this issue persists, see https://github.com/BallisticOK/RustCord/issues")
 		}
 	}
 
@@ -139,13 +139,13 @@ func main() {
 		interactive = true
 
 		choices := []string{
-			"Install Vencord",
-			"Repair Vencord",
-			"Uninstall Vencord",
+			"Install RustCord",
+			"Repair RustCord",
+			"Uninstall RustCord",
 			"Install OpenAsar",
 			"Uninstall OpenAsar",
 			"View Help Menu",
-			"Update Vencord Installer",
+			"Update RustCord Installer",
 			"Quit",
 		}
 
@@ -161,7 +161,7 @@ func main() {
 				exit(0)
 			case "Quit":
 				return
-			case "Update Vencord Installer":
+			case "Update RustCord Installer":
 				if err := UpdateSelf(); err != nil {
 					Log.Error("Failed to update self:", err)
 					exitFailure()
@@ -208,7 +208,7 @@ func main() {
 			discord, err = promptDiscord("repair", *locationFlag, *branchFlag, false)
 			handlePromptError(err)
 		}
-		Log.Info("Downloading latest Vencord files...")
+		Log.Info("Downloading latest RustCord files...")
 		err = installLatestBuilds()
 		if err == nil {
 			Log.Info("Done!")
@@ -324,9 +324,9 @@ func exitSuccess() {
 
 func exitFailure() {
 	if runtime.GOOS == "windows" {
-		color.HiRed("Failed! If this issue persists, see https://vencord.dev/support")
+		color.HiRed("Failed! If this issue persists, see https://github.com/BallisticOK/RustCord/issues")
 	} else {
-		color.HiRed("✗ Failed! If this issue persists, see https://vencord.dev/support")
+		color.HiRed("✗ Failed! If this issue persists, see https://github.com/BallisticOK/RustCord/issues")
 	}
 	exit(1)
 }
@@ -578,7 +578,7 @@ func formatDiscordSelectItem(install *DiscordInstall, maxItemWidth, maxDetailWid
 	sep := " - "
 	badge := ""
 	if install.isPatched {
-		badge = " [Vencord Installed]"
+		badge = " [RustCord Installed]"
 	}
 
 	full := branch + sep + install.path + badge
@@ -608,7 +608,7 @@ func formatDiscordSelectItem(install *DiscordInstall, maxItemWidth, maxDetailWid
 
 	details := wrapDetailLine("Path", install.path, maxDetailWidth, nil)
 	if suffixCut {
-		details += "\n" + wrapDetailLine("Status", "Vencord Installed", maxDetailWidth, styleGreen)
+		details += "\n" + wrapDetailLine("Status", "RustCord Installed", maxDetailWidth, styleGreen)
 	}
 
 	return selectItem{
@@ -631,5 +631,5 @@ func HandleScuffedInstall() {
 	_, _ = styleBoldYellow.Println("Hold On!")
 	_, _ = styleYellow.Println("You have a broken Discord Install.")
 	_, _ = styleYellow.Println("Please reinstall Discord before proceeding!")
-	_, _ = styleYellow.Println("Otherwise, Vencord will likely not work.")
+	_, _ = styleYellow.Println("Otherwise, RustCord will likely not work.")
 }

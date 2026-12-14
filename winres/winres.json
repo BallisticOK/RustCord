@@ -9,7 +9,7 @@
   "RT_MANIFEST": {
     "#1": {
       "0409": {
-        "description": "An Installer for the Vencord Discord Mod",
+        "description": "An Installer for the RustCord Discord Mod",
         "minimum-os": "win10",
         "execution-level": "as invoker",
         "dpi-awareness": "per monitor v2"
@@ -22,10 +22,10 @@
         "info": {
           "0409": {
             "Comments": "Comments",
-            "CompanyName": "Vencord",
-            "FileDescription": "Vencord Installer",
+            "CompanyName": "RustCord",
+            "FileDescription": "RustCord Installer",
             "LegalCopyright": "© 2026 Vendicated and Contributors - GPL3.0-or-later",
-            "ProductName": "Vencord Installer",
+            "ProductName": "RustCord Installer",
             "ProductVersion": ""
           }
         }

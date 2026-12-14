@@ -2,7 +2,7 @@
 
 /*
  * SPDX-License-Identifier: GPL-3.0
- * Vencord Installer, a cross platform gui/cli app for installing Vencord
+ * RustCord Installer, a cross platform gui/cli app for installing RustCord
  * Copyright (c) 2026 Vendicated and Vencord contributors
  */
 

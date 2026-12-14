@@ -2,7 +2,7 @@
 
 /*
  * SPDX-License-Identifier: GPL-3.0
- * Vencord Installer, a cross platform gui/cli app for installing Vencord
+ * RustCord Installer, a cross platform gui/cli app for installing RustCord
  * Copyright (c) 2023 Vendicated and Vencord contributors
  */
 
@@ -200,7 +200,7 @@ func (m selectModel) View() string {
 
 	var b strings.Builder
 	if m.outdated {
-		notice := "Installer outdated: select 'Update Vencord Installer' or run with --update-self"
+		notice := "Installer outdated: select 'Update RustCord Installer' or run with --update-self"
 		b.WriteString(styleYellow.Sprint(truncateEnd(notice, maxWidth)))
 		b.WriteByte('\n')
 	}
