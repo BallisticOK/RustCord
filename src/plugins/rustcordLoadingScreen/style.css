@@ -1,0 +1,42 @@
+.rc-loading-screen {
+    background:
+        radial-gradient(circle at 50% 42%, rgb(124 58 237 / 28%), transparent 45%),
+        radial-gradient(circle at 50% 120%, rgb(56 189 248 / 12%), transparent 55%),
+        #0d0a16 !important;
+}
+
+.rc-loading-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto;
+}
+
+.rc-loading-logo img {
+    width: 136px;
+    height: 136px;
+    border-radius: 30px;
+    filter: drop-shadow(0 0 18px rgb(167 112 255 / 55%));
+    animation: rc-loading-bob 2.4s ease-in-out infinite;
+    user-select: none;
+}
+
+@keyframes rc-loading-bob {
+    0%, 100% {
+        transform: translateY(0) rotate(-2deg) scale(1);
+        filter: drop-shadow(0 0 14px rgb(167 112 255 / 45%));
+    }
+
+    50% {
+        transform: translateY(-8px) rotate(2deg) scale(1.04);
+        filter: drop-shadow(0 0 26px rgb(167 112 255 / 75%));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rc-loading-logo img {
+        animation: none;
+    }
+}

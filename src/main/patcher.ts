@@ -21,6 +21,7 @@ import electron, { app, BrowserWindowConstructorOptions, Menu } from "electron";
 import { dirname, join } from "path";
 
 import { RendererSettings } from "./settings";
+import { brandSplashWindow, isSplashWindow } from "./splash";
 import { patchTrayMenu } from "./trayMenu";
 import { IS_VANILLA } from "./utils/constants";
 
@@ -72,6 +73,12 @@ if (!IS_VANILLA) {
 
     class BrowserWindow extends electron.BrowserWindow {
         constructor(options: BrowserWindowConstructorOptions) {
+            if (isSplashWindow(options)) {
+                super(options);
+                brandSplashWindow(this);
+                return;
+            }
+
             if (!options?.webPreferences?.preload || !options.title) {
                 super(options);
                 return;
