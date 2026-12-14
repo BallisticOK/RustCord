@@ -143,7 +143,7 @@ func main() {
 
 	app.Use(cors.New(cors.Config{
 		ExposeHeaders: "ETag",
-		AllowOrigins:  "https://discord.com,https://ptb.discord.com,https://canary.discord.com,https://discordapp.com,https://ptb.discordapp.com,https://canary.discordapp.com",
+		AllowOrigins:  "https://rustcord.site,https://discord.com,https://ptb.discord.com,https://canary.discord.com,https://discordapp.com,https://ptb.discordapp.com,https://canary.discordapp.com",
 	}))
 
 	// Add the docker health endpoint before the logger middleware, such that
@@ -191,6 +191,26 @@ func main() {
 	app.Get("/v1/badges", routes.GETBadges)
 	app.Put("/v1/badges/me", requireAuth, routes.PUTMyBadge)
 	app.Delete("/v1/badges/me", requireAuth, routes.DELETEMyBadge)
+	// #endregion
+
+	// #region plugin and theme store
+	app.Get("/v1/store", routes.GETStore)
+	app.Get("/v1/store/key", routes.GETStoreKey)
+	app.Post("/v1/store/login", routes.RateLimit(20, time.Hour), routes.POSTStoreLogin)
+	app.Post("/v1/store/logout", routes.POSTStoreLogout)
+	app.Get("/v1/store/me", routes.RequireStoreSession, routes.GETStoreMe)
+	app.Post("/v1/store/submit", routes.RateLimit(15, time.Hour), routes.RequireStoreSession, routes.POSTStoreSubmit)
+	app.Delete("/v1/store/mine/:id", routes.RequireStoreSession, routes.DELETEStoreMine)
+
+	admin := app.Group("/v1/store/admin", routes.RequireStoreSession, routes.RequireStoreOwner)
+	admin.Get("/items", routes.GETStoreAdminItems)
+	admin.Post("/:id/approve", routes.POSTStoreApprove)
+	admin.Post("/:id/reject", routes.POSTStoreReject)
+	admin.Post("/:id/remove", routes.POSTStoreRemove)
+	admin.Delete("/:id", routes.DELETEStoreAdmin)
+
+	app.Get("/v1/store/:id/code", routes.GETStoreCode)
+	app.Post("/v1/store/:id/install", routes.RateLimit(60, time.Hour), routes.POSTStoreInstall)
 	// #endregion
 
 	// #region discord oauth
