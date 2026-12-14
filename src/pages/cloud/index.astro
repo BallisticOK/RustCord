@@ -15,7 +15,7 @@ import { CLOUD_SOURCE_CODE_URL } from "@scripts/constants";
 
     <p>
         RustCord Cloud keeps your plugins and settings in sync across all your computers and browsers. It's completely
-        optional, and because you host it yourself, your data never leaves your own server.
+        optional and off until you turn it on.
     </p>
 
     <h2>Features</h2>
@@ -26,19 +26,11 @@ import { CLOUD_SOURCE_CODE_URL } from "@scripts/constants";
         <li>More to come!</li>
     </ul>
 
-    <h2>Hosting it</h2>
-    <p>
-        RustCord Cloud ships as a Docker image (<code>ghcr.io/ballisticok/rustcord</code>), so it runs nicely in Docker
-        Compose or Dockge. The <a href={CLOUD_SOURCE_CODE_URL}>cloud branch</a> has a ready-made compose file and an{" "}
-        <code>.env.example</code> listing every option.
-    </p>
-
-    <h2>Connecting RustCord</h2>
+    <h2>Getting started</h2>
     <ol>
         <li>
             Open Discord settings and go to the <strong>Cloud</strong> page under RustCord.
         </li>
-        <li>Set the backend URL to your server's address.</li>
         <li>
             Turn on <strong>Enable Cloud Integrations</strong> and approve the Discord login that pops up.
         </li>
@@ -46,6 +38,18 @@ import { CLOUD_SOURCE_CODE_URL } from "@scripts/constants";
             Turn on <strong>Settings Sync</strong> and you're done!
         </li>
     </ol>
+    <p>
+        RustCord connects to <code>https://cloud.rustcord.site</code> by default. Signing in only shares your Discord
+        user ID with the cloud, and your settings are stored under a hashed key.
+    </p>
+
+    <h2>Hosting your own</h2>
+    <p>
+        Prefer to keep your data on your own server? RustCord Cloud ships as a Docker image (
+        <code>ghcr.io/ballisticok/rustcord:cloud</code>) that runs nicely in Docker Compose or Dockge. The{" "}
+        <a href={CLOUD_SOURCE_CODE_URL}>cloud branch</a> has a compose file and an <code>.env.example</code> listing
+        every option. Then change the <strong>Backend URL</strong> on the Cloud page to your server's address.
+    </p>
 
     <h2>Links</h2>
     <ul>

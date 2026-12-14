@@ -3,7 +3,6 @@ import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
 import { defineConfig } from "astro/config";
 
-
 // The Docker image builds with a placeholder and swaps in your real address when the container starts.
 const site = process.env.SITE_URL || "https://rustcord-site-url.invalid";
 
