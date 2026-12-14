@@ -15,7 +15,6 @@ import { Heading } from "@components/Heading";
 import { Link } from "@components/Link";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
-import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import { CustomPluginCard } from "@components/settings/tabs/plugins/CustomPluginsSection";
 import { STORE_URL, StoreInstall, StoreKind, StoreListing } from "@shared/store";
 import { classNameFactory } from "@utils/css";
@@ -106,7 +105,8 @@ function StoreCard({ item, installed, busy, onAction }: {
     );
 }
 
-function StoreTab() {
+/** The Community view inside the Plugins tab: reviewed, signed plugins and themes from rustcord.site. */
+export function CommunityPlugins() {
     const [items, setItems] = useState<StoreListing[]>();
     const [error, setError] = useState<string>();
     const [installs, setInstalls] = useState<StoreInstall[]>([]);
@@ -162,19 +162,17 @@ function StoreTab() {
 
     if (!CUSTOM_PLUGINS_SUPPORTED) {
         return (
-            <SettingsTab>
-                <Card className={cl("banner")} defaultPadding>
-                    <Heading tag="h3">The store needs the desktop app</Heading>
-                    <Paragraph>Plugins from the store run in the RustCord desktop app. Install it from rustcord.site/download to use them.</Paragraph>
-                </Card>
-            </SettingsTab>
+            <Card className={cl("banner")} defaultPadding>
+                <Heading tag="h3">Community plugins need the desktop app</Heading>
+                <Paragraph>Community plugins run in the RustCord desktop app. Install it from rustcord.site/download to use them.</Paragraph>
+            </Card>
         );
     }
 
     const installedPlugins = customPlugins.filter(e => e.store);
 
     return (
-        <SettingsTab>
+        <>
             <Card className={classes(cl("banner"), Margins.bottom16)} defaultPadding>
                 <Heading tag="h3">Plugins and themes from the community</Heading>
                 <Paragraph>
@@ -218,11 +216,11 @@ function StoreTab() {
                 />
             </div>
 
-            {error && <Paragraph className={cl("error")}>Couldn't load the store: {error}</Paragraph>}
-            {!items && !error && <Paragraph className={cl("muted")}>Loading the store...</Paragraph>}
+            {error && <Paragraph className={cl("error")}>Couldn't load community plugins: {error}</Paragraph>}
+            {!items && !error && <Paragraph className={cl("muted")}>Loading community plugins...</Paragraph>}
             {items && shown.length === 0 && (
                 <div className={cl("empty")}>
-                    {items.length === 0 ? "The store is empty for now. Be the first to submit something!" : "Nothing matches that search."}
+                    {items.length === 0 ? "Nothing here yet. Be the first to share something!" : "Nothing matches that search."}
                 </div>
             )}
 
@@ -240,15 +238,13 @@ function StoreTab() {
 
             {installedPlugins.length > 0 && (
                 <>
-                    <Heading tag="h3" className={classes(Margins.top20, Margins.bottom8)}>Your store plugins</Heading>
+                    <Heading tag="h3" className={classes(Margins.top20, Margins.bottom8)}>Installed from the community</Heading>
                     <Paragraph className={classes(cl("muted"), Margins.bottom8)}>Switch them on or off, change their settings, or see what they logged.</Paragraph>
                     <div className={cl("installed-list")}>
                         {installedPlugins.map(entry => <CustomPluginCard key={entry.fileName} entry={entry} />)}
                     </div>
                 </>
             )}
-        </SettingsTab>
+        </>
     );
 }
-
-export default wrapTab(StoreTab, "Store");

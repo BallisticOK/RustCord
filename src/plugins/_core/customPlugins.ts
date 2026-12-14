@@ -10,7 +10,7 @@ import definePlugin from "@utils/types";
 
 export default definePlugin({
     name: "CustomPlugins",
-    description: "Runs sandboxed plugins from the store, and your own from the plugins folder when Plugin Dev Mode is on",
+    description: "Runs sandboxed community plugins, and your own from the plugins folder when Plugin Dev Mode is on",
     authors: [Devs.BallisticOK],
     required: true,
     // Custom plugins add buttons, commands and message hooks through these

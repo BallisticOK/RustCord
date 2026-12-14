@@ -29,7 +29,9 @@ import { Heading } from "@components/Heading";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
+import { CommunityPlugins } from "@components/settings/tabs/store";
 import { ChangeList } from "@utils/ChangeList";
+import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { isTruthy } from "@utils/guards";
 import { Logger } from "@utils/Logger";
@@ -38,7 +40,7 @@ import { PluginTarget } from "@utils/pluginTargets";
 import { promptToRestart } from "@utils/promptToRestart";
 import { useAwaiter, useCleanupEffect } from "@utils/react";
 import { PluginTag, PluginTags } from "@utils/types";
-import { lodash, React, SearchableSelect, Select, TextInput, Tooltip, useMemo, useRef, useState } from "@webpack/common";
+import { lodash, React, SearchableSelect, Select, TabBar, TextInput, Tooltip, useMemo, useRef, useState } from "@webpack/common";
 import { JSX } from "react";
 
 import Plugins, { ExcludedPlugins, PluginMeta } from "~plugins";
@@ -120,7 +122,16 @@ function ExcludedPluginsList({ search }: { search: string; }) {
     );
 }
 
-function PluginSettings() {
+const enum PluginsView {
+    BUILT_IN,
+    COMMUNITY
+}
+
+/** Built-in means BallisticOK made it (or worked on it). Everything else came from the community, Vencord's contributors included. */
+export const isBuiltInPlugin = (p: { authors?: { id: unknown; }[]; }) =>
+    !!p.authors?.some(a => String(a.id) === String(Devs.BallisticOK.id));
+
+function PluginSettings({ scope }: { scope: PluginsView; }) {
     const settings = useSettings();
     const changeRef = useRef<ChangeList<string>>(null);
     const changes = changeRef.current ??= new ChangeList<string>();
@@ -223,6 +234,7 @@ function PluginSettings() {
         if (p.hidden || (!p.settings && p.name.endsWith("API") && !showApi))
             continue;
 
+        if (isBuiltInPlugin(p) !== (scope === PluginsView.BUILT_IN)) continue;
         if (!pluginFilter(p)) continue;
 
         const isRequired = p.required || p.isDependency || depMap[p.name]?.some(d => settings.plugins[d].enabled);
@@ -260,12 +272,14 @@ function PluginSettings() {
     }
 
     return (
-        <SettingsTab>
+        <>
             <ReloadRequiredCard required={changes.hasChanges} />
 
-            <ErrorBoundary noop>
-                <CustomPluginsSection />
-            </ErrorBoundary>
+            {scope === PluginsView.COMMUNITY && (
+                <ErrorBoundary noop>
+                    <CustomPluginsSection />
+                </ErrorBoundary>
+            )}
 
             <UIElementsButton />
 
@@ -312,7 +326,14 @@ function PluginSettings() {
                 </div>
             </ErrorBoundary>
 
-            <Heading tag="h4" className={Margins.top20}>Plugins</Heading>
+            <Heading tag="h4" className={Margins.top20}>
+                {scope === PluginsView.BUILT_IN ? "Made for RustCord" : "Included with RustCord"}
+            </Heading>
+            <Paragraph className={Margins.bottom8} style={{ color: "var(--text-muted)" }}>
+                {scope === PluginsView.BUILT_IN
+                    ? "Plugins made by BallisticOK for RustCord."
+                    : "Made by the community, mostly Vencord's contributors. Each card credits its authors."}
+            </Paragraph>
 
             {plugins.length || requiredPlugins.length
                 ? (
@@ -339,7 +360,43 @@ function PluginSettings() {
                     : <Paragraph>No plugins meet the search criteria.</Paragraph>
                 }
             </div>
-        </SettingsTab >
+        </>
+    );
+}
+
+/** Built-in plugins and community plugins, as two tabs of one page. */
+function PluginsPage() {
+    const [view, setView] = useState(PluginsView.BUILT_IN);
+    // Mount the community view the first time it's opened, then keep both mounted so
+    // switching tabs doesn't fire the built-in view's "restart needed" prompt
+    const [communityOpened, setCommunityOpened] = useState(false);
+
+    return (
+        <SettingsTab>
+            <TabBar
+                type="top"
+                look="brand"
+                className="vc-settings-tab-bar"
+                selectedItem={view}
+                onItemSelect={(v: PluginsView) => {
+                    setView(v);
+                    if (v === PluginsView.COMMUNITY) setCommunityOpened(true);
+                }}
+            >
+                <TabBar.Item className="vc-settings-tab-bar-item" id={PluginsView.BUILT_IN}>Built-in</TabBar.Item>
+                <TabBar.Item className="vc-settings-tab-bar-item" id={PluginsView.COMMUNITY}>Community</TabBar.Item>
+            </TabBar>
+
+            {communityOpened && (
+                <div style={{ display: view === PluginsView.COMMUNITY ? undefined : "none" }}>
+                    <ErrorBoundary>
+                        <CommunityPlugins />
+                    </ErrorBoundary>
+                </div>
+            )}
+            {/* One instance for both tabs, so the "restart needed" prompt only fires when leaving the page */}
+            <PluginSettings scope={view} />
+        </SettingsTab>
     );
 }
 
@@ -352,4 +409,4 @@ function makeDependencyList(deps: string[]) {
     );
 }
 
-export default wrapTab(PluginSettings, "Plugins");
+export default wrapTab(PluginsPage, "Plugins");
