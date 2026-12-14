@@ -1,0 +1,147 @@
+---
+export const prerender = true;
+
+import Layout from "@layouts/Layout.astro";
+import { CLOUD_URL } from "@scripts/constants";
+---
+
+<Layout title="Stats" description="How many people use RustCord and which plugins they like, counted anonymously" breadcrumbs={[["Stats", "/stats"]]}>
+    <h1 class="p-page-title">Stats</h1>
+    <p class="p-subtitle">Who's using what, counted anonymously 📊</p>
+
+    <div class="tiles">
+        <div class="tile">
+            <span class="big" id="installs">…</span>
+            <span>RustCord installs sharing stats in the last <span id="days">30</span> days</span>
+        </div>
+        <div class="tile">
+            <span class="big" id="badges">…</span>
+            <span>people showing the RustCord badge</span>
+        </div>
+    </div>
+
+    <h2>Most popular plugins</h2>
+    <p id="status">Loading…</p>
+    <ol id="plugins" class="plugins"></ol>
+
+    <h2>How this is counted</h2>
+    <p>
+        Stats are <strong>off unless you turn them on</strong> (Settings → RustCord → "Share anonymous usage stats").
+        When they're on, RustCord sends a random id made on your computer, your RustCord version and the names of the
+        plugins you have switched on, once a day. Nothing about your Discord account is sent. Turning the switch off
+        deletes what was sent. Only installs seen in the last 30 days count, so these numbers are a lower bound.
+    </p>
+</Layout>
+
+<script define:vars={{ CLOUD_URL }}>
+    const fmt = n => n.toLocaleString();
+
+    fetch(`${CLOUD_URL}/v1/stats`)
+        .then(r => r.json())
+        .then(stats => {
+            document.getElementById("installs").textContent = fmt(stats.activeInstalls);
+            document.getElementById("days").textContent = stats.windowDays;
+
+            const list = document.getElementById("plugins");
+            const status = document.getElementById("status");
+            const top = stats.plugins.slice(0, 30);
+            if (!top.length) {
+                status.textContent = "No one has shared stats yet. Be the first!";
+                return;
+            }
+            status.remove();
+            const max = top[0].users;
+            for (const { name, users } of top) {
+                const li = document.createElement("li");
+                const label = document.createElement("span");
+                label.className = "name";
+                label.textContent = name;
+                const bar = document.createElement("span");
+                bar.className = "bar";
+                bar.style.setProperty("--w", `${(users / max) * 100}%`);
+                const count = document.createElement("span");
+                count.className = "count";
+                count.textContent = fmt(users);
+                li.append(label, bar, count);
+                list.append(li);
+            }
+        })
+        .catch(() => {
+            document.getElementById("status").textContent = "Couldn't load stats right now. Try again later.";
+            document.getElementById("installs").textContent = "?";
+        });
+
+    fetch(`${CLOUD_URL}/v1/badges`)
+        .then(r => r.json())
+        .then(b => document.getElementById("badges").textContent = fmt(b.rustcord.length))
+        .catch(() => document.getElementById("badges").textContent = "?");
+</script>
+
+<style>
+    .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 1em;
+        margin-bottom: 2em;
+    }
+
+    .tile {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3em;
+        padding: 1.25em;
+        border-radius: var(--border-lg);
+        background-color: var(--bg3);
+        border: 3px solid var(--ink);
+        box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .big {
+        font-family: "Fredoka Variable", sans-serif;
+        font-size: 2.6em;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--accentPurple);
+    }
+
+    .plugins {
+        padding: 0;
+        list-style: none;
+        counter-reset: rank;
+    }
+
+    .plugins :global(li) {
+        display: grid;
+        grid-template-columns: 2em minmax(8em, 14em) 1fr 4em;
+        align-items: center;
+        gap: 0.6em;
+        padding: 0.25em 0;
+        counter-increment: rank;
+    }
+
+    .plugins :global(li)::before {
+        content: counter(rank);
+        font-weight: 700;
+        color: var(--fg3, inherit);
+        opacity: 0.6;
+    }
+
+    .plugins :global(.name) {
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .plugins :global(.bar) {
+        height: 0.9em;
+        border-radius: 999px;
+        border: 2px solid var(--ink);
+        background: linear-gradient(to right, var(--accentPurple) var(--w), transparent var(--w));
+    }
+
+    .plugins :global(.count) {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+</style>

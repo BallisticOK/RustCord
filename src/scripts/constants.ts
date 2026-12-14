@@ -2,6 +2,7 @@ export const REPO = "BallisticOK/RustCord";
 export const GITHUB_URL = `https://github.com/${REPO}`;
 export const SOURCE_CODE = `${GITHUB_URL}/tree/website`;
 export const CLOUD_SOURCE_CODE_URL = `${GITHUB_URL}/tree/cloud`;
+export const CLOUD_URL = "https://cloud.rustcord.site";
 export const ISSUES_URL = `${GITHUB_URL}/issues`;
 export const MIRROR_URL = "https://git.0x00sec.xyz/0x00sec/RustCord";
 
