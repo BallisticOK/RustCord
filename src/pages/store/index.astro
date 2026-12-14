@@ -1,0 +1,88 @@
+---
+export const prerender = true;
+
+import "@styles/store.css";
+
+import Layout from "@layouts/Layout.astro";
+---
+
+<Layout
+    title="Store"
+    description="Community plugins and themes for RustCord, reviewed and signed before they go in"
+    breadcrumbs={[["Store", "/store"]]}
+>
+    <h1 class="p-page-title">Store</h1>
+    <p class="p-subtitle">Plugins and themes made by the community 🛍️</p>
+
+    <div class="notice">
+        Everything here was <strong>reviewed and signed</strong> before it went in, and plugins run in a sandbox that can
+        only do what you allow. To install something, open Discord and go to <strong>Settings → RustCord → Store</strong>.
+    </div>
+
+    <div class="store-bar">
+        <input id="search" class="store-input" type="search" placeholder="Search plugins and themes…" aria-label="Search" />
+        <select id="kind" class="store-select" aria-label="Type">
+            <option value="all">Plugins and themes</option>
+            <option value="plugin">Plugins</option>
+            <option value="theme">Themes</option>
+        </select>
+        <a class="btn btn-primary" href="/store/submit">Submit yours</a>
+    </div>
+
+    <p id="status">Loading the store…</p>
+    <div id="grid" class="store-grid"></div>
+</Layout>
+
+<script>
+    import { fmtDate, h, permissionChips, STORE_API, type StoreListing } from "@scripts/store";
+
+    const grid = document.getElementById("grid")!;
+    const status = document.getElementById("status")!;
+    const search = document.getElementById("search") as HTMLInputElement;
+    const kind = document.getElementById("kind") as HTMLSelectElement;
+    let items: StoreListing[] = [];
+
+    function card(i: StoreListing) {
+        return h("article", { class: "store-card", id: i.id },
+            h("div", { class: "card-head" },
+                h("img", { src: i.author.avatar, alt: "", loading: "lazy" }),
+                h("div", null,
+                    h("h3", null, i.name),
+                    h("span", { class: "muted" }, `by ${i.author.name} · v${i.version}`)
+                )
+            ),
+            h("p", null, i.description),
+            i.permissions.length || i.network.length ? permissionChips(i.permissions, i.network) : null,
+            h("div", { class: "card-foot" },
+                h("span", { class: "kind" }, i.kind),
+                h("span", { class: "muted" }, `${i.installs} install${i.installs === 1 ? "" : "s"} · ${fmtDate(i.updated)}`),
+                h("a", { href: `${STORE_API}/${i.id}/code`, target: "_blank", rel: "noopener" }, "View code"),
+                i.website ? h("a", { href: i.website, target: "_blank", rel: "noopener nofollow" }, "Website") : null
+            )
+        );
+    }
+
+    function render() {
+        const q = search.value.trim().toLowerCase();
+        const shown = items.filter(i =>
+            (kind.value === "all" || i.kind === kind.value) &&
+            (!q || i.name.toLowerCase().includes(q) || i.description.toLowerCase().includes(q) || i.author.name.toLowerCase().includes(q))
+        );
+        grid.replaceChildren(...shown.map(card));
+        status.textContent = "";
+        if (!items.length) status.replaceChildren(h("div", { class: "empty" }, "The store is empty for now. ", h("a", { href: "/store/submit" }, "Be the first to submit something!")));
+        else if (!shown.length) status.replaceChildren(h("div", { class: "empty" }, "Nothing matches that search."));
+    }
+
+    search.addEventListener("input", render);
+    kind.addEventListener("change", render);
+
+    fetch(STORE_API)
+        .then(r => r.json())
+        .then(data => {
+            items = data.items;
+            render();
+            if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+        })
+        .catch(() => (status.textContent = "Couldn't load the store right now. Try again later."));
+</script>

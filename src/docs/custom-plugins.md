@@ -291,6 +291,20 @@ RC.navigate(channelId, messageId); // messageId is optional
 
 What the sandbox can't do is decide whether a plugin is _honest_. A plugin you allow to read messages and connect to a website could send those messages to that website. The permission prompt warns about this combination. Only switch on plugins from people you trust.
 
+## Sharing it in the store
+
+Finished plugins and themes can go in the RustCord store, so anyone can install them from **Settings → RustCord → Store** without turning on Plugin Dev Mode.
+
+1. Go to [rustcord.site/store/submit](https://rustcord.site/store/submit) and sign in with Discord.
+2. Upload your `.plugin.js` file (or a theme's `.css` file, with the same `/** @name ... */` header) and add a note for the reviewer if it asks for any high-risk permissions.
+3. It's reviewed by hand. Once approved it's signed with the store's key and shows up in everyone's Store tab. If it's turned down, the reason shows on your submit page.
+
+To ship an update, raise `@version` and submit the file again. The old version stays in the store until the update is approved, and people who installed it see an **Update** button.
+
+Things that get a submission turned down: minified or obfuscated code, permissions it doesn't need, sending data somewhere without saying so, and anything that automates accounts or spams people.
+
+RustCord only installs store files whose signature checks out, and checks them again every time it starts, so nothing reaches people without being reviewed.
+
 ## Examples
 
 See the [example plugins](../examples/plugins) folder.

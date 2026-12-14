@@ -1,0 +1,144 @@
+---
+export const prerender = true;
+
+import "@styles/store.css";
+
+import Layout from "@layouts/Layout.astro";
+---
+
+<Layout
+    title="Store review"
+    description="Review queue for the RustCord store"
+    breadcrumbs={[["Store", "/store"], ["Review", "/store/admin"]]}
+>
+    <h1 class="p-page-title">Review queue</h1>
+    <p class="p-subtitle">Read it, then approve or turn it down 🔍</p>
+
+    <div id="gate"></div>
+
+    <div id="panel" hidden>
+        <div id="signing"></div>
+        <h2>Waiting for review <span id="pending-count" class="muted"></span></h2>
+        <div id="pending"></div>
+        <h2>In the store</h2>
+        <div id="live" class="store-grid"></div>
+        <h2>Turned down or taken down</h2>
+        <div id="other" class="store-grid"></div>
+    </div>
+</Layout>
+
+<script>
+    import { api, fmtDate, fmtSize, getSession, h, permissionChips, signIn, type StoreItem } from "@scripts/store";
+
+    const $ = (id: string) => document.getElementById(id)!;
+    const session = getSession();
+
+    async function act(item: StoreItem, action: "approve" | "reject" | "remove", note = "") {
+        try {
+            await api(`/admin/${item.id}/${action}`, { method: "POST", json: { note } });
+            load();
+        } catch (e: any) {
+            alert(e.message);
+        }
+    }
+
+    function reviewCard(item: StoreItem) {
+        const p = item.pending!;
+        const note = h("textarea", { class: "store-textarea", style: "min-height:3em;font-family:inherit", placeholder: "Note for the author (shown on their submit page)" }) as HTMLTextAreaElement;
+        const update = item.live ? `update ${item.live.meta.version} → ${p.meta.version}` : "new";
+
+        return h("article", { class: "store-card", id: item.id, style: "margin-bottom:1.5em" },
+            h("div", { class: "card-head" },
+                h("img", { src: item.author.avatar, alt: "" }),
+                h("div", null,
+                    h("h3", null, `${p.meta.name} v${p.meta.version}`),
+                    h("span", { class: "muted" }, `${item.kind} · ${update} · by ${item.author.name} (${item.author.id}) · ${fmtSize(p.size)} · ${fmtDate(p.at)}`)
+                )
+            ),
+            h("p", null, p.meta.description),
+            item.kind === "plugin"
+                ? (p.meta.permissions.length || p.meta.network.length ? permissionChips(p.meta.permissions, p.meta.network) : h("span", { class: "muted" }, "No permissions"))
+                : null,
+            p.notes ? h("div", { class: "notice" }, h("strong", null, "Author's notes: "), p.notes) : null,
+            h("pre", { class: "code" }, item.pendingCode ?? ""),
+            item.liveCode ? h("details", null, h("summary", null, `Current live version (v${item.live!.meta.version})`), h("pre", { class: "code" }, item.liveCode)) : null,
+            note,
+            h("div", { class: "card-foot" },
+                h("button", { class: "btn btn-good", onclick: () => act(item, "approve", note.value) }, "Approve and sign"),
+                h("button", {
+                    class: "btn btn-bad",
+                    onclick: () => {
+                        if (!note.value.trim() && !confirm("Turn it down without a note? A short reason helps the author fix it.")) return;
+                        act(item, "reject", note.value);
+                    }
+                }, "Turn down")
+            )
+        );
+    }
+
+    function smallCard(item: StoreItem) {
+        const meta = (item.live ?? item.pending)?.meta;
+        return h("article", { class: "store-card" },
+            h("div", { class: "card-head" },
+                h("img", { src: item.author.avatar, alt: "" }),
+                h("div", null,
+                    h("h3", null, meta?.name ?? item.id),
+                    h("span", { class: "muted" }, `${item.kind} · by ${item.author.name}${item.live ? ` · v${item.live.meta.version}` : ""}`)
+                )
+            ),
+            h("div", { class: "card-foot" }, h("span", { class: `status status-${item.status}` }, item.status)),
+            item.reviewNote ? h("p", { class: "muted" }, `Note: ${item.reviewNote}`) : null,
+            h("div", { class: "card-foot" },
+                item.live ? h("button", {
+                    class: "btn",
+                    onclick: () => {
+                        const reason = prompt("Why is it being taken down? The author sees this.");
+                        if (reason !== null) act(item, "remove", reason);
+                    }
+                }, "Take down") : null,
+                h("button", {
+                    class: "btn btn-bad",
+                    onclick: async () => {
+                        if (!confirm(`Delete ${meta?.name ?? item.id} completely? This can't be undone.`)) return;
+                        await api(`/admin/${item.id}`, { method: "DELETE" }).catch(e => alert(e.message));
+                        load();
+                    }
+                }, "Delete")
+            )
+        );
+    }
+
+    async function load() {
+        try {
+            const { items, signing } = await api<{ items: StoreItem[]; signing: boolean; }>("/admin/items");
+            $("signing").replaceChildren(signing ? "" : h("div", { class: "notice notice-error" }, "STORE_SIGNING_KEY isn't set on the server, so nothing can be approved."));
+
+            const pending = items.filter(i => i.pending);
+            $("pending-count").textContent = pending.length ? `(${pending.length})` : "";
+            $("pending").replaceChildren(...(pending.length ? pending.map(reviewCard) : [h("div", { class: "empty" }, "All caught up! 🎉")]));
+
+            const live = items.filter(i => i.live && !i.pending);
+            $("live").replaceChildren(...(live.length ? live.map(smallCard) : [h("div", { class: "empty" }, "Nothing approved yet.")]));
+
+            const other = items.filter(i => !i.live && !i.pending);
+            $("other").replaceChildren(...(other.length ? other.map(smallCard) : [h("div", { class: "empty" }, "None.")]));
+
+            if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+        } catch (e: any) {
+            $("panel").hidden = true;
+            $("gate").replaceChildren(h("div", { class: "notice notice-error" }, e.message));
+        }
+    }
+
+    if (!session) {
+        $("gate").replaceChildren(
+            h("div", { class: "notice" }, "Sign in with the owner's Discord account to review submissions."),
+            h("button", { class: "btn btn-primary", onclick: () => signIn() }, "Sign in with Discord")
+        );
+    } else if (!session.owner) {
+        $("gate").replaceChildren(h("div", { class: "notice notice-error" }, "Only the store owner can open the review queue."));
+    } else {
+        $("panel").hidden = false;
+        load();
+    }
+</script>

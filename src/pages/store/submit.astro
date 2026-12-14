@@ -1,0 +1,186 @@
+---
+export const prerender = true;
+
+import "@styles/store.css";
+
+import Layout from "@layouts/Layout.astro";
+---
+
+<Layout
+    title="Submit to the store"
+    description="Submit a RustCord plugin or theme to the store"
+    breadcrumbs={[["Store", "/store"], ["Submit", "/store/submit"]]}
+>
+    <h1 class="p-page-title">Submit to the store</h1>
+    <p class="p-subtitle">Share your plugin or theme with everyone ✨</p>
+
+    <div id="signed-out" hidden>
+        <div class="notice">
+            Sign in with Discord so we know who made it. We only see your Discord name and picture. Want to learn how
+            to make a plugin first? Read the <a href="/docs">plugin guide</a>.
+        </div>
+        <button id="sign-in" class="btn btn-primary">Sign in with Discord</button>
+    </div>
+
+    <div id="signed-in" hidden>
+        <div class="store-bar">
+            <div class="who"><img id="me-avatar" alt="" /><span>Signed in as <strong id="me-name"></strong></span></div>
+            <div>
+                <a id="admin-link" class="btn" href="/store/admin" hidden>Review queue</a>
+                <button id="sign-out" class="btn">Sign out</button>
+            </div>
+        </div>
+
+        <h2>New plugin, theme or update</h2>
+        <form id="form">
+            <p>
+                <label><input type="radio" name="kind" value="plugin" checked /> Plugin (<code>.plugin.js</code>)</label>
+                &nbsp;
+                <label><input type="radio" name="kind" value="theme" /> Theme (<code>.css</code>)</label>
+            </p>
+            <p>
+                <input id="file" type="file" accept=".js,.css,text/javascript,text/css" />
+                <span class="muted">or paste it below</span>
+            </p>
+            <textarea id="code" class="store-textarea" placeholder="/**&#10; * @name MyPlugin&#10; * @description What it does&#10; * @version 1.0.0&#10; * @author You&#10; */" spellcheck="false"></textarea>
+            <div id="preview" class="notice" hidden></div>
+            <p>
+                <label for="notes"><strong>Notes for the reviewer</strong> <span class="muted">(optional: what changed, why it needs a permission)</span></label>
+            </p>
+            <textarea id="notes" class="store-textarea" style="min-height:4em;font-family:inherit" maxlength="1000"></textarea>
+            <p>
+                <button id="submit" type="submit" class="btn btn-primary">Send for review</button>
+            </p>
+            <div id="result"></div>
+        </form>
+
+        <h2>The rules</h2>
+        <ul>
+            <li>Plugins only get the permissions they list in <code>@permissions</code>, and only the sites in <code>@network</code>. Ask for as little as you can; anything high-risk needs a reason in the notes.</li>
+            <li>No minified or obfuscated code. The reviewer has to be able to read it.</li>
+            <li>Nothing that automates accounts, collects data people didn't agree to, or breaks Discord's rules for other people.</li>
+            <li>For an update, raise <code>@version</code> and submit again. The old version stays live until the update is approved.</li>
+        </ul>
+
+        <h2>Your submissions</h2>
+        <div id="mine" class="store-grid"></div>
+    </div>
+</Layout>
+
+<script>
+    import { api, fmtDate, getSession, h, parseHeader, permissionChips, signIn, signOut, type StoreItem } from "@scripts/store";
+
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const session = getSession();
+
+    $("sign-in").addEventListener("click", () => signIn());
+    $("sign-out").addEventListener("click", () => signOut());
+
+    const STATUS_TEXT: Record<StoreItem["status"], string> = {
+        pending: "Waiting for review",
+        live: "In the store",
+        rejected: "Not approved",
+        removed: "Taken down"
+    };
+
+    function mineCard(item: StoreItem) {
+        const rel = item.pending ?? item.live;
+        const meta = rel?.meta;
+        return h("article", { class: "store-card" },
+            h("div", { class: "card-head" },
+                h("div", null,
+                    h("h3", null, meta?.name ?? item.id),
+                    h("span", { class: "muted" }, `${item.kind} · updated ${fmtDate(item.updatedAt)}`)
+                )
+            ),
+            h("div", { class: "card-foot" },
+                h("span", { class: `status status-${item.status}` }, STATUS_TEXT[item.status]),
+                item.live ? h("span", { class: "muted" }, `live: v${item.live.meta.version}`) : null,
+                item.pending ? h("span", { class: "muted" }, `waiting: v${item.pending.meta.version}`) : null
+            ),
+            item.reviewNote ? h("p", { class: "notice" }, h("strong", null, "Reviewer: "), item.reviewNote) : null,
+            h("div", { class: "card-foot" },
+                item.live ? h("a", { href: `/store#${item.id}` }, "View in store") : null,
+                h("button", {
+                    class: "btn btn-bad",
+                    onclick: async () => {
+                        if (!confirm(`Remove ${meta?.name ?? item.id} from the store? People who installed it keep their copy.`)) return;
+                        await api(`/mine/${item.id}`, { method: "DELETE" }).catch(e => alert(e.message));
+                        loadMine();
+                    }
+                }, "Remove")
+            )
+        );
+    }
+
+    async function loadMine() {
+        try {
+            const { items, owner } = await api<{ items: StoreItem[]; owner: boolean; }>("/me");
+            $("admin-link").hidden = !owner;
+            const mine = $("mine");
+            mine.replaceChildren(...items.map(mineCard));
+            if (!items.length) mine.replaceChildren(h("div", { class: "empty" }, "Nothing yet. Your submissions show up here."));
+        } catch (e: any) {
+            if (!getSession()) location.reload();
+            else $("mine").replaceChildren(h("div", { class: "notice notice-error" }, e.message));
+        }
+    }
+
+    function preview() {
+        const code = $<HTMLTextAreaElement>("code").value;
+        const box = $("preview");
+        if (!code.trim()) return void (box.hidden = true);
+        box.hidden = false;
+        const { meta, error } = parseHeader(code);
+        box.className = `notice ${error ? "notice-error" : "notice-good"}`;
+        box.replaceChildren(
+            error ? h("strong", null, error) : h("strong", null, `${meta!.name} v${meta!.version}`),
+            meta?.description ? h("p", null, meta.description) : null,
+            meta && (meta.permissions.length || meta.network.length) ? permissionChips(meta.permissions, meta.network) : null
+        );
+    }
+
+    $("code").addEventListener("input", preview);
+    $<HTMLInputElement>("file").addEventListener("change", async e => {
+        const file = (e.target as HTMLInputElement).files?.[0];
+        if (!file) return;
+        if (file.size > 512 * 1024) return alert("That file is over 512 KB");
+        $<HTMLTextAreaElement>("code").value = await file.text();
+        if (file.name.endsWith(".css")) document.querySelector<HTMLInputElement>("input[value=theme]")!.checked = true;
+        if (file.name.endsWith(".js")) document.querySelector<HTMLInputElement>("input[value=plugin]")!.checked = true;
+        preview();
+    });
+
+    $("form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const button = $<HTMLButtonElement>("submit");
+        const result = $("result");
+        button.disabled = true;
+        try {
+            const kind = (document.querySelector("input[name=kind]:checked") as HTMLInputElement).value;
+            const item = await api<StoreItem>("/submit", {
+                method: "POST",
+                json: { kind, code: $<HTMLTextAreaElement>("code").value, notes: $<HTMLTextAreaElement>("notes").value }
+            });
+            result.replaceChildren(h("div", { class: "notice notice-good" },
+                `Sent! ${item.pending?.meta.name} v${item.pending?.meta.version} is waiting for review. You'll see the result below.`));
+            $<HTMLTextAreaElement>("code").value = "";
+            $<HTMLTextAreaElement>("notes").value = "";
+            preview();
+            loadMine();
+        } catch (err: any) {
+            result.replaceChildren(h("div", { class: "notice notice-error" }, err.message));
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    if (session) {
+        $("signed-in").hidden = false;
+        $<HTMLImageElement>("me-avatar").src = session.user.avatar;
+        $("me-name").textContent = session.user.name;
+        loadMine();
+    } else {
+        $("signed-out").hidden = false;
+    }
+</script>
