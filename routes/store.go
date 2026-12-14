@@ -396,6 +396,9 @@ func RequireStoreSession(c *fiber.Ctx) error {
 	if json.Unmarshal([]byte(raw), &user) != nil {
 		return c.Status(401).JSON(fiber.Map{"error": "Sign in again"})
 	}
+	if IsBanned(c.Context(), user.Id) {
+		return c.Status(403).JSON(fiber.Map{"error": "This account is banned from RustCord"})
+	}
 	c.Locals("storeUser", &user)
 	return c.Next()
 }
@@ -442,6 +445,10 @@ func POSTStoreLogin(c *fiber.Ctx) error {
 	res, err = req.R().SetHeader("Authorization", "Bearer "+tokenRes.AccessToken).SetSuccessResult(&me).Get("https://discord.com/api/users/@me")
 	if err != nil || res.IsErrorState() || me.Id == "" {
 		return c.Status(502).JSON(fiber.Map{"error": "Couldn't get your Discord account"})
+	}
+
+	if IsBanned(c.Context(), me.Id) {
+		return c.Status(403).JSON(fiber.Map{"error": "This account is banned from RustCord"})
 	}
 
 	user := storeUser{Id: me.Id, Name: me.GlobalName, Avatar: "https://cdn.discordapp.com/embed/avatars/0.png"}

@@ -25,6 +25,8 @@ const (
 type badgeList struct {
 	RustCord []string `json:"rustcord"`
 	Vencord  []string `json:"vencord"`
+	// Badges the owner hands out from the admin panel
+	Custom []customBadge `json:"custom"`
 }
 
 var (
@@ -52,8 +54,12 @@ func GETBadges(c *fiber.Ctx) error {
 			panic(err)
 		}
 
-		list := badgeList{RustCord: []string{}, Vencord: []string{}}
+		banned := bannedSet(c.Context())
+		list := badgeList{RustCord: []string{}, Vencord: []string{}, Custom: getCustomBadges(c.Context())}
 		for userId, kind := range all {
+			if banned[userId] {
+				continue
+			}
 			list.RustCord = append(list.RustCord, userId)
 			if kind == badgeVencord {
 				list.Vencord = append(list.Vencord, userId)

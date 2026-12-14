@@ -86,6 +86,12 @@ func GETOAuthCallback(c *fiber.Ctx) error {
 		})
 	}
 
+	if IsBanned(c.Context(), userId) {
+		return c.Status(403).JSON(&fiber.Map{
+			"error": "This account is banned from RustCord Cloud",
+		})
+	}
+
 	secret, err := g.RDB.Get(c.Context(), "secrets:"+util.Hash(g.PEPPER_SECRETS+userId)).Result()
 
 	if err == redis.Nil {

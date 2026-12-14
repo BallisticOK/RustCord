@@ -91,6 +91,13 @@ func requireAuth(c *fiber.Ctx) error {
 		})
 	}
 
+	// Banned people can still erase their own data, but nothing else
+	if c.Method() != "DELETE" && routes.IsBanned(c.Context(), userId) {
+		return c.Status(403).JSON(&fiber.Map{
+			"error": "This account is banned from RustCord Cloud",
+		})
+	}
+
 	c.Context().SetUserValue("userId", userId)
 
 	return c.Next()
@@ -211,6 +218,24 @@ func main() {
 
 	app.Get("/v1/store/:id/code", routes.GETStoreCode)
 	app.Post("/v1/store/:id/install", routes.RateLimit(60, time.Hour), routes.POSTStoreInstall)
+	// #endregion
+
+	// #region admin panel and client config
+	app.Get("/v1/client-config", routes.GETClientConfig)
+
+	adminPanel := app.Group("/v1/admin", routes.RequireStoreSession, routes.RequireStoreOwner)
+	adminPanel.Get("/overview", routes.GETAdminOverview)
+	adminPanel.Get("/users/:id", routes.GETAdminUser)
+	adminPanel.Delete("/users/:id/data", routes.DELETEAdminUserData)
+	adminPanel.Delete("/users/:id/badge", routes.DELETEAdminUserBadge)
+	adminPanel.Get("/bans", routes.GETAdminBans)
+	adminPanel.Put("/bans/:id", routes.PUTAdminBan)
+	adminPanel.Delete("/bans/:id", routes.DELETEAdminBan)
+	adminPanel.Get("/settings", routes.GETAdminSettings)
+	adminPanel.Put("/notices", routes.PUTAdminNotices)
+	adminPanel.Put("/killswitch", routes.PUTAdminKillSwitch)
+	adminPanel.Put("/badges", routes.PUTAdminBadges)
+	adminPanel.Post("/discord", routes.POSTAdminDiscord)
 	// #endregion
 
 	// #region discord oauth
