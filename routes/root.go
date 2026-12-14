@@ -14,6 +14,7 @@ func DELETE(c *fiber.Ctx) error {
 
 	g.RDB.Del(c.Context(), "settings:"+util.Hash(g.PEPPER_SETTINGS+userId))
 	g.RDB.Del(c.Context(), "secrets:"+util.Hash(g.PEPPER_SECRETS+userId))
+	RemoveBadge(c, userId)
 
 	return c.SendStatus(204)
 }

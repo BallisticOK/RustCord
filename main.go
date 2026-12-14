@@ -160,6 +160,12 @@ func main() {
 	app.Delete("/v1/settings", routes.DELETESettings)
 	// #endregion
 
+	// #region community badges
+	app.Get("/v1/badges", routes.GETBadges)
+	app.Put("/v1/badges/me", requireAuth, routes.PUTMyBadge)
+	app.Delete("/v1/badges/me", requireAuth, routes.DELETEMyBadge)
+	// #endregion
+
 	// #region discord oauth
 	app.Get("/v1/oauth/callback", routes.GETOAuthCallback)
 	app.Get("/v1/oauth/settings", routes.GETOAuthSettings)
