@@ -71,3 +71,25 @@ jobs:
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   RELEASE_TAG: ${{ env.release_tag }}
+
+            - name: Announce the build in Discord
+              if: github.repository == 'BallisticOK/RustCord'
+              run: |
+                  # Add [skip announce] to a commit message to publish quietly
+                  [ -z "$DISCORD_WEBHOOK" ] && exit 0
+                  TITLE=$(git log -1 --pretty=%s)
+                  case "$TITLE" in *"[skip announce]"*) exit 0 ;; esac
+                  jq -n --arg title "$TITLE" --arg sha "$RELEASE_TAG" --arg url "https://github.com/${{ github.repository }}/commit/${{ github.sha }}" --arg role "$ROLE" '{
+                      content: "<@&\($role)>",
+                      allowed_mentions: { roles: [$role] },
+                      embeds: [{
+                          title: "New RustCord build: \($sha)",
+                          url: $url,
+                          description: "**\($title)**\n\nRustCord updates itself, or press Check for updates in Settings → Updater. New here? https://rustcord.site/download",
+                          color: 10980346
+                      }]
+                  }' | curl -sf -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK" || echo "Couldn't post to Discord"
+              env:
+                  DISCORD_WEBHOOK: ${{ secrets.DISCORD_UPDATES_WEBHOOK }}
+                  RELEASE_TAG: ${{ env.release_tag }}
+                  ROLE: "1581897158158974976"

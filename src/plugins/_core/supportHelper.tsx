@@ -29,7 +29,7 @@ import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
 import { openSettingsTabModal, UpdaterTab } from "@components/settings";
 import { Channel, RenderModalProps } from "@rustcord/discord-types";
-import { CONTRIB_ROLE_ID, Devs, DONOR_ROLE_ID, KNOWN_ISSUES_CHANNEL_ID, REGULAR_ROLE_ID, RUSTCORD_GUILD_ID,SUPPORT_CATEGORY_ID, SUPPORT_CHANNEL_ID, VENBOT_USER_ID } from "@utils/constants";
+import { CONTRIB_ROLE_ID, Devs, DONOR_ROLE_ID, KNOWN_ISSUES_CHANNEL_ID, REGULAR_ROLE_ID, RUSTCORD_GUILD_ID, RUSTCORD_INVITE, SUPPORT_CATEGORY_ID, SUPPORT_CHANNEL_ID, VENBOT_USER_ID } from "@utils/constants";
 import { sendMessage } from "@utils/discord";
 import { Logger } from "@utils/Logger";
 import { isPluginDev, tryOrElse } from "@utils/misc";
@@ -406,8 +406,8 @@ export default definePlugin({
             <Card variant="warning" className={Margins.top8} defaultPadding>
                 Please do not private message RustCord plugin developers for support!
                 <br />
-                Instead, use the RustCord support channel: {Parser.parse("https://discord.com/channels/1015060230222131221/1026515880080842772")}
-                {!ChannelStore.getChannel(SUPPORT_CHANNEL_ID) && " (Click the link to join)"}
+                Instead, ask in the RustCord help forum: {Parser.parse(ChannelStore.getChannel(SUPPORT_CHANNEL_ID) ? `https://discord.com/channels/${RUSTCORD_GUILD_ID}/${SUPPORT_CHANNEL_ID}` : RUSTCORD_INVITE)}
+                {!ChannelStore.getChannel(SUPPORT_CHANNEL_ID) && " (Click the link to join the server)"}
             </Card>
         );
     }, { noop: true }),

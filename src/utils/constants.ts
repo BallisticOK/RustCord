@@ -20,13 +20,15 @@ export const REACT_GLOBAL = "RustCord.Webpack.Common.React";
 // RustCord community server ids. Empty until RustCord has its own server; upstream Vencord ids were removed
 // so the support helper does not act inside the Vencord server.
 export const VENBOT_USER_ID = "";
-export const RUSTCORD_GUILD_ID = "";
+export const RUSTCORD_GUILD_ID = "1581896064607191112";
+export const RUSTCORD_INVITE = "https://discord.gg/XWh8M3VHC2";
 export const DONOR_ROLE_ID = "";
-export const CONTRIB_ROLE_ID = "";
+export const CONTRIB_ROLE_ID = "1581897156577460284";
 export const REGULAR_ROLE_ID = "";
-export const SUPPORT_CHANNEL_ID = "";
-export const SUPPORT_CATEGORY_ID = "";
-export const KNOWN_ISSUES_CHANNEL_ID = "";
+export const SUPPORT_CHANNEL_ID = "1581897210080133180";
+// The help channel is a forum, so each question is a thread whose parent is the forum itself
+export const SUPPORT_CATEGORY_ID = "1581897210080133180";
+export const KNOWN_ISSUES_CHANNEL_ID = "1581897172121817098";
 
 const platform = navigator.platform.toLowerCase();
 export const IS_WINDOWS = platform.startsWith("win");
