@@ -1,0 +1,12 @@
+.rc-home-icon {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    transition: transform 0.15s ease;
+}
+
+[data-list-item-id$="___home"]:hover .rc-home-icon {
+    transform: scale(1.1);
+}
