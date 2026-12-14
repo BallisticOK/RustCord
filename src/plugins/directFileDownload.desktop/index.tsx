@@ -1,5 +1,5 @@
 /*
- * Vencord, a Discord client mod
+ * RustCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -8,10 +8,10 @@ import { Devs } from "@utils/constants";
 import definePlugin, { PluginNative } from "@utils/types";
 import { MouseEvent } from "react";
 
-const Native = VencordNative.pluginHelpers.DirectFileDownload as PluginNative<typeof import("./native")>;
+const Native = RustCordNative.pluginHelpers.DirectFileDownload as PluginNative<typeof import("./native")>;
 
 function saveAttachment(downloadURL: string) {
-    Native.saveAttachment(downloadURL).catch(() => VencordNative.native.openExternal(downloadURL));
+    Native.saveAttachment(downloadURL).catch(() => RustCordNative.native.openExternal(downloadURL));
 }
 
 export default definePlugin({

@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Sofia Lima
  *
  * This program is free software: you can redistribute it and/or modify
@@ -24,12 +24,12 @@ import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
+import { Activity, ActivityAssets, ActivityButton } from "@rustcord/discord-types";
+import { ActivityFlags, ActivityStatusDisplayType, ActivityType } from "@rustcord/discord-types/enums";
 import { Devs } from "@utils/constants";
 import { promptToRestart } from "@utils/promptToRestart";
 import { useAwaiter, useForceUpdater } from "@utils/react";
 import definePlugin, { OptionType } from "@utils/types";
-import { Activity, ActivityAssets, ActivityButton } from "@vencord/discord-types";
-import { ActivityFlags, ActivityStatusDisplayType, ActivityType } from "@vencord/discord-types/enums";
 import { ApplicationAssetUtils, AuthenticationStore, FluxDispatcher, PresenceStore } from "@webpack/common";
 
 import { LastFMScrobbler } from "./lastfm";
@@ -245,7 +245,7 @@ function CustomInstanceAboutComponent() {
 
     const [cspAllowed] = useAwaiter(async () => {
         if (!instanceAPIBaseUrl || !instanceBaseURL) return true;
-        return await VencordNative.csp.isDomainAllowed(instanceAPIBaseUrl, ["connect-src"]) && await VencordNative.csp.isDomainAllowed(instanceBaseURL, ["connect-src"]);
+        return await RustCordNative.csp.isDomainAllowed(instanceAPIBaseUrl, ["connect-src"]) && await RustCordNative.csp.isDomainAllowed(instanceBaseURL, ["connect-src"]);
     }, { fallbackValue: true, deps: [instanceAPIBaseUrl, instanceBaseURL, signal] });
 
     if (!instanceAPIBaseUrl || !instanceBaseURL)
@@ -259,15 +259,15 @@ function CustomInstanceAboutComponent() {
     if (!cspAllowed)
         return (
             <Card variant="warning">
-                <Heading className={Margins.bottom8}>Allow Vencord to connect to ListenBrainz instance</Heading>
-                <Paragraph>To use your custom ListenBrainz instance, you must first allow Vencord to connect to it.</Paragraph>
+                <Heading className={Margins.bottom8}>Allow RustCord to connect to ListenBrainz instance</Heading>
+                <Paragraph>To use your custom ListenBrainz instance, you must first allow RustCord to connect to it.</Paragraph>
                 <Button
                     size="small"
                     className={Margins.top8}
                     variant="secondary"
                     onClick={async () => {
                         for (const host of [instanceAPIBaseUrl, instanceBaseURL]) {
-                            const res = await VencordNative.csp.requestAddOverride(host, ["connect-src"], "MusicRichPresence");
+                            const res = await RustCordNative.csp.requestAddOverride(host, ["connect-src"], "MusicRichPresence");
                             if (!res) return;
                         }
                         forceUpdate();
@@ -300,7 +300,7 @@ export default definePlugin({
                     <Flex flexDirection="column" gap="0.5em">
                         <Heading tag="h4">About Last.fm API keys</Heading>
                         <Paragraph>To get an API key, you need a Last.fm Pro subscription ($5/month). If you have Pro, make an API key and enter it into the settings.</Paragraph>
-                        <Paragraph>For people without Pro, Vencord tries to scrape the data from Last.fm. This may be less reliable than using your own API key.</Paragraph>
+                        <Paragraph>For people without Pro, RustCord tries to scrape the data from Last.fm. This may be less reliable than using your own API key.</Paragraph>
                     </Flex>
 
                     <Flex flexDirection="column" gap="0.5em" className={Margins.top20}>

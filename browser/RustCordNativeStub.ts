@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -20,11 +20,12 @@
 /// <reference path="../src/globals.d.ts" />
 
 // Be very careful with imports in this file to avoid circular dependency issues.
-// Only import pure modules that don't import other parts of Vencord.
+// Only import pure modules that don't import other parts of RustCord.
 import * as DataStore from "@api/DataStore";
 import type { Settings } from "@api/Settings";
 import { getThemeInfo } from "@main/themes";
 import { debounce } from "@shared/debounce";
+import { convertVencordSettings } from "@shared/vencordImport";
 import { localStorage } from "@utils/localStorage";
 import { getStylusWebStoreUrl } from "@utils/web";
 import { EXTENSION_BASE_URL, metaReady, RENDERER_CSS_URL } from "@utils/web-metadata";
@@ -35,14 +36,14 @@ const cssListeners = new Set<(css: string) => void>();
 const NOOP = () => { };
 const NOOP_ASYNC = async () => { };
 
-const setCssDebounced = debounce((css: string) => VencordNative.quickCss.set(css));
+const setCssDebounced = debounce((css: string) => RustCordNative.quickCss.set(css));
 
-const themeStore = DataStore.createStore("VencordThemes", "VencordThemeData");
+const themeStore = DataStore.createStore("RustCordThemes", "RustCordThemeData");
 
 let win: Window;
 
 // probably should make this less cursed at some point
-window.VencordNative = {
+window.RustCordNative = {
     themes: {
         uploadTheme: (fileName: string, fileData: string) => DataStore.set(fileName, fileData, themeStore),
         deleteTheme: (fileName: string) => DataStore.del(fileName, themeStore),
@@ -73,16 +74,16 @@ window.VencordNative = {
     },
 
     updater: {
-        getRepo: async () => ({ ok: true, value: "https://github.com/Vendicated/Vencord" }),
+        getRepo: async () => ({ ok: true, value: "https://github.com/BallisticOK/RustCord" }),
         getUpdates: async () => ({ ok: true, value: [] }),
         fetchUpdate: async () => ({ ok: true, value: false }),
         applyUpdate: async () => ({ ok: true, value: true }),
     },
 
     quickCss: {
-        get: () => DataStore.get("VencordQuickCss").then(s => s ?? ""),
+        get: () => DataStore.get("RustCordQuickCss").then(s => s ?? ""),
         set: async (css: string) => {
-            await DataStore.set("VencordQuickCss", css);
+            await DataStore.set("RustCordQuickCss", css);
             cssListeners.forEach(l => l(css));
         },
         addChangeListener(cb) {
@@ -103,7 +104,7 @@ window.VencordNative = {
 
             win?.close();
 
-            win = open("about:blank", "VencordQuickCss", features)!;
+            win = open("about:blank", "RustCordQuickCss", features)!;
             if (!win) {
                 alert("Failed to open QuickCSS popup. Make sure to allow popups!");
                 return;
@@ -111,7 +112,7 @@ window.VencordNative = {
 
             win.baseUrl = EXTENSION_BASE_URL;
             win.setCss = setCssDebounced;
-            win.getCurrentCss = () => VencordNative.quickCss.get();
+            win.getCurrentCss = () => RustCordNative.quickCss.get();
             win.getTheme = this.getEditorTheme;
 
             win.document.write(monacoHtmlLocal);
@@ -128,13 +129,22 @@ window.VencordNative = {
     settings: {
         get: () => {
             try {
-                return JSON.parse(localStorage.getItem("VencordSettings") || "{}");
+                const saved = localStorage.getItem("RustCordSettings");
+                if (saved) return JSON.parse(saved);
+
+                // First launch: take over the Vencord extension's settings if it was used on this browser profile
+                const vencord = localStorage.getItem("VencordSettings");
+                if (!vencord) return {};
+
+                const settings = convertVencordSettings(JSON.parse(vencord));
+                localStorage.setItem("RustCordSettings", JSON.stringify(settings));
+                return settings;
             } catch (e) {
                 console.error("Failed to parse settings from localStorage: ", e);
                 return {};
             }
         },
-        set: async (s: Settings) => localStorage.setItem("VencordSettings", JSON.stringify(s)),
+        set: async (s: Settings) => localStorage.setItem("RustCordSettings", JSON.stringify(s)),
         openFolder: async () => Promise.reject("settings:openFolder is not supported on web"),
     },
 

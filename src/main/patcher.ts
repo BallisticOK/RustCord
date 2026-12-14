@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -24,7 +24,7 @@ import { RendererSettings } from "./settings";
 import { patchTrayMenu } from "./trayMenu";
 import { IS_VANILLA } from "./utils/constants";
 
-console.log("[Vencord] Starting up...");
+console.log("[RustCord] Starting up...");
 
 // Our injector file at app/index.js
 const injectorPath = require.main!.filename;
@@ -134,14 +134,14 @@ if (!IS_VANILLA) {
         s.set("DANGEROUS_ENABLE_DEVTOOLS_ONLY_ENABLE_IF_YOU_KNOW_WHAT_YOURE_DOING", true);
     });
 
-    process.env.DATA_DIR = join(app.getPath("userData"), "..", "Vencord");
+    process.env.DATA_DIR = join(app.getPath("userData"), "..", "RustCord");
 
     if (settings.disableBackgroundOptimization !== false) {
         app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
     }
 } else {
-    console.log("[Vencord] Running in vanilla mode. Not loading Vencord");
+    console.log("[RustCord] Running in vanilla mode. Not loading RustCord");
 }
 
-console.log("[Vencord] Loading original Discord app.asar");
+console.log("[RustCord] Loading original Discord app.asar");
 require(require.main!.filename);

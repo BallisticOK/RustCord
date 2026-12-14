@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -16,11 +16,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import type { Channel } from "@rustcord/discord-types";
+import type { InviteTargetType } from "@rustcord/discord-types/enums";
 import { Devs } from "@utils/constants";
 import { tryOrElse } from "@utils/misc";
 import definePlugin from "@utils/types";
-import type { Channel } from "@vencord/discord-types";
-import type { InviteTargetType } from "@vencord/discord-types/enums";
 import { ChannelStore, SelectedChannelStore } from "@webpack/common";
 
 const timers = {} as Record<string, {

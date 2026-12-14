@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2023 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -19,11 +19,11 @@
 import * as DataStore from "@api/DataStore";
 import { Settings } from "@api/Settings";
 import { Paragraph } from "@components/Paragraph";
-import { openNotificationSettingsModal } from "@components/settings/tabs/vencord/NotificationSettings";
+import { openNotificationSettingsModal } from "@components/settings/tabs/rustcord/NotificationSettings";
+import { RenderModalProps } from "@rustcord/discord-types";
 import { classNameFactory } from "@utils/css";
 import { confirmAction } from "@utils/discord";
 import { useAwaiter } from "@utils/react";
-import { RenderModalProps } from "@vencord/discord-types";
 import { ListScrollerThin, Modal, openModal, React, Timestamp, useEffect, useReducer, useState } from "@webpack/common";
 import type { DispatchWithoutAction } from "react";
 

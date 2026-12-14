@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,8 +17,8 @@
 */
 
 import ErrorBoundary from "@components/ErrorBoundary";
+import { Message } from "@rustcord/discord-types";
 import { IconComponent, IconProps } from "@utils/types";
-import { Message } from "@vencord/discord-types";
 import type { ComponentType, HTMLProps, ReactElement } from "react";
 
 import { useSettings } from "./Settings";
@@ -76,7 +76,7 @@ function PopoverButton({ Component, message, render }: PopoverProps & { render: 
     return item && <Component {...item} />;
 }
 
-function VencordPopoverButtons({ Component, message }: PopoverProps) {
+function RustCordPopoverButtons({ Component, message }: PopoverProps) {
     const { messagePopoverButtons } = useSettings(["uiElements.messagePopoverButtons.*"]).uiElements;
 
     const elements = Array.from(MessagePopoverButtonMap.entries())
@@ -94,5 +94,5 @@ export function _buildPopoverElements(
     Component: React.ComponentType<MessagePopoverButtonItem>,
     message: Message
 ) {
-    return <VencordPopoverButtons Component={Component} message={message} />;
+    return <RustCordPopoverButtons Component={Component} message={message} />;
 }

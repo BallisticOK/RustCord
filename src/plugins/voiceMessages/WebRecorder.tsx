@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2023 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -43,7 +43,7 @@ export const VoiceRecorderWeb: VoiceRecorder = ({ setAudioBlob, onRecordingChang
     const [chunks, setChunks] = useState<Blob[]>([]);
     const closed = useRef(false);
 
-    useFluxSubscription("VENCORD_STOP_RECORDING", () => {
+    useFluxSubscription("RUSTCORD_STOP_RECORDING", () => {
         closed.current = true;
         stopRecording();
     });

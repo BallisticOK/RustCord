@@ -1,15 +1,15 @@
 {
-    "name": "@vencord/types",
+    "name": "@rustcord/types",
     "version": "1.15.22",
     "private": false,
     "description": "",
     "keywords": [],
     "license": "GPL-3.0-or-later",
-    "author": "Vencord",
+    "author": "RustCord",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/Vendicated/Vencord.git",
-        "directory": "packages/vencord-types"
+        "url": "git+https://github.com/BallisticOK/RustCord.git",
+        "directory": "packages/rustcord-types"
     },
     "types": "index.d.ts",
     "scripts": {
@@ -17,8 +17,8 @@
         "test": "echo \"Error: no test specified\" && exit 1"
     },
     "dependencies": {
+        "@rustcord/discord-types": "workspace:",
         "@types/node": "catalog:",
-        "@vencord/discord-types": "workspace:",
         "lodash": "catalog:",
         "moment": "catalog:",
         "ts-pattern": "catalog:",

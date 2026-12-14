@@ -8,7 +8,7 @@ permissions:
 
 jobs:
     publish-extension:
-        if: github.repository == 'Vendicated/Vencord'
+        if: vars.RUSTCORD_PUBLISH == 'true'
         runs-on: ubuntu-latest
 
         steps:

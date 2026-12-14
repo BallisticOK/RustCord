@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,9 +17,9 @@
 */
 
 import ErrorBoundary from "@components/ErrorBoundary";
+import type { Notice, NoticeColors as TNoticeColors, NoticeOptions } from "@rustcord/discord-types";
 import { isObject } from "@utils/misc";
 import { isPrimitiveReactNode } from "@utils/react";
-import type { Notice, NoticeColors as TNoticeColors, NoticeOptions } from "@vencord/discord-types";
 import { filters, mapMangledModuleLazy } from "@webpack";
 import { FluxDispatcher } from "@webpack/common";
 import { MouseEvent, ReactNode } from "react";
@@ -33,7 +33,7 @@ const { Notice, NoticeButton, NoticeCloseButton, _NoticeColors } = mapMangledMod
 
 export const NoticeColors: TNoticeColors = _NoticeColors;
 
-export const VENCORD_NOTICE_TYPE = "VencordNotice";
+export const RUSTCORD_NOTICE_TYPE = "RustCordNotice";
 export const noticesQueue: Notice[] = [];
 export let currentNotice: Notice | undefined = undefined;
 
@@ -97,7 +97,7 @@ export function showNotice(messageOrNotice: ReactNode | NoticeOptions, buttonTex
                 dismiss();
             }
         },
-        type: VENCORD_NOTICE_TYPE
+        type: RUSTCORD_NOTICE_TYPE
     };
 
     noticesQueue.push(fullNotice);

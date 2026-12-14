@@ -1,5 +1,5 @@
 /*
- * Vencord, a Discord client mod
+ * RustCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -43,7 +43,7 @@ export function previewPatchReplacement(
     }
 
     const canonicalMatch = canonicalizeMatch(match);
-    const pluginPath = `Vencord.Plugins.plugins[${JSON.stringify(plugin)}]`;
+    const pluginPath = `RustCord.Plugins.plugins[${JSON.stringify(plugin)}]`;
     const canonicalReplace = canonicalizeReplace(replace, pluginPath);
     const patchedSource = source.replace(canonicalMatch, canonicalReplace as string);
     return { canonicalMatch, patchedSource };

@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2023 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -28,7 +28,8 @@ import { Link } from "@components/Link";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
 import { openSettingsTabModal, UpdaterTab } from "@components/settings";
-import { CONTRIB_ROLE_ID, Devs, DONOR_ROLE_ID, KNOWN_ISSUES_CHANNEL_ID, REGULAR_ROLE_ID, SUPPORT_CATEGORY_ID, SUPPORT_CHANNEL_ID, VENBOT_USER_ID, VENCORD_GUILD_ID } from "@utils/constants";
+import { Channel, RenderModalProps } from "@rustcord/discord-types";
+import { CONTRIB_ROLE_ID, Devs, DONOR_ROLE_ID, KNOWN_ISSUES_CHANNEL_ID, REGULAR_ROLE_ID, RUSTCORD_GUILD_ID,SUPPORT_CATEGORY_ID, SUPPORT_CHANNEL_ID, VENBOT_USER_ID } from "@utils/constants";
 import { sendMessage } from "@utils/discord";
 import { Logger } from "@utils/Logger";
 import { isPluginDev, tryOrElse } from "@utils/misc";
@@ -37,7 +38,6 @@ import { onlyOnce } from "@utils/onlyOnce";
 import { makeCodeblock } from "@utils/text";
 import definePlugin from "@utils/types";
 import { checkForUpdates, isOutdated, update } from "@utils/updater";
-import { Channel, RenderModalProps } from "@vencord/discord-types";
 import { AuthenticationStore, ChannelStore, GuildMemberStore, openModal, Parser, PermissionsBits, PermissionStore, RelationshipStore, showToast, UserStore } from "@webpack/common";
 import { JSX } from "react";
 
@@ -47,7 +47,7 @@ import plugins, { PluginMeta } from "~plugins";
 import SettingsPlugin from "./settings";
 
 const AdditionalAllowedChannelIds = [
-    "1024286218801926184", // Vencord > #bot-commands
+    "1024286218801926184", // RustCord > #bot-commands
 ];
 
 const TrustedRolesIds = [
@@ -72,7 +72,7 @@ export const IS_UNSUPPORTED_VESKTOP_VERSION = IS_VESKTOP && !isVesktopVersionAtL
 const isSupportAllowedChannel = (channel: Channel) => channel.parent_id === SUPPORT_CATEGORY_ID || AdditionalAllowedChannelIds.includes(channel.id);
 const isSupportChannel = (channelId: string) => ChannelStore.getChannel(channelId)?.parent_id === SUPPORT_CATEGORY_ID;
 const isContributor = () => isPluginDev(AuthenticationStore.getId());
-const isTrustedMember = () => TrustedRolesIds.some(roleId => GuildMemberStore.getSelfMember(VENCORD_GUILD_ID)?.roles.includes(roleId));
+const isTrustedMember = () => TrustedRolesIds.some(roleId => GuildMemberStore.getSelfMember(RUSTCORD_GUILD_ID)?.roles.includes(roleId));
 const canAccessSupport = () => !(IS_UNSUPPORTED_INSTALL || IS_UNSUPPORTED_VESKTOP_VERSION) || isContributor() || isTrustedMember();
 
 async function forceUpdate() {
@@ -99,8 +99,8 @@ async function generateDebugInfoMessage() {
     })();
 
     const info = {
-        Vencord:
-            `v${VERSION} • [${gitHash}](<https://github.com/Vendicated/Vencord/commit/${gitHash}>)` +
+        RustCord:
+            `v${VERSION} • [${gitHash}](<https://github.com/BallisticOK/RustCord/commit/${gitHash}>)` +
             `${SettingsPlugin.additionalInfo} - ${Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(BUILD_TIMESTAMP)}`,
         Client: `${RELEASE_CHANNEL} ~ ${client}`,
         Platform: navigator.platform
@@ -112,7 +112,7 @@ async function generateDebugInfoMessage() {
 
     const commonIssues = {
         "Activity Sharing disabled": tryOrElse(() => !ShowCurrentGame.getSetting(), false),
-        "Vencord DevBuild": !IS_STANDALONE,
+        "RustCord DevBuild": !IS_STANDALONE,
         "Has UserPlugins": Object.values(PluginMeta).some(m => m.userPlugin),
         "More than two weeks out of date": BUILD_TIMESTAMP < Date.now() - 12096e5,
     };
@@ -166,11 +166,11 @@ function DevBuildConfirmModal(props: RenderModalProps) {
             }}
         >
             <div>
-                <Paragraph>You are using a custom build of Vencord, which we do not provide support for!</Paragraph>
+                <Paragraph>You are using a custom build of RustCord, which we do not provide support for!</Paragraph>
 
                 <Paragraph className={Margins.top8}>
-                    We only provide support for <Link href="https://vencord.dev/download">official builds</Link>.
-                    Either <Link href="https://vencord.dev/download">switch to an official build</Link> or figure your issue out yourself.
+                    We only provide support for <Link href="https://github.com/BallisticOK/RustCord/releases/latest">official builds</Link>.
+                    Either <Link href="https://github.com/BallisticOK/RustCord/releases/latest">switch to an official build</Link> or figure your issue out yourself.
                 </Paragraph>
 
                 <Paragraph size="md" weight="bold" className={Margins.top8}>You will be banned from receiving support if you ignore this rule.</Paragraph>
@@ -188,9 +188,9 @@ function showUnsupportedBuildModal() {
             variant="primary"
         >
             <div>
-                <Paragraph>You are using an externally updated Vencord version, which we do not provide support for!</Paragraph>
+                <Paragraph>You are using an externally updated RustCord version, which we do not provide support for!</Paragraph>
                 <Paragraph className={Margins.top8}>
-                    Please either switch to an <Link href="https://vencord.dev/download">officially supported version of Vencord</Link>, or
+                    Please either switch to an <Link href="https://github.com/BallisticOK/RustCord/releases/latest">officially supported version of RustCord</Link>, or
                     contact your package maintainer for support instead.
                 </Paragraph>
             </div>
@@ -222,7 +222,7 @@ export function showUnsupportedVesktopVersionModal(force = false) {
                     onChange: checked => settings.store.dismissedOutdatedVesktopWarning = checked,
                 }}
                 onConfirm={() => {
-                    VencordNative.native.openExternal("https://vesktop.dev/install");
+                    RustCordNative.native.openExternal("https://vesktop.dev/install");
                 }}
             />
         );
@@ -249,14 +249,14 @@ export default definePlugin({
 
     commands: [
         {
-            name: "vencord-debug",
-            description: "Send Vencord debug info",
+            name: "rustcord-debug",
+            description: "Send RustCord debug info",
             predicate: ctx => isPluginDev(UserStore.getCurrentUser()?.id) || isSupportAllowedChannel(ctx.channel),
             execute: async () => ({ content: await generateDebugInfoMessage() })
         },
         {
-            name: "vencord-plugins",
-            description: "Send Vencord plugin list",
+            name: "rustcord-plugins",
+            description: "Send RustCord plugin list",
             predicate: ctx => isPluginDev(UserStore.getCurrentUser()?.id) || isSupportAllowedChannel(ctx.channel),
             execute: () => ({ content: generatePluginList() })
         }
@@ -303,7 +303,7 @@ export default definePlugin({
                             onCancel={() => openSettingsTabModal(UpdaterTab!)}
                         >
                             <div>
-                                <Paragraph>You are using an outdated version of Vencord! Chances are, your issue is already fixed.</Paragraph>
+                                <Paragraph>You are using an outdated version of RustCord! Chances are, your issue is already fixed.</Paragraph>
                                 <Paragraph className={Margins.top8}>
                                     Please first update before asking for support!
                                 </Paragraph>
@@ -337,7 +337,7 @@ export default definePlugin({
     },
 
     renderMessageAccessory(props) {
-        if (props.message.vencordEmbeddedBy || !canAccessSupport()) return null;
+        if (props.message.rustcordEmbeddedBy || !canAccessSupport()) return null;
 
         const buttons = [] as JSX.Element[];
 
@@ -372,21 +372,21 @@ export default definePlugin({
         }
 
         if (props.channel.parent_id === SUPPORT_CATEGORY_ID && PermissionStore.can(PermissionsBits.SEND_MESSAGES, props.channel)) {
-            if (props.message.content.includes("/vencord-debug") || props.message.content.includes("/vencord-plugins")) {
+            if (props.message.content.includes("/rustcord-debug") || props.message.content.includes("/rustcord-plugins")) {
                 buttons.push(
                     <Button
                         key="vc-dbg"
                         variant="secondary"
                         onClick={async () => sendMessage(props.channel.id, { content: await generateDebugInfoMessage() })}
                     >
-                        Run /vencord-debug
+                        Run /rustcord-debug
                     </Button>,
                     <Button
                         key="vc-plg-list"
                         variant="secondary"
                         onClick={async () => sendMessage(props.channel.id, { content: generatePluginList() })}
                     >
-                        Run /vencord-plugins
+                        Run /rustcord-plugins
                     </Button>
                 );
             }
@@ -404,9 +404,9 @@ export default definePlugin({
 
         return (
             <Card variant="warning" className={Margins.top8} defaultPadding>
-                Please do not private message Vencord plugin developers for support!
+                Please do not private message RustCord plugin developers for support!
                 <br />
-                Instead, use the Vencord support channel: {Parser.parse("https://discord.com/channels/1015060230222131221/1026515880080842772")}
+                Instead, use the RustCord support channel: {Parser.parse("https://discord.com/channels/1015060230222131221/1026515880080842772")}
                 {!ChannelStore.getChannel(SUPPORT_CHANNEL_ID) && " (Click the link to join)"}
             </Card>
         );

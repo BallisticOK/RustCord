@@ -3,7 +3,7 @@
 - Run Chromium and use the Chrome Devtools MCP to control it
 - Build the web extension with `pnpm buildWeb --dev` and install it from `dist/chromium-unpacked`. Rebuild and reload as needed
 - Navigate to `https://canary.discord.com/app`
-- Ensure the ConsoleShortcuts plugin is enabled. Run `Vencord.Settings.plugins.ConsoleShortcuts.enabled = true` to enable it
+- Ensure the ConsoleShortcuts plugin is enabled. Run `RustCord.Settings.plugins.ConsoleShortcuts.enabled = true` to enable it
   It exports many useful helpers as `window.shortcutList`
 - Ensure a user is logged in. `AuthenticationStore.getId()` should return an id once Discord loaded. If not, log in with the DISCORD_TOKEN from `.env`: `findByProps("loginToken").loginToken(TOKEN)`. If the `.env` is missing, ask the user to add it
 
@@ -19,7 +19,7 @@ ConsoleShortcuts exposes helpers for interacting with webpack, most notably:
 - `wreq.m[id].toString()` to read module source code
 - `wreq(id)` to load the exports of a module
 - `loadLazyChunks()` loads **all** lazy loaded modules. Use this sparingly, it downloads a significant amount of code.
-- `Vencord.Util.getIntlMessageFromHash("hash")`: Retrieves a Discord intl message based on its hash
+- `RustCord.Util.getIntlMessageFromHash("hash")`: Retrieves a Discord intl message based on its hash
 - `findByProps`, `findByCode`, `findComponentByCode`, `findStore`: Same as the `find*` methods in plugins
 - `fakeRender(Component, props)`: Renders a component in a popup
 - `canonicalizeMatch(regex)`: Converts `\i` and intl keys like patches do. Use it to test matches with `.test()` and `.replace()` against module source before building

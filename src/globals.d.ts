@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -46,9 +46,9 @@ declare global {
     export var BUILD_TIMESTAMP: number;
     export var DESKTOP_MONACO_EDITOR_URL: string;
 
-    export var VencordNative: typeof import("./VencordNative").default;
-    export var Vencord: typeof import("./Vencord");
-    export var VencordStyles: Map<string, Style>;
+    export var RustCordNative: typeof import("./RustCordNative").default;
+    export var RustCord: typeof import("./RustCord");
+    export var RustCordStyles: Map<string, Style>;
     export var appSettings: {
         set(setting: string, v: any): void;
     };

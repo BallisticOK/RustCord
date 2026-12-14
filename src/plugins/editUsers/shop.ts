@@ -1,10 +1,10 @@
 /*
- * Vencord, a Discord client mod
+ * RustCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { FluxStore } from "@vencord/discord-types";
+import { FluxStore } from "@rustcord/discord-types";
 import { findByCodeLazy, findStoreLazy } from "@webpack";
 
 export const enum CosmeticType {

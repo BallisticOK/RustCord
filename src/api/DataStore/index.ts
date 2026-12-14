@@ -16,6 +16,8 @@
  * limitations under the License.
  */
 
+import { importVencordDatabase } from "./vencordImport";
+
 export function promisifyRequest<T = undefined>(
     request: IDBRequest<T> | IDBTransaction,
 ): Promise<T> {
@@ -28,9 +30,12 @@ export function promisifyRequest<T = undefined>(
 }
 
 export function createStore(dbName: string, storeName: string): UseStore {
-    const request = indexedDB.open(dbName);
-    request.onupgradeneeded = () => request.result.createObjectStore(storeName);
-    const dbp = promisifyRequest(request);
+    // On first launch, copy the matching Vencord database before anything reads this one
+    const dbp = (IS_REPORTER ? Promise.resolve() : importVencordDatabase(dbName)).then(() => {
+        const request = indexedDB.open(dbName);
+        request.onupgradeneeded = () => request.result.createObjectStore(storeName);
+        return promisifyRequest(request);
+    });
 
     return (txMode, callback) =>
         dbp.then(db =>
@@ -47,7 +52,7 @@ let defaultGetStoreFunc: UseStore | undefined;
 
 function defaultGetStore() {
     if (!defaultGetStoreFunc) {
-        defaultGetStoreFunc = createStore(!IS_REPORTER ? "VencordData" : "VencordDataReporter", "VencordStore");
+        defaultGetStoreFunc = createStore(!IS_REPORTER ? "RustCordData" : "RustCordDataReporter", "RustCordStore");
     }
     return defaultGetStoreFunc;
 }

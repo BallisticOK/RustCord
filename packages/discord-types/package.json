@@ -1,13 +1,13 @@
 {
-    "name": "@vencord/discord-types",
+    "name": "@rustcord/discord-types",
     "version": "1.15.22",
     "private": false,
     "description": "Typescript definitions for the webpack modules of the Discord Web app",
     "license": "LGPL-3.0-or-later",
-    "author": "Vencord Contributors",
+    "author": "RustCord Contributors",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/Vendicated/Vencord.git",
+        "url": "git+https://github.com/BallisticOK/RustCord.git",
         "directory": "packages/discord-types"
     },
     "type": "module",

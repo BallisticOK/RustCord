@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -35,7 +35,7 @@ export default definePlugin({
 
                     // textCommands = builtInCommands.filter(...)
                     match: /(?<=\w=)(\w)(\.filter\(.{0,60}tableflip)/,
-                    replace: "Vencord.Api.Commands._init($1)$2",
+                    replace: "RustCord.Api.Commands._init($1)$2",
                 }
             ],
         },
@@ -45,15 +45,15 @@ export default definePlugin({
             replacement: {
                 // return [2, cmd.execute(args, ctx)]
                 match: /,(\i)\.execute\((\i),(\i)\)/,
-                replace: (_, cmd, args, ctx) => `,Vencord.Api.Commands._handleCommand(${cmd}, ${args}, ${ctx})`
+                replace: (_, cmd, args, ctx) => `,RustCord.Api.Commands._handleCommand(${cmd}, ${args}, ${ctx})`
             }
         },
-        // cancel sending if a Vencord command returns null
+        // cancel sending if a RustCord command returns null
         {
             find: ".handleSendMessage,onResize:",
             replacement: {
                 match: /if\((\i)\.inputType!==\i\.\i\.BUILT_IN_TEXT\)return [^;]+;(?=null!=(\i)&&)/,
-                replace: "$&if($1.isVencordCommand&&$2===null)return{shouldClear:false,shouldRefocus:true};"
+                replace: "$&if($1.isRustCordCommand&&$2===null)return{shouldClear:false,shouldRefocus:true};"
             }
         },
         // Show plugin name instead of "Built-In"

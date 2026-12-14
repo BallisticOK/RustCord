@@ -1,11 +1,11 @@
 /*
- * Vencord, a Discord client mod
+ * RustCord, a Discord client mod
  * Copyright (c) 2024 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import * as DataStore from "@api/DataStore";
-import { User } from "@vencord/discord-types";
+import { User } from "@rustcord/discord-types";
 import { React, useCallback } from "@webpack/common";
 
 import { logger, settings } from "./data";
@@ -31,7 +31,7 @@ const imageListeners = new Map<string, Set<() => void>>();
 
 function getStore() {
     return store ??= DataStore.createStore(
-        IS_REPORTER ? "VencordEditUsersReporter" : "VencordEditUsers",
+        IS_REPORTER ? "RustCordEditUsersReporter" : "RustCordEditUsers",
         "images"
     );
 }

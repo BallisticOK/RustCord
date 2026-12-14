@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -16,15 +16,17 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-export const REACT_GLOBAL = "Vencord.Webpack.Common.React";
-export const VENBOT_USER_ID = "1017176847865352332";
-export const VENCORD_GUILD_ID = "1015060230222131221";
-export const DONOR_ROLE_ID = "1042507929485586532";
-export const CONTRIB_ROLE_ID = "1026534353167208489";
-export const REGULAR_ROLE_ID = "1026504932959977532";
-export const SUPPORT_CHANNEL_ID = "1026515880080842772";
-export const SUPPORT_CATEGORY_ID = "1108135649699180705";
-export const KNOWN_ISSUES_CHANNEL_ID = "1257025907625951423";
+export const REACT_GLOBAL = "RustCord.Webpack.Common.React";
+// RustCord community server ids. Empty until RustCord has its own server; upstream Vencord ids were removed
+// so the support helper does not act inside the Vencord server.
+export const VENBOT_USER_ID = "";
+export const RUSTCORD_GUILD_ID = "";
+export const DONOR_ROLE_ID = "";
+export const CONTRIB_ROLE_ID = "";
+export const REGULAR_ROLE_ID = "";
+export const SUPPORT_CHANNEL_ID = "";
+export const SUPPORT_CATEGORY_ID = "";
+export const KNOWN_ISSUES_CHANNEL_ID = "";
 
 const platform = navigator.platform.toLowerCase();
 export const IS_WINDOWS = platform.startsWith("win");
@@ -717,6 +719,11 @@ export const Devs = /* #__PURE__*/ Object.freeze({
     Cramber: {
         name: "Cramber",
         id: 342564015974907914n
+    },
+    // Replace 0n with your Discord user id to get the contributor badge
+    BallisticOK: {
+        name: "BallisticOK",
+        id: 0n
     }
 } satisfies Record<string, Dev>);
 

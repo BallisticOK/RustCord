@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -22,9 +22,9 @@ import { Heart } from "@components/Heart";
 export default function DonateButton({ variant, ...props }: Omit<ButtonProps, "children" | "onClick" | "className">) {
     const commonProps = {
         ...props,
-        onClick: () => VencordNative.native.openExternal("https://github.com/sponsors/Vendicated"),
+        onClick: () => RustCordNative.native.openExternal("https://github.com/sponsors/Vendicated"),
         className: "vc-donate-button",
-        children: <><Heart />Donate</>
+        children: <><Heart />Support Vencord (upstream)</>
     };
 
     return variant

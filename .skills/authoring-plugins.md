@@ -47,7 +47,7 @@ If not immediately clear from reading find/match/replace keywords alone, add a s
 
 ## Discord Modules
 
-Vencord exports many Discord modules from `@webpack/commons`. Use `find*` methods when no common exists. Discord organises all data into stores. Find them with `findStore("Name")`.
+RustCord exports many Discord modules from `@webpack/commons`. Use `find*` methods when no common exists. Discord organises all data into stores. Find them with `findStore("Name")`.
 Subscribe to store changes with `useStateFromStores`.
 
 ## Error Safety

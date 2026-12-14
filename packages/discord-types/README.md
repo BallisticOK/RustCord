@@ -2,20 +2,20 @@
 
 This package provides TypeScript types for the Webpack modules of Discord's web app.
 
-While it was primarily created for Vencord, other client mods could also benefit from this, so it is published as a standalone package!
+While it was primarily created for RustCord, other client mods could also benefit from this, so it is published as a standalone package!
 
 ## Installation
 
 ```bash
-npm install -D @vencord/discord-types
-yarn add -D @vencord/discord-types
-pnpm add -D @vencord/discord-types
+npm install -D @rustcord/discord-types
+yarn add -D @rustcord/discord-types
+pnpm add -D @rustcord/discord-types
 ```
 
 ## Example Usage
 
 ```ts
-import type { UserStore } from "@vencord/discord-types";
+import type { UserStore } from "@rustcord/discord-types";
 
 const userStore: UserStore = findStore("UserStore"); // findStore is up to you to implement, this library only provides types and no runtime code
 ```
@@ -24,14 +24,14 @@ const userStore: UserStore = findStore("UserStore"); // findStore is up to you t
 
 This library also exports some const enums that you can use from Typescript code:
 ```ts
-import { ApplicationCommandType } from "@vencord/discord-types/enums";
+import { ApplicationCommandType } from "@rustcord/discord-types/enums";
 
 console.log(ApplicationCommandType.CHAT_INPUT); // 1
 ```
 
 ### Package Versioning
 
-Since v1.15.13, this package's version will always mirror Vencord's version. This will make it easier for us to publish updates timely.
+Since v1.15.13, this package's version will always mirror RustCord's version. This will make it easier for us to publish updates timely.
 
 Please note that this package does **not** use semantic versioning. Even a patch release can remove or change existing types.
 Discord is a moving target, so trying to follow semver would be impractical.

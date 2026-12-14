@@ -1,5 +1,5 @@
 /*
- * Vencord, a Discord client mod
+ * RustCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -9,7 +9,7 @@ import { PluginNative } from "@utils/types";
 
 import { ScrobblerBackend, settings, TrackData } from ".";
 
-const Native = VencordNative.pluginHelpers.MusicRichPresence as PluginNative<typeof import("./native")>;
+const Native = RustCordNative.pluginHelpers.MusicRichPresence as PluginNative<typeof import("./native")>;
 
 const enum LastFmError {
     // User has activity set to private

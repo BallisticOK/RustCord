@@ -1,5 +1,5 @@
 /*
- * Vencord, a Discord client mod
+ * RustCord, a Discord client mod
  * Copyright (c) 2025 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -9,6 +9,18 @@ export function createAndAppendStyle(id: string, target: HTMLElement) {
     style.id = id;
     target.append(style);
     return style;
+}
+
+/**
+ * Sets the contents of a style element with the given id, creating it in the RustCord root when missing.
+ * Pass null to remove it.
+ */
+export function setDynamicStyle(id: string, css: string | null) {
+    let style = document.getElementById(id);
+    if (css == null) return void style?.remove();
+
+    style ??= createAndAppendStyle(id, document.documentElement.querySelector("rustcord-root") ?? document.head);
+    style.textContent = css;
 }
 
 export const classNameToSelector = (name: string, prefix = "") => name.split(" ").map(n => `.${prefix}${n}`).join("");

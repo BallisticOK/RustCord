@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -16,18 +16,18 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { CommandArgument, CommandContext, CommandOption } from "@rustcord/discord-types";
 import { Logger } from "@utils/Logger";
 import { makeCodeblock } from "@utils/text";
-import { CommandArgument, CommandContext, CommandOption } from "@vencord/discord-types";
 
 import { sendBotMessage } from "./commandHelpers";
-import { ApplicationCommandInputType, ApplicationCommandOptionType, ApplicationCommandType, VencordCommand } from "./types";
+import { ApplicationCommandInputType, ApplicationCommandOptionType, ApplicationCommandType, RustCordCommand } from "./types";
 
 export * from "./commandHelpers";
 export * from "./types";
 
-export let BUILT_IN: VencordCommand[];
-export const commands = {} as Record<string, VencordCommand>;
+export let BUILT_IN: RustCordCommand[];
+export const commands = {} as Record<string, RustCordCommand>;
 
 // hack for plugins being evaluated before we can grab these from webpack
 const OptPlaceholder = Symbol("OptionalMessageOption") as any as CommandOption;
@@ -48,7 +48,7 @@ export let RequiredMessageOption: CommandOption = ReqPlaceholder;
 
 let idCounter = 99;
 
-export const _init = function (cmds: VencordCommand[]) {
+export const _init = function (cmds: RustCordCommand[]) {
     try {
         BUILT_IN = cmds;
         OptionalMessageOption = cmds.find(c => (c.untranslatedName || c.displayName) === "shrug")!.options![0];
@@ -60,8 +60,8 @@ export const _init = function (cmds: VencordCommand[]) {
     return cmds;
 } as never;
 
-export const _handleCommand = function (cmd: VencordCommand, args: CommandArgument[], ctx: CommandContext) {
-    if (!cmd.isVencordCommand)
+export const _handleCommand = function (cmd: RustCordCommand, args: CommandArgument[], ctx: CommandContext) {
+    if (!cmd.isRustCordCommand)
         return cmd.execute(args, ctx);
 
     const handleError = (err: any) => {
@@ -72,7 +72,7 @@ export const _handleCommand = function (cmd: VencordCommand, args: CommandArgume
         sendBotMessage(ctx.channel.id, {
             content: `${msg}:\n${makeCodeblock(reason)}`,
             author: {
-                username: "Vencord"
+                username: "RustCord"
             }
         });
 
@@ -95,7 +95,7 @@ export const _handleCommand = function (cmd: VencordCommand, args: CommandArgume
  * Prepare a Command Option for Discord by filling missing fields
  * @param opt
  */
-export function prepareOption<O extends CommandOption | VencordCommand>(opt: O): O {
+export function prepareOption<O extends CommandOption | RustCordCommand>(opt: O): O {
     opt.displayName ||= opt.name;
     opt.displayDescription ||= opt.description;
     opt.options?.forEach((opt, i, opts) => {
@@ -109,11 +109,11 @@ export function prepareOption<O extends CommandOption | VencordCommand>(opt: O):
     return opt;
 }
 
-const isSubCommandParent = (cmd: VencordCommand) => cmd.options?.[0]?.type === ApplicationCommandOptionType.SUB_COMMAND;
-const getSubCommandName = (cmd: VencordCommand, option: CommandOption) => `${cmd.name} ${option.name}`;
+const isSubCommandParent = (cmd: RustCordCommand) => cmd.options?.[0]?.type === ApplicationCommandOptionType.SUB_COMMAND;
+const getSubCommandName = (cmd: RustCordCommand, option: CommandOption) => `${cmd.name} ${option.name}`;
 
 // Yes, Discord registers individual commands for each subcommand
-function registerSubCommands(cmd: VencordCommand, plugin: string) {
+function registerSubCommands(cmd: RustCordCommand, plugin: string) {
     cmd.options?.forEach(o => {
         if (o.type !== ApplicationCommandOptionType.SUB_COMMAND)
             throw new Error("When specifying sub-command options, all options must be sub-commands.");
@@ -137,7 +137,7 @@ function registerSubCommands(cmd: VencordCommand, plugin: string) {
     });
 }
 
-function unregisterSubCommands(cmd: VencordCommand): boolean {
+function unregisterSubCommands(cmd: RustCordCommand): boolean {
     const results = BUILT_IN
         .filter(c => c.rootCommand === cmd)
         .map(c => unregisterCommand(c.name));
@@ -145,7 +145,7 @@ function unregisterSubCommands(cmd: VencordCommand): boolean {
     return results.length > 0 && results.every(x => x);
 }
 
-export function registerCommand<C extends VencordCommand>(command: C, plugin: string) {
+export function registerCommand<C extends RustCordCommand>(command: C, plugin: string) {
     if (!BUILT_IN) {
         console.warn(
             "[CommandsAPI]",
@@ -158,7 +158,7 @@ export function registerCommand<C extends VencordCommand>(command: C, plugin: st
     if (BUILT_IN.some(c => c.name === command.name))
         throw new Error(`Command '${command.name}' already exists.`);
 
-    command.isVencordCommand = true;
+    command.isRustCordCommand = true;
     command.untranslatedName ??= command.name;
     command.untranslatedDescription ??= command.description;
     command.id ??= `-${idCounter++}`;

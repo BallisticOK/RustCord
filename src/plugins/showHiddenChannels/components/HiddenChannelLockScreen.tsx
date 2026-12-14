@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -20,12 +20,12 @@ import { Heading } from "@components/Heading";
 import { Paragraph } from "@components/Paragraph";
 import { Span } from "@components/Span";
 import { cl } from "@plugins/showHiddenChannels";
+import type { Channel, ForumSortOrder } from "@rustcord/discord-types";
+import { ChannelFlags, ChannelType, ForumLayout, VideoQualityMode } from "@rustcord/discord-types/enums";
 import { LazyComponent } from "@utils/lazyReact";
 import { classes } from "@utils/misc";
 import { areArraysTheSame } from "@utils/react";
 import { formatDurationVerbose } from "@utils/text";
-import type { Channel, ForumSortOrder } from "@vencord/discord-types";
-import { ChannelFlags, ChannelType, ForumLayout, VideoQualityMode } from "@vencord/discord-types/enums";
 import { filters, findCssClassesLazy, mapMangledModuleLazy } from "@webpack";
 import {
     ChannelStore,

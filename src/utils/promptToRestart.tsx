@@ -1,11 +1,11 @@
 /*
- * Vencord, a Discord client mod
+ * RustCord, a Discord client mod
  * Copyright (c) 2026 Vendicated and contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { ConfirmModal } from "@components/ConfirmModal";
-import { ConfirmModalProps } from "@vencord/discord-types";
+import { ConfirmModalProps } from "@rustcord/discord-types";
 import { openModal } from "@webpack/common";
 
 import { relaunch } from "./native";

@@ -1,5 +1,5 @@
 /*
- * Vencord, a modification for Discord's desktop app
+ * RustCord, a modification for Discord's desktop app
  * Copyright (c) 2023 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,42 +17,42 @@
 */
 
 export const enum IpcEvents {
-    INIT_FILE_WATCHERS = "VencordInitFileWatchers",
+    INIT_FILE_WATCHERS = "RustCordInitFileWatchers",
 
-    OPEN_QUICKCSS = "VencordOpenQuickCss",
-    GET_QUICK_CSS = "VencordGetQuickCss",
-    SET_QUICK_CSS = "VencordSetQuickCss",
-    QUICK_CSS_UPDATE = "VencordQuickCssUpdate",
+    OPEN_QUICKCSS = "RustCordOpenQuickCss",
+    GET_QUICK_CSS = "RustCordGetQuickCss",
+    SET_QUICK_CSS = "RustCordSetQuickCss",
+    QUICK_CSS_UPDATE = "RustCordQuickCssUpdate",
 
-    GET_SETTINGS = "VencordGetSettings",
-    SET_SETTINGS = "VencordSetSettings",
+    GET_SETTINGS = "RustCordGetSettings",
+    SET_SETTINGS = "RustCordSetSettings",
 
-    GET_THEMES_LIST = "VencordGetThemesList",
-    GET_THEME_DATA = "VencordGetThemeData",
-    GET_THEME_SYSTEM_VALUES = "VencordGetThemeSystemValues",
-    THEME_UPDATE = "VencordThemeUpdate",
+    GET_THEMES_LIST = "RustCordGetThemesList",
+    GET_THEME_DATA = "RustCordGetThemeData",
+    GET_THEME_SYSTEM_VALUES = "RustCordGetThemeSystemValues",
+    THEME_UPDATE = "RustCordThemeUpdate",
 
-    OPEN_EXTERNAL = "VencordOpenExternal",
-    OPEN_THEMES_FOLDER = "VencordOpenThemesFolder",
-    OPEN_SETTINGS_FOLDER = "VencordOpenSettingsFolder",
+    OPEN_EXTERNAL = "RustCordOpenExternal",
+    OPEN_THEMES_FOLDER = "RustCordOpenThemesFolder",
+    OPEN_SETTINGS_FOLDER = "RustCordOpenSettingsFolder",
 
-    UPDATER_LIST_UPDATES = "VencordGetUpdates",
-    UPDATER_GET_REPO = "VencordGetRepo",
-    UPDATER_FETCH_UPDATE = "VencordUpdate",
-    UPDATER_APPLY_UPDATE = "VencordBuild",
+    UPDATER_LIST_UPDATES = "RustCordGetUpdates",
+    UPDATER_GET_REPO = "RustCordGetRepo",
+    UPDATER_FETCH_UPDATE = "RustCordUpdate",
+    UPDATER_APPLY_UPDATE = "RustCordBuild",
 
-    OPEN_MONACO_EDITOR = "VencordOpenMonacoEditor",
-    GET_MONACO_THEME = "VencordGetMonacoTheme",
+    OPEN_MONACO_EDITOR = "RustCordOpenMonacoEditor",
+    GET_MONACO_THEME = "RustCordGetMonacoTheme",
 
-    GET_PLUGIN_IPC_METHOD_MAP = "VencordGetPluginIpcMethodMap",
+    GET_PLUGIN_IPC_METHOD_MAP = "RustCordGetPluginIpcMethodMap",
 
-    CSP_IS_DOMAIN_ALLOWED = "VencordCspIsDomainAllowed",
-    CSP_REMOVE_OVERRIDE = "VencordCspRemoveOverride",
-    CSP_REQUEST_ADD_OVERRIDE = "VencordCspRequestAddOverride",
+    CSP_IS_DOMAIN_ALLOWED = "RustCordCspIsDomainAllowed",
+    CSP_REMOVE_OVERRIDE = "RustCordCspRemoveOverride",
+    CSP_REQUEST_ADD_OVERRIDE = "RustCordCspRequestAddOverride",
 
-    GET_RENDERER_CSS = "VencordGetRendererCss",
-    RENDERER_CSS_UPDATE = "VencordRendererCssUpdate",
-    PRELOAD_GET_RENDERER_JS = "VencordPreloadGetRendererJs",
+    GET_RENDERER_CSS = "RustCordGetRendererCss",
+    RENDERER_CSS_UPDATE = "RustCordRendererCssUpdate",
+    PRELOAD_GET_RENDERER_JS = "RustCordPreloadGetRendererJs",
 
-    SUPPORTS_WINDOWS_MATERIAL = "VencordSupportsWindowsMaterial",
+    SUPPORTS_WINDOWS_MATERIAL = "RustCordSupportsWindowsMaterial",
 }
