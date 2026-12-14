@@ -27,7 +27,6 @@ import (
 	"github.com/ansrivas/fiberprometheus/v2"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
-	"github.com/gofiber/fiber/v2/middleware/limiter"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
@@ -183,7 +182,7 @@ func main() {
 	// #region anonymous usage stats
 	app.Get("/v1/stats", routes.GETStats)
 	// A few reports per address per hour is plenty for a once-a-day ping, and stops anyone padding the numbers
-	statsLimiter := limiter.New(limiter.Config{Max: 6, Expiration: time.Hour})
+	statsLimiter := routes.RateLimit(6, time.Hour)
 	app.Post("/v1/stats", statsLimiter, routes.POSTStats)
 	app.Delete("/v1/stats/:id", statsLimiter, routes.DELETEStats)
 	// #endregion
