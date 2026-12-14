@@ -806,16 +806,30 @@ mod tests {
     /// listens on.
     #[cfg(unix)]
     fn fake_launch(dir: &Path, body: &str) -> (Paths, PathBuf) {
-        use std::os::unix::fs::PermissionsExt;
         let paths = Paths {
             config: dir.join("config.toml"),
             data: dir.join("data"),
         };
         std::fs::write(&paths.config, "listen = \"127.0.0.1:1\"\n").unwrap();
         let exe = dir.join("phoecord");
-        std::fs::write(&exe, format!("#!/bin/sh\n{body}\n")).unwrap();
-        std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).unwrap();
+        write_script(&exe, &format!("#!/bin/sh\n{body}\n"));
         (paths, exe)
+    }
+
+    /// Writes an executable script from a child `sh`, never through a descriptor of this
+    /// process: another test's `fork` would inherit an open one until its `exec`, and running the
+    /// script then fails with "Text file busy" (ETXTBSY), as it did on Linux CI.
+    #[cfg(unix)]
+    fn write_script(path: &Path, text: &str) {
+        use std::io::Write;
+        let mut sh = std::process::Command::new("/bin/sh")
+            .args(["-c", "cat > \"$0\" && chmod 755 \"$0\""])
+            .arg(path)
+            .stdin(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        sh.stdin.take().unwrap().write_all(text.as_bytes()).unwrap();
+        assert!(sh.wait().unwrap().success());
     }
 
     #[cfg(unix)]
@@ -862,11 +876,7 @@ mod tests {
         };
         std::fs::write(&paths.config, format!("listen = \"{addr}\"\n")).unwrap();
         let exe = t.path().join("phoecord");
-        std::fs::write(&exe, "#!/bin/sh\nexit 0\n").unwrap();
-        {
-            use std::os::unix::fs::PermissionsExt;
-            std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).unwrap();
-        }
+        write_script(&exe, "#!/bin/sh\nexit 0\n");
         std::thread::spawn(move || {
             // After `launch` has already exited (the loop polls every 200ms) but well before
             // `EXIT_GRACE` runs out.
