@@ -27,7 +27,7 @@ const bento = [
         size: "wide",
         tone: "accentPurple",
         emoji: "🧩",
-        title: `${pluginCount}+ plugins, built in`,
+        title: `${pluginCount}+ plugins included`,
         text: "Everything's already there. Flick on what you like, tweak its settings, done. No hunting for files.",
         visual: "toggles"
     },
@@ -35,7 +35,7 @@ const bento = [
         size: "tall",
         tone: "accentRed",
         emoji: "🛍️",
-        title: "A store you can trust",
+        title: "Community plugins you can trust",
         text: "Community plugins and themes are reviewed and signed before they go in. RustCord checks the signature on every start.",
         visual: "shield"
     },
@@ -84,7 +84,7 @@ const bento = [
         tone: "accentPurple",
         emoji: "🎨",
         title: "Themes & Quick CSS",
-        text: "Install themes from the store or write your own CSS and see it live.",
+        text: "Install community themes or write your own CSS and see it live.",
         visual: ""
     },
     {
@@ -100,7 +100,7 @@ const bento = [
 const steps = [
     ["Grab the installer", "It finds every Discord on your computer. No accounts, no setup.", "⬇️"],
     ["Press the big button", "Using Vencord? The button says Swap for RustCord and brings your stuff along.", "✨"],
-    ["Make it yours", "Flick on plugins, browse the store, pick a theme, or write your own plugin.", "🎨"]
+    ["Make it yours", "Flick on plugins, add community ones, pick a theme, or write your own.", "🎨"]
 ];
 ---
 
@@ -108,14 +108,14 @@ const steps = [
     <!-- HERO -->
     <section class="hero container">
         <div class="hero-copy">
-            <a class="eyebrow announce" href="/store">
-                <span class="dot"></span> New: the community plugin store is open →
+            <a class="eyebrow announce" href="/plugins#community">
+                <span class="dot"></span> New: share and install community plugins →
             </a>
             <h1>
                 Make Discord feel<br />like <span class="gradient-text yours">yours<svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 Q 12 2 22 8 T 42 8 T 62 8 T 82 8 T 102 8 T 118 7" /></svg></span>
             </h1>
             <p class="lede">
-                RustCord adds {pluginCount}+ plugins, a reviewed plugin store, cloud sync and cute little helpers to the
+                RustCord adds {pluginCount}+ plugins, reviewed community plugins, cloud sync and cute little helpers to the
                 Discord you already use. Free, open source, and your Vencord setup moves over by itself.
             </p>
             <div class="hero-actions">
@@ -187,8 +187,8 @@ const steps = [
     <section class="container">
         <div class="numbers card reveal">
             <div><b id="n-installs">—</b><span>active installs</span></div>
-            <div><b>{pluginCount}+</b><span>built-in plugins</span></div>
-            <div><b id="n-store">—</b><span>store plugins & themes</span></div>
+            <div><b>{pluginCount}+</b><span>plugins included</span></div>
+            <div><b id="n-store">—</b><span>shared by the community</span></div>
             <div><b id="n-badges">—</b><span>people showing the badge</span></div>
         </div>
     </section>
@@ -268,10 +268,10 @@ const steps = [
     <section class="section container">
         <div class="section-head split reveal">
             <div>
-                <span class="eyebrow">Fresh from the store</span>
+                <span class="eyebrow">Fresh from the community</span>
                 <h2>Made by the community</h2>
             </div>
-            <a class="btn" href="/store">Browse the store →</a>
+            <a class="btn" href="/plugins#community">See community plugins →</a>
         </div>
         <div id="store-preview" class="grid grid-3"></div>
     </section>
@@ -330,15 +330,15 @@ const steps = [
                 preview.replaceChildren(
                     h("div", { class: "store-empty card card-pad" },
                         h("span", { class: "big" }, "🛍️"),
-                        h("h3", null, "The store just opened"),
+                        h("h3", null, "Nothing shared yet"),
                         h("p", null, "Nothing in it yet. Made a plugin or theme? Be the very first."),
-                        h("a", { class: "btn btn-primary", href: "/store/submit" }, "Submit yours")
+                        h("a", { class: "btn btn-primary", href: "/store/submit" }, "Share yours")
                     )
                 );
                 return;
             }
             preview.replaceChildren(...items.map(i =>
-                h("a", { class: "store-mini card card-pad card-hover", href: `/store#${i.id}` },
+                h("a", { class: "store-mini card card-pad card-hover", href: `/plugins#${i.id}` },
                     h("div", { class: "who" },
                         h("img", { src: i.author.avatar, alt: "", loading: "lazy" }),
                         h("div", null, h("b", null, i.name), h("small", null, `by ${i.author.name}`))
@@ -351,7 +351,7 @@ const steps = [
                 )
             ));
         })
-        .catch(() => preview.replaceChildren(h("p", { class: "muted" }, "Couldn't reach the store right now.")));
+        .catch(() => preview.replaceChildren(h("p", { class: "muted" }, "Couldn't load community plugins right now.")));
 </script>
 
 <style>

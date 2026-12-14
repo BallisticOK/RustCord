@@ -8,11 +8,11 @@ import Layout from "@layouts/Layout.astro";
 ---
 
 <Layout
-    title="Submit to the store"
-    description="Submit a RustCord plugin or theme to the store"
+    title="Share a plugin"
+    description="Share a RustCord plugin or theme with the community"
     breadcrumbs={[["Store", "/store"], ["Submit", "/store/submit"]]}
 >
-    <PageHead eyebrow="Store" title="Submit to the store" subtitle="Share your plugin or theme with everyone" emoji="✨" />
+    <PageHead eyebrow="Community" title="Share a plugin" subtitle="Share your plugin or theme with everyone. It shows up in the Community tab once it's approved." emoji="✨" />
 
     <div id="signed-out" class="card card-pad signed-out" hidden>
         <div class="notice">
@@ -84,7 +84,7 @@ import Layout from "@layouts/Layout.astro";
 
     const STATUS_TEXT: Record<StoreItem["status"], string> = {
         pending: "Waiting for review",
-        live: "In the store",
+        live: "Shared",
         rejected: "Not approved",
         removed: "Taken down"
     };
@@ -106,11 +106,11 @@ import Layout from "@layouts/Layout.astro";
             ),
             item.reviewNote ? h("p", { class: "notice" }, h("strong", null, "Reviewer: "), item.reviewNote) : null,
             h("div", { class: "card-foot" },
-                item.live ? h("a", { href: `/store#${item.id}` }, "View in store") : null,
+                item.live ? h("a", { href: `/plugins#${item.id}` }, "View it") : null,
                 h("button", {
                     class: "btn btn-bad",
                     onclick: async () => {
-                        if (!confirm(`Remove ${meta?.name ?? item.id} from the store? People who installed it keep their copy.`)) return;
+                        if (!confirm(`Remove ${meta?.name ?? item.id} from Community plugins? People who installed it keep their copy.`)) return;
                         await api(`/mine/${item.id}`, { method: "DELETE" }).catch(e => alert(e.message));
                         loadMine();
                     }

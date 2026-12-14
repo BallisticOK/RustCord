@@ -1,30 +1,221 @@
 ---
 export const prerender = true;
 
+import "@styles/store.css";
+
 import PageHead from "@components/PageHead.astro";
 import PluginsList from "@components/pages/plugins/Plugins.svelte";
 import Layout from "@layouts/Layout.astro";
 import { fetchPlugins } from "@scripts/data";
+import { isBuiltIn } from "@scripts/authors";
 
 const plugins = (await fetchPlugins())
     .filter(p => !p.name.endsWith("API"))
     .sort((a, b) => a.name.localeCompare(b.name));
+
+const builtIn = plugins.filter(isBuiltIn);
+const included = plugins.filter(p => !isBuiltIn(p));
 ---
 
 <Layout
     title="Plugins"
-    description={`Browse our list of ${plugins.length} RustCord plugins`}
+    description={`${plugins.length} plugins come with RustCord, plus community plugins and themes you can add`}
     breadcrumbs={[["Plugins", "/plugins"]]}
 >
     <PageHead
-        eyebrow="Built in"
+        eyebrow="Plugins"
         title="Plugins"
-        subtitle={`${plugins.length} plugins ship with RustCord. Turn them on in Settings → RustCord → Plugins. Looking for community plugins? Try the store.`}
+        subtitle={`${plugins.length} plugins come with RustCord, and the community shares more. Turn them on in Discord under Settings → RustCord → Plugins.`}
         emoji="🧩"
     >
-        <a class="btn btn-primary" href="/store">Browse the store</a>
+        <a class="btn btn-primary" href="/store/submit">Share a plugin</a>
         <a class="btn" href="/docs">Make your own</a>
     </PageHead>
 
-    <PluginsList {plugins} client:load />
+    <nav class="ptabs" aria-label="Plugin types">
+        <a href="#built-in" data-tab="built-in" class="ptab">
+            <span>✨ Built-in</span><small>{builtIn.length}</small>
+        </a>
+        <a href="#community" data-tab="community" class="ptab">
+            <span>💜 Community</span><small id="community-count">{included.length}</small>
+        </a>
+    </nav>
+
+    <section data-panel="built-in">
+        <p class="ptab-intro">Made for RustCord by BallisticOK.</p>
+        <PluginsList plugins={builtIn} client:load />
+    </section>
+
+    <section data-panel="community" hidden>
+        <div class="community-head">
+            <div>
+                <h2>Shared by the community</h2>
+                <p class="ptab-intro">
+                    Reviewed and signed before they go in, and they run in a sandbox that can only do what you allow.
+                    Install them in Discord under <strong>Settings → RustCord → Plugins → Community</strong>.
+                </p>
+            </div>
+            <a class="btn btn-primary" href="/store/submit">Share yours</a>
+        </div>
+
+        <div class="store-bar">
+            <input id="search" class="store-input" type="search" placeholder="Search shared plugins and themes…" aria-label="Search" />
+            <select id="kind" class="store-select" aria-label="Type">
+                <option value="all">Plugins and themes</option>
+                <option value="plugin">Plugins</option>
+                <option value="theme">Themes</option>
+            </select>
+        </div>
+        <p id="status">Loading…</p>
+        <div id="grid" class="store-grid"></div>
+
+        <h2 class="included-head">Included with RustCord</h2>
+        <p class="ptab-intro">Made by the community, mostly Vencord's contributors. Each one credits its authors.</p>
+        <PluginsList plugins={included} client:load />
+    </section>
 </Layout>
+
+<script>
+    import { fmtDate, h, permissionChips, STORE_API, type StoreListing } from "@scripts/store";
+
+    // Tabs
+    const tabs = document.querySelectorAll<HTMLAnchorElement>("[data-tab]");
+    const panels = document.querySelectorAll<HTMLElement>("[data-panel]");
+    function showTab() {
+        const id = location.hash.slice(1);
+        const tab = id === "community" || document.getElementById(id)?.closest("[data-panel=community]") ? "community" : "built-in";
+        tabs.forEach(t => t.classList.toggle("on", t.dataset.tab === tab));
+        panels.forEach(p => (p.hidden = p.dataset.panel !== tab));
+    }
+    tabs.forEach(t => t.addEventListener("click", e => {
+        e.preventDefault();
+        history.replaceState(null, "", `#${t.dataset.tab}`);
+        showTab();
+    }));
+    addEventListener("hashchange", showTab);
+    showTab();
+
+    // Shared community plugins and themes
+    const grid = document.getElementById("grid")!;
+    const status = document.getElementById("status")!;
+    const search = document.getElementById("search") as HTMLInputElement;
+    const kind = document.getElementById("kind") as HTMLSelectElement;
+    let items: StoreListing[] = [];
+
+    function card(i: StoreListing) {
+        return h("article", { class: "store-card", id: i.id },
+            h("div", { class: "card-head" },
+                h("img", { src: i.author.avatar, alt: "", loading: "lazy" }),
+                h("div", null,
+                    h("h3", null, i.name),
+                    h("span", { class: "muted" }, `by ${i.author.name} · v${i.version}`)
+                )
+            ),
+            h("p", null, i.description),
+            i.permissions.length || i.network.length ? permissionChips(i.permissions, i.network) : "",
+            h("div", { class: "card-foot" },
+                h("span", { class: "kind" }, i.kind),
+                h("span", { class: "muted" }, `${i.installs} install${i.installs === 1 ? "" : "s"} · ${fmtDate(i.updated)}`),
+                h("a", { href: `${STORE_API}/${i.id}/code`, target: "_blank", rel: "noopener" }, "View code"),
+                i.website ? h("a", { href: i.website, target: "_blank", rel: "noopener nofollow" }, "Website") : ""
+            )
+        );
+    }
+
+    function render() {
+        const q = search.value.trim().toLowerCase();
+        const shown = items.filter(i =>
+            (kind.value === "all" || i.kind === kind.value) &&
+            (!q || i.name.toLowerCase().includes(q) || i.description.toLowerCase().includes(q) || i.author.name.toLowerCase().includes(q))
+        );
+        grid.replaceChildren(...shown.map(card));
+        status.textContent = "";
+        if (!items.length) status.replaceChildren(h("div", { class: "empty" }, "Nothing shared yet. ", h("a", { href: "/store/submit" }, "Be the first!")));
+        else if (!shown.length) status.replaceChildren(h("div", { class: "empty" }, "Nothing matches that search."));
+    }
+
+    search.addEventListener("input", render);
+    kind.addEventListener("change", render);
+
+    fetch(STORE_API)
+        .then(r => r.json())
+        .then(data => {
+            items = data.items;
+            const count = document.getElementById("community-count")!;
+            count.textContent = String(Number(count.textContent) + items.length);
+            render();
+            showTab();
+            if (location.hash.length > 1 && location.hash !== "#community") document.getElementById(location.hash.slice(1))?.scrollIntoView();
+        })
+        .catch(() => (status.textContent = "Couldn't load shared plugins right now. Try again later."));
+</script>
+
+<style>
+    .ptabs {
+        display: flex;
+        gap: 0.5rem;
+        margin: 0 0 1.25rem;
+        padding: 0.35rem;
+        border-radius: 99px;
+        width: fit-content;
+        background: var(--glass);
+        border: 1px solid var(--line);
+        backdrop-filter: blur(14px);
+    }
+
+    .ptab {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.6rem 1.25rem;
+        border-radius: 99px;
+        color: var(--fg1);
+        font-weight: 800;
+        text-decoration: none;
+        transition: background 0.2s, color 0.2s;
+    }
+
+    .ptab small {
+        font-size: 0.75rem;
+        padding: 0.05rem 0.5rem;
+        border-radius: 99px;
+        background: var(--bg2);
+    }
+
+    .ptab:hover {
+        color: var(--fg0);
+    }
+
+    .ptab.on {
+        background: var(--grad-brand);
+        color: #fff;
+        box-shadow: 0 6px 18px rgb(167 139 250 / 35%);
+    }
+
+    .ptab.on small {
+        background: rgb(0 0 0 / 18%);
+    }
+
+    .ptab-intro {
+        margin: 0 0 1rem;
+        color: var(--fg1);
+    }
+
+    .community-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .community-head h2,
+    .included-head {
+        margin: 0 0 0.3rem;
+        font-family: var(--font-display);
+    }
+
+    .included-head {
+        margin-top: 2.5rem;
+    }
+</style>

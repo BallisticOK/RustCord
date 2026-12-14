@@ -22,18 +22,12 @@
         }
     ];
 
+    // The page's #hash picks the Built-in/Community tab, so a shared search uses ?q= instead
     let filter = "";
-    let loaded = false;
 
     onMount(() => {
-        try {
-            const hash = location.hash.slice(1);
-            if (hash) filter = decodeURIComponent(hash);
-        } catch {}
-        loaded = true;
+        filter = new URLSearchParams(location.search).get("q") ?? "";
     });
-
-    $: if (loaded) location.hash = filter;
 
     $: lowerFilter = filter.toLowerCase();
     $: filteredPlugins = plugins.filter(p => {

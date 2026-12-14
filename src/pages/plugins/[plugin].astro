@@ -4,6 +4,7 @@ export const prerender = true;
 import PageHead from "@components/PageHead.astro";
 import Layout from "@layouts/Layout.astro";
 import { GITHUB_URL } from "@scripts/constants";
+import { isBuiltIn } from "@scripts/authors";
 import { fetchPluginReadmes, fetchPlugins, getPluginTraits } from "@scripts/data";
 import { humanFriendlyJoin } from "@scripts/text";
 import type { PluginData } from "@scripts/types";
@@ -41,6 +42,7 @@ const images = readme
     .toArray();
 
 const pluginTraits = await getPluginTraits(p);
+const builtIn = isBuiltIn(p);
 
 const readmeHtml = processedReadme && parseMarkdown(processedReadme);
 ---
@@ -107,10 +109,10 @@ const readmeHtml = processedReadme && parseMarkdown(processedReadme);
         ]
     }}
 >
-    <PageHead eyebrow="Built-in plugin" title={p.name} subtitle={p.description} emoji="🧩">
+    <PageHead eyebrow={builtIn ? "✨ Built-in plugin" : "💜 Community plugin · included"} title={p.name} subtitle={p.description} emoji="🧩">
         <a class="btn btn-primary" href="/download">Get RustCord</a>
         <a class="btn" href={`${GITHUB_URL}/tree/main/src/plugins/${p.filePath}`}>View source</a>
-        <a class="btn btn-ghost" href="/plugins">← All plugins</a>
+        <a class="btn btn-ghost" href={builtIn ? "/plugins#built-in" : "/plugins#community"}>← All plugins</a>
     </PageHead>
 
     <div class="plugin-layout">
