@@ -11,7 +11,7 @@ import { mergeDefaults } from "@utils/mergeDefaults";
 import { ipcMain } from "electron";
 import { mkdirSync, readFileSync, writeFileSync } from "fs";
 
-import { importVencordData } from "./importVencord";
+import { hasVencordData, importVencordData } from "./importVencord";
 import { NATIVE_SETTINGS_FILE, SETTINGS_DIR, SETTINGS_FILE } from "./utils/constants";
 
 importVencordData();
@@ -37,6 +37,8 @@ RendererSettings.addGlobalChangeListener(() => {
         console.error("Failed to write renderer settings", e);
     }
 });
+
+if (!RendererSettings.plain.cameFromVencord && hasVencordData()) RendererSettings.store.cameFromVencord = true;
 
 ipcMain.on(IpcEvents.GET_SETTINGS, e => e.returnValue = RendererSettings.plain);
 

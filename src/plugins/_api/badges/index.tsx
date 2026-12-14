@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { _getBadges, BadgePosition, BadgeRarity, BadgeUserArgs, DirectoryBadge, ProfileBadge } from "@api/Badges";
+import { _getBadges, addProfileBadge, BadgePosition, BadgeRarity, BadgeUserArgs, DirectoryBadge, ProfileBadge, removeProfileBadge } from "@api/Badges";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Flex } from "@components/Flex";
 import { Heart } from "@components/Heart";
@@ -30,9 +30,11 @@ import { Devs } from "@utils/constants";
 import { copyWithToast } from "@utils/discord";
 import { Logger } from "@utils/Logger";
 import { RUSTCORD_STICKER, RUSTCORD_STICKER_LARGE } from "@utils/logo";
-import { shouldShowContributorBadge } from "@utils/misc";
+import { isRustCordDev, shouldShowContributorBadge } from "@utils/misc";
 import definePlugin from "@utils/types";
 import { ContextMenuApi, Menu, Modal, openModal, showToast, UserStore } from "@webpack/common";
+
+import { FromVencordBadge, loadCommunityBadges, RustCordUserBadge, startCommunityBadges } from "./community";
 
 const ContributorBadge: ProfileBadge = {
     id: "rustcord_contributor_badge",
@@ -42,9 +44,24 @@ const ContributorBadge: ProfileBadge = {
     iconSrc: RUSTCORD_STICKER,
     largeIconSrc: RUSTCORD_STICKER_LARGE,
     position: BadgePosition.START,
-    shouldShow: ({ userId }) => shouldShowContributorBadge(userId),
+    shouldShow: ({ userId }) => shouldShowContributorBadge(userId) && isRustCordDev(userId),
     onClick: (_, { userId }) => openContributorModal(UserStore.getUser(userId))
 };
+
+// Upstream Vencord authors whose plugins RustCord still ships keep Vencord's own badge
+const VencordContributorBadge: ProfileBadge = {
+    id: "vencord_contributor_badge",
+    description: "Vencord Contributor",
+    infoLabel: "Vencord",
+    rarity: BadgeRarity.EPIC,
+    iconSrc: "https://cdn.discordapp.com/emojis/1562267648857997356.webp?size=128",
+    largeIconSrc: "https://cdn.discordapp.com/emojis/1562267648857997356.webp?size=512",
+    position: BadgePosition.START,
+    shouldShow: ({ userId }) => shouldShowContributorBadge(userId) && !isRustCordDev(userId),
+    onClick: (_, { userId }) => openContributorModal(UserStore.getUser(userId))
+};
+
+const EXTRA_BADGES = [VencordContributorBadge, RustCordUserBadge, FromVencordBadge];
 
 
 interface DonorBadge {
@@ -172,7 +189,7 @@ export default definePlugin({
 
     toolboxActions: {
         async "Refetch Badges"() {
-            await loadBadges(true);
+            await Promise.all([loadBadges(true), loadCommunityBadges()]);
             showToast({ text: "Successfully refetched badges!", variant: "success" });
         }
     },
@@ -180,13 +197,19 @@ export default definePlugin({
     userProfileBadge: ContributorBadge,
 
     async start() {
+        EXTRA_BADGES.forEach(addProfileBadge);
+        startCommunityBadges();
         await loadBadges();
 
         clearInterval(intervalId);
-        intervalId = setInterval(loadBadges, 1000 * 60 * 30); // 30 minutes
+        intervalId = setInterval(() => {
+            loadBadges();
+            loadCommunityBadges();
+        }, 1000 * 60 * 30); // 30 minutes
     },
 
     async stop() {
+        EXTRA_BADGES.forEach(removeProfileBadge);
         clearInterval(intervalId);
         DirectoryBadges = {};
     },

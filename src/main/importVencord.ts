@@ -18,6 +18,9 @@ const VENCORD_DATA_DIR = process.env.VENCORD_USER_DATA_DIR ?? (
         : join(app.getPath("userData"), "..", "Vencord")
 );
 
+/** Whether this computer has Vencord settings, i.e. the user used Vencord here */
+export const hasVencordData = () => existsSync(join(VENCORD_DATA_DIR, "settings", "settings.json"));
+
 /**
  * On the first launch of RustCord, copies settings, Quick CSS and themes from an existing Vencord install.
  * Vencord's own files are only read, never changed, so both can stay installed side by side.

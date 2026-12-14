@@ -40,6 +40,8 @@ export interface Dev {
     name: string;
     id: bigint;
     badge?: boolean;
+    /** Made something for RustCord itself, rather than for upstream Vencord. Gets the RustCord Contributor badge */
+    rustcord?: boolean;
 }
 
 /**
@@ -723,7 +725,8 @@ export const Devs = /* #__PURE__*/ Object.freeze({
     // Replace 0n with your Discord user id to get the contributor badge
     BallisticOK: {
         name: "BallisticOK",
-        id: 1095331935787679795n
+        id: 1095331935787679795n,
+        rustcord: true
     }
 } satisfies Record<string, Dev>);
 

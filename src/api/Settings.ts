@@ -66,6 +66,10 @@ export interface Settings {
     windowsMaterial: "none" | "mica" | "tabbed" | "acrylic";
     disableMinSize: boolean;
     nativeTitleBar: boolean;
+    /** Show the "RustCord User" badge on your profile to other RustCord users. Needs Cloud sign-in */
+    rustcordBadge: boolean;
+    /** Set when this install found Vencord data, so the "Switched from Vencord" badge can be shown */
+    cameFromVencord: boolean;
     plugins: {
         [plugin: string]: {
             enabled: boolean;
@@ -125,6 +129,8 @@ const DefaultSettings: Settings = {
     windowsMaterial: "none",
     disableMinSize: false,
     nativeTitleBar: false,
+    rustcordBadge: true,
+    cameFromVencord: false,
     plugins: {},
 
     uiElements: {

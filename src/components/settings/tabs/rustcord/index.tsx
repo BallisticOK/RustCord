@@ -66,6 +66,11 @@ function Switches() {
             description: "Apply your configured QuickCSS"
         },
         {
+            key: "rustcordBadge",
+            title: "Show the RustCord badge on my profile",
+            description: "Other RustCord users see a RustCord badge on your profile (and a Switched from Vencord one if you came from Vencord). Needs you to be signed in to RustCord Cloud. Turn off to take your name off the list"
+        },
+        {
             value: disableAnalytics,
             updateSetting(newValue) {
                 NoTrack.settings.store.disableAnalytics = newValue;
