@@ -36,7 +36,8 @@ function buildSlides(): Slide[] {
             ? { emoji: "📦", title: "We brought your stuff over", body: `Your ${enabledPlugins} plugins, their settings, your themes and your Quick CSS came across from Vencord. Cloud sync just needs setting up again.` }
             : { emoji: "🧩", title: "Over 170 plugins", body: "Open Settings → RustCord → Plugins and switch on whatever you like. Nothing changes until you do." },
         { emoji: "✨", title: "New in RustCord", body: "Bookmark messages, schedule messages for later, get alerts for keywords, focus mode, accessibility options and a low-resource mode." },
-        { emoji: "🛠️", title: "Make your own plugins", body: "Turn on Plugin Dev Mode in the Plugins tab to load your own plugins. They run in a sandbox, so a plugin can only do what you allow." }
+        { emoji: "🛠️", title: "Make your own plugins", body: "Turn on Plugin Dev Mode in the Plugins tab to load your own plugins. They run in a sandbox, so a plugin can only do what you allow." },
+        { emoji: "🤖", title: "Bring your AI along", body: "Switch on the DiscordMCP plugin and apps like Claude and Codex can read your Discord. If one wants to send a message, you approve it first." }
     ];
 }
 

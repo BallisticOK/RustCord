@@ -1,0 +1,182 @@
+/*
+ * RustCord, a Discord client mod
+ * Copyright (c) 2026 BallisticOK and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+// A tiny Model Context Protocol server (Streamable HTTP transport, JSON responses only).
+// It listens on 127.0.0.1 only, requires a bearer token, refuses browser requests, and
+// forwards tool calls to the Discord window, which does the actual work.
+
+import { timingSafeEqual } from "crypto";
+import { IpcMainInvokeEvent, WebContents } from "electron";
+import { createServer, IncomingMessage, Server, ServerResponse } from "http";
+
+const SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
+const MAX_BODY = 1024 * 1024;
+
+export interface McpTool {
+    name: string;
+    title?: string;
+    description: string;
+    inputSchema: Record<string, unknown>;
+    annotations?: Record<string, unknown>;
+}
+
+let server: Server | null = null;
+let sender: WebContents | null = null;
+let token = "";
+let tools: McpTool[] = [];
+let port = 0;
+
+function tokenMatches(header: string | undefined) {
+    if (!header?.startsWith("Bearer ")) return false;
+    const given = Buffer.from(header.slice(7).trim());
+    const wanted = Buffer.from(token);
+    return given.length === wanted.length && timingSafeEqual(given, wanted);
+}
+
+function send(res: ServerResponse, status: number, body?: unknown) {
+    if (body === undefined) {
+        res.writeHead(status).end();
+        return;
+    }
+    const json = JSON.stringify(body);
+    res.writeHead(status, { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(json) }).end(json);
+}
+
+function rpcError(id: unknown, code: number, message: string) {
+    return { jsonrpc: "2.0", id: id ?? null, error: { code, message } };
+}
+
+function readBody(req: IncomingMessage) {
+    return new Promise<string>((resolve, reject) => {
+        let size = 0;
+        const chunks: Buffer[] = [];
+        req.on("data", (chunk: Buffer) => {
+            size += chunk.length;
+            if (size > MAX_BODY) {
+                reject(new Error("Request too large"));
+                req.destroy();
+                return;
+            }
+            chunks.push(chunk);
+        });
+        req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+        req.on("error", reject);
+    });
+}
+
+async function callRenderer(fn: string, ...args: unknown[]) {
+    if (!sender || sender.isDestroyed()) throw new Error("Discord window is not available");
+    const argList = args.map(a => JSON.stringify(a ?? null)).join(", ");
+    return sender.executeJavaScript(`RustCord.Plugins.plugins.DiscordMCP.${fn}(${argList})`);
+}
+
+async function handleMessage(msg: any) {
+    if (!msg || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") {
+        return rpcError(msg?.id, -32600, "Invalid request");
+    }
+
+    const isNotification = msg.id === undefined || msg.id === null;
+    if (isNotification) return null;
+
+    const { id, method, params } = msg;
+    try {
+        switch (method) {
+            case "initialize": {
+                const requested = params?.protocolVersion;
+                const clientName = String(params?.clientInfo?.name ?? "An AI app");
+                callRenderer("onClientConnected", clientName).catch(() => { });
+                return {
+                    jsonrpc: "2.0",
+                    id,
+                    result: {
+                        protocolVersion: SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0],
+                        capabilities: { tools: { listChanged: false } },
+                        serverInfo: { name: "rustcord-discord", title: "RustCord Discord", version: "1.0.0" },
+                        instructions:
+                            "Tools for reading the user's Discord through RustCord. Sending a message shows the user an approval " +
+                            "prompt in Discord and only goes through if they approve it. Keep messages short and only send when asked."
+                    }
+                };
+            }
+            case "ping":
+                return { jsonrpc: "2.0", id, result: {} };
+            case "tools/list":
+                return { jsonrpc: "2.0", id, result: { tools } };
+            case "tools/call": {
+                const name = String(params?.name ?? "");
+                if (!tools.some(t => t.name === name)) return rpcError(id, -32602, `Unknown tool: ${name}`);
+                const result = await callRenderer("callTool", name, params?.arguments ?? {});
+                return { jsonrpc: "2.0", id, result };
+            }
+            default:
+                return rpcError(id, -32601, `Method not found: ${method}`);
+        }
+    } catch (e) {
+        return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: `Error: ${String((e as Error)?.message ?? e)}` }], isError: true } };
+    }
+}
+
+async function handleRequest(req: IncomingMessage, res: ServerResponse) {
+    // Only local clients, never web pages: a browser always sends Origin on cross-site requests.
+    const host = (req.headers.host ?? "").toLowerCase();
+    if (host !== `127.0.0.1:${port}` && host !== `localhost:${port}`) return send(res, 403, rpcError(null, -32000, "Forbidden host"));
+    if (req.headers.origin) return send(res, 403, rpcError(null, -32000, "Browser requests are not allowed"));
+
+    const url = (req.url ?? "").split("?")[0];
+    if (url !== "/mcp") return send(res, 404, rpcError(null, -32000, "Not found. Use /mcp"));
+    if (!tokenMatches(req.headers.authorization)) {
+        res.setHeader("WWW-Authenticate", "Bearer");
+        return send(res, 401, rpcError(null, -32001, "Missing or wrong token. Copy it from RustCord's DiscordMCP plugin settings"));
+    }
+
+    if (req.method === "GET") return send(res, 405); // no server-initiated stream
+    if (req.method === "DELETE") return send(res, 200);
+    if (req.method !== "POST") return send(res, 405);
+
+    let payload: any;
+    try {
+        payload = JSON.parse(await readBody(req));
+    } catch {
+        return send(res, 400, rpcError(null, -32700, "Parse error"));
+    }
+
+    if (Array.isArray(payload)) {
+        const replies = (await Promise.all(payload.map(handleMessage))).filter(Boolean);
+        return replies.length ? send(res, 200, replies) : send(res, 202);
+    }
+
+    const reply = await handleMessage(payload);
+    return reply ? send(res, 200, reply) : send(res, 202);
+}
+
+export function startServer(e: IpcMainInvokeEvent, listenPort: number, authToken: string, toolList: McpTool[]) {
+    stopServer();
+    sender = e.sender;
+    token = authToken;
+    tools = toolList;
+    port = listenPort;
+
+    return new Promise<{ ok: boolean; error?: string; }>(resolve => {
+        const s = createServer((req, res) => {
+            handleRequest(req, res).catch(err => send(res, 500, rpcError(null, -32603, String(err?.message ?? err))));
+        });
+        s.once("error", err => {
+            server = null;
+            resolve({ ok: false, error: String((err as Error).message) });
+        });
+        s.listen(listenPort, "127.0.0.1", () => {
+            server = s;
+            resolve({ ok: true });
+        });
+    });
+}
+
+export function stopServer() {
+    server?.close();
+    server?.closeAllConnections?.();
+    server = null;
+    sender = null;
+}
