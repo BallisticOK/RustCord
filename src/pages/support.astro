@@ -2,7 +2,9 @@
 export const prerender = true;
 
 import Details from "@components/Details.astro";
+import LinkButton from "@components/LinkButton.astro";
 import Layout from "@layouts/Layout.astro";
+import { DISCORD_INVITE } from "@scripts/constants";
 import { getSortedCollection } from "@scripts/collections";
 import { render } from "astro:content";
 import { marked } from "marked";
@@ -33,6 +35,14 @@ const structuredData = JSON.stringify({
 >
     <h1 class="p-page-title">Support & FAQ</h1>
     <p class="p-subtitle">Questions that we're asked often.</p>
+
+    <div class="discord-callout sticker">
+        <div>
+            <strong>Still stuck?</strong> Ask in the help forum on the RustCord Discord server. It's also where updates,
+            plugins and themes get shared.
+        </div>
+        <LinkButton href={DISCORD_INVITE}>Join the Discord</LinkButton>
+    </div>
 
     <div class="faq-sections">
         <section>
@@ -97,6 +107,16 @@ const structuredData = JSON.stringify({
 </script>
 
 <style>
+    .discord-callout {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1em;
+        padding: 1em 1.25em;
+        margin-bottom: 2em;
+    }
+
     h1 {
         color: var(--accentAqua);
     }
