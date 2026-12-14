@@ -6,26 +6,54 @@
 
 import { Devs } from "@utils/constants";
 import { setDynamicStyle } from "@utils/css";
+import { Logger } from "@utils/Logger";
 import { RUSTCORD_STICKER } from "@utils/logo";
 import definePlugin from "@utils/types";
 
 const STYLE_ID = "rustcord-home-button";
+const MARK = "rc-home-button";
+const logger = new Logger("RustCordHomeButton");
 
-// The home (Direct Messages) button at the top of the server list. Its data attribute
-// is stable across Discord updates, unlike its hashed class names.
-const HOME = '[data-list-item-id="guildsnav___home"]';
+// Discord's markup for this button differs between the web and desktop apps and changes over time,
+// so instead of one fixed selector the button is found with a few fallbacks and tagged with a class.
+const FINDERS: Array<[string, () => Element | null]> = [
+    ["list item id", () => document.querySelector('[data-list-item-id$="___home"]')],
+    ["direct messages label", () => document.querySelector('[role="treeitem"][aria-label*="Direct Messages" i], [aria-label*="Direct Messages" i][role="listitem"]')],
+    ["first server list item", () => document.querySelector('[class*="guilds_"] [role="tree"] [role="treeitem"]')],
+];
 
 const css = `
-${HOME} svg { opacity: 0 !important; }
-${HOME} [class*="childWrapper"] {
-    background-image: url("${RUSTCORD_STICKER}");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 82%;
-    transition: background-size .15s ease, background-color .15s ease;
+.${MARK} [class*="childWrapper"] > svg { opacity: 0 !important; }
+.${MARK} [class*="childWrapper"], .${MARK}[class*="childWrapper"] {
+    background-image: url("${RUSTCORD_STICKER}") !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 82% !important;
+    transition: background-size .15s ease;
 }
-${HOME}:hover [class*="childWrapper"] { background-size: 90%; }
+.${MARK}:hover [class*="childWrapper"] { background-size: 90% !important; }
 `;
+
+let observer: MutationObserver | undefined;
+let lastStrategy: string | undefined;
+let queued = false;
+
+function tag() {
+    queued = false;
+    for (const [strategy, find] of FINDERS) {
+        const el = find();
+        if (!el) continue;
+        if (!el.classList.contains(MARK)) {
+            document.querySelectorAll(`.${MARK}`).forEach(old => old !== el && old.classList.remove(MARK));
+            el.classList.add(MARK);
+        }
+        if (strategy !== lastStrategy) {
+            lastStrategy = strategy;
+            logger.info(`Found the home button by ${strategy}`);
+        }
+        return;
+    }
+}
 
 export default definePlugin({
     name: "RustCordHomeButton",
@@ -35,9 +63,25 @@ export default definePlugin({
 
     start() {
         setDynamicStyle(STYLE_ID, css);
+        tag();
+
+        // The server list re-renders often; re-tag the button whenever it's replaced
+        observer = new MutationObserver(() => {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(tag);
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+
+        setTimeout(() => {
+            if (!document.querySelector(`.${MARK}`)) logger.warn("Couldn't find the home button. Discord may have changed it.");
+        }, 20_000);
     },
 
     stop() {
+        observer?.disconnect();
+        observer = undefined;
+        document.querySelectorAll(`.${MARK}`).forEach(el => el.classList.remove(MARK));
         setDynamicStyle(STYLE_ID, null);
     }
 });

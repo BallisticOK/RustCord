@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { BadgePosition, BadgeRarity, ProfileBadge } from "@api/Badges";
+import { addProfileBadge, BadgePosition, BadgeRarity, ProfileBadge, removeProfileBadge } from "@api/Badges";
 import * as DataStore from "@api/DataStore";
 import { importedFromVencord } from "@api/DataStore/vencordImport";
 import { showNotification } from "@api/Notifications";
@@ -47,13 +47,42 @@ export const FromVencordBadge: ProfileBadge = {
 
 const badgeUrl = (path: string) => new URL(path, getCloudUrl()).toString();
 
+interface CustomBadge {
+    id: string;
+    label: string;
+    image: string;
+    users: string[];
+}
+
+// Badges the RustCord owner hands out from the admin panel
+let customBadges: ProfileBadge[] = [];
+
+function setCustomBadges(list: CustomBadge[]) {
+    customBadges.forEach(removeProfileBadge);
+    customBadges = list
+        .filter(b => /^https:\/\//.test(b.image))
+        .map(b => {
+            const users = new Set(b.users);
+            return {
+                id: `rustcord_custom_${b.id}`,
+                description: b.label,
+                infoLabel: "RustCord",
+                iconSrc: b.image,
+                position: BadgePosition.START,
+                shouldShow: ({ userId }) => users.has(userId)
+            } satisfies ProfileBadge;
+        });
+    customBadges.forEach(addProfileBadge);
+}
+
 export async function loadCommunityBadges() {
     try {
         const res = await fetch(badgeUrl("/v1/badges"));
         if (!res.ok) throw new Error(`Cloud answered ${res.status}`);
-        const list: { rustcord: string[]; vencord: string[]; } = await res.json();
+        const list: { rustcord: string[]; vencord: string[]; custom?: CustomBadge[]; } = await res.json();
         rustcordUsers = new Set(list.rustcord);
         vencordUsers = new Set(list.vencord);
+        setCustomBadges(list.custom ?? []);
     } catch (e) {
         logger.warn("Couldn't load RustCord user badges", e);
     }

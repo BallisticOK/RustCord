@@ -29,6 +29,7 @@ import { Settings, SettingsStore } from "@api/Settings";
 import { disableStyle, enableStyle } from "@api/Styles";
 import { traceFunction } from "@debug/Tracer";
 import { FluxEvents } from "@rustcord/discord-types";
+import { localStorage } from "@utils/localStorage";
 import { Logger } from "@utils/Logger";
 import { onlyOnce } from "@utils/onlyOnce";
 import { canonicalizeFind, canonicalizeReplacement } from "@utils/patches";
@@ -49,12 +50,24 @@ export const crashedPlugins = [] as Array<{ name: string; error: unknown; }>;
 let enabledPluginsSubscribedFlux = false;
 const subscribedFluxEventsPlugins = new Set<string>();
 
+export const KILL_SWITCH_KEY = "RustCord_killSwitch";
+
+/**
+ * Plugins the RustCord owner switched off for everyone from the admin panel, usually because a Discord
+ * update broke them. Cached from the last check so it already applies to patches at startup.
+ */
+export const remotelyDisabled: Record<string, string> = (() => {
+    try {
+        return JSON.parse(localStorage.getItem(KILL_SWITCH_KEY) ?? "{}") ?? {};
+    } catch {
+        return {};
+    }
+})();
+
 export function isPluginEnabled(p: string) {
-    return (
-        Plugins[p]?.required ||
-        Plugins[p]?.isDependency ||
-        Settings.plugins[p]?.enabled
-    ) ?? false;
+    if (Plugins[p]?.required || Plugins[p]?.isDependency) return true;
+    if (p in remotelyDisabled) return false;
+    return Settings.plugins[p]?.enabled ?? false;
 }
 
 export function isSettingHidden(settings: DefinedSettings, setting: PluginSettingDef) {

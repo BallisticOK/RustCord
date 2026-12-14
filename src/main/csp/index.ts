@@ -53,6 +53,7 @@ export const CspPolicies: PolicyMap = {
     // Function Specific
     "api.github.com": ConnectSrc, // used for updating RustCord itself
     "cloud.rustcord.site": ConnectSrc, // RustCord Cloud: settings sync and RustCord user badges
+    "rustcord.site": ImageSrc, // Images for badges handed out from the admin panel
     "ws.audioscrobbler.com": ConnectSrc, // Last.fm API
     "musicbrainz.org": ConnectSrc,
     "*.listenbrainz.org": ConnectSrc,
