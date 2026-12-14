@@ -1,4 +1,4 @@
-name: Build DevBuild
+name: Build RustCord
 on:
     workflow_dispatch:
     push:
@@ -59,13 +59,15 @@ jobs:
               run: |
                   echo "release_tag=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
 
-            - name: Upload DevBuild as release
+            - name: Publish the client release
               if: github.repository == 'BallisticOK/RustCord'
               run: |
-                  # The installer's releases share this repo, so keep devbuild a pre-release to leave "latest" to the installer
-                  gh release view devbuild > /dev/null 2>&1 || gh release create devbuild --prerelease --title "DevBuild" --notes "Automatic build of the main branch"
+                  # Installed clients and the installer download from the "devbuild" tag, so it keeps that name.
+                  # The installer's releases share this repo, so --latest=false leaves "Latest" on the installer.
+                  NOTES="The RustCord client, built from main ($RELEASE_TAG). Install it with RustCord Installer, or get the browser extension from rustcord.site. Installed copies update to this automatically."
+                  gh release view devbuild > /dev/null 2>&1 || gh release create devbuild --latest=false --title "RustCord" --notes "$NOTES"
                   gh release upload devbuild --clobber dist/*
-                  gh release edit devbuild --prerelease --title "DevBuild $RELEASE_TAG"
+                  gh release edit devbuild --prerelease=false --latest=false --title "RustCord $RELEASE_TAG" --notes "$NOTES"
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   RELEASE_TAG: ${{ env.release_tag }}
