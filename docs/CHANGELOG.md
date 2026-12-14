@@ -4,6 +4,10 @@ All notable changes to the project ([Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+## [1.0.10] - 2026-12-14
+
+Linux: the settings' links work; ShikiCodeblocks leaves plain code blocks alone.
+
 ### Fixed
 
 - Linux: the links and buttons of PhoeCord's settings (GitHub, Discord, the settings folder) open with `xdg-open` instead of Windows Explorer
