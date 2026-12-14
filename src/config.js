@@ -7,6 +7,10 @@ export const config = {
 
     // Given to everyone who joins. Created on start if it doesn't exist yet.
     memberRoleName: "Member",
+    memberRoleColor: 0xc4b5fd,
+
+    // Accounts younger than this get flagged in the join log
+    newAccountDays: 7,
 
     channels: {
         welcome: "1581897168917233714",
@@ -43,10 +47,14 @@ export const config = {
     // Brand purple
     color: 0x8b5cf6,
 
+    // How often the bot's status changes, in ms
+    presenceInterval: 45_000,
+
     links: {
         site: "https://rustcord.site",
         download: "https://rustcord.site/download",
         plugins: "https://rustcord.site/plugins",
+        store: "https://rustcord.site/store",
         docs: "https://rustcord.site/docs",
         support: "https://rustcord.site/support",
         cloud: "https://cloud.rustcord.site",

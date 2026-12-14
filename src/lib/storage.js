@@ -1,4 +1,4 @@
-// Tiny JSON file storage in DATA_DIR. Fine for a single bot process.
+// Tiny JSON file storage in DATA_DIR (a Docker volume in production). Fine for one bot process.
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

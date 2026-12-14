@@ -1,13 +1,23 @@
-// Builds every command definition so mistakes show up in CI instead of on start
-import * as community from "../src/commands/community.js";
-import * as info from "../src/commands/info.js";
-import * as moderation from "../src/commands/moderation.js";
+// CI check: every module loads, and every command, button and event is well formed
 
-const all = [...info.commands, ...community.commands, ...moderation.commands];
+import { commands, loadCommands } from "../src/handlers/commands.js";
+import { loadModules } from "../src/handlers/loader.js";
+
+
+await loadCommands();
 const names = new Set();
-for (const c of all) {
-    const json = c.data.toJSON();
-    if (names.has(json.name)) throw new Error(`Duplicate command ${json.name}`);
+for (const cmd of commands.values()) {
+    const json = cmd.data.toJSON();
+    if (names.has(json.name)) throw new Error(`Duplicate command /${json.name}`);
     names.add(json.name);
+    if (typeof cmd.execute !== "function") throw new Error(`/${json.name} has no execute()`);
 }
-console.log(`${all.length} commands OK: ${[...names].join(", ")}`);
+
+const events = await loadModules("events");
+for (const e of events) if (!e.name || typeof e.execute !== "function") throw new Error(`${e.file} is not a valid event`);
+
+const components = await loadModules("components");
+for (const c of components) if (!c.prefix || typeof c.execute !== "function") throw new Error(`${c.file} is not a valid component`);
+
+console.log(`OK: ${commands.size} commands, ${events.length} events, ${components.length} components`);
+process.exit(0);
