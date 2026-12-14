@@ -14,5 +14,8 @@ RUN apk --no-cache add ca-certificates curl
 
 COPY --from=builder /app/backend /backend
 
+ARG GIT_COMMIT=""
+ENV GIT_COMMIT=$GIT_COMMIT
+
 HEALTHCHECK --interval=15s --timeout=3s CMD curl -f http://localhost:8080/v1/ || exit 1
 CMD ["/backend"]

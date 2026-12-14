@@ -469,6 +469,7 @@ func POSTStoreLogin(c *fiber.Ctx) error {
 		panic(err)
 	}
 
+	rememberUser(c.Context(), user)
 	return c.JSON(fiber.Map{"token": token, "user": user, "owner": isStoreOwner(&user)})
 }
 

@@ -190,13 +190,13 @@ func main() {
 	app.Get("/v1/stats", routes.GETStats)
 	// A few reports per address per hour is plenty for a once-a-day ping, and stops anyone padding the numbers
 	statsLimiter := routes.RateLimit(6, time.Hour)
-	app.Post("/v1/stats", statsLimiter, routes.POSTStats)
+	app.Post("/v1/stats", statsLimiter, routes.StatsPaused, routes.POSTStats)
 	app.Delete("/v1/stats/:id", statsLimiter, routes.DELETEStats)
 	// #endregion
 
 	// #region community badges
 	app.Get("/v1/badges", routes.GETBadges)
-	app.Put("/v1/badges/me", requireAuth, routes.PUTMyBadge)
+	app.Put("/v1/badges/me", requireAuth, routes.BadgesPaused, routes.PUTMyBadge)
 	app.Delete("/v1/badges/me", requireAuth, routes.DELETEMyBadge)
 	// #endregion
 
@@ -206,10 +206,10 @@ func main() {
 	app.Post("/v1/store/login", routes.RateLimit(20, time.Hour), routes.POSTStoreLogin)
 	app.Post("/v1/store/logout", routes.POSTStoreLogout)
 	app.Get("/v1/store/me", routes.RequireStoreSession, routes.GETStoreMe)
-	app.Post("/v1/store/submit", routes.RateLimit(15, time.Hour), routes.RequireStoreSession, routes.POSTStoreSubmit)
+	app.Post("/v1/store/submit", routes.RateLimit(15, time.Hour), routes.SubmissionsPaused, routes.RequireStoreSession, routes.POSTStoreSubmit)
 	app.Delete("/v1/store/mine/:id", routes.RequireStoreSession, routes.DELETEStoreMine)
 
-	admin := app.Group("/v1/store/admin", routes.RequireStoreSession, routes.RequireStoreOwner)
+	admin := app.Group("/v1/store/admin", routes.RequireStoreSession, routes.RequireStoreOwner, routes.AdminAudit)
 	admin.Get("/items", routes.GETStoreAdminItems)
 	admin.Post("/:id/approve", routes.POSTStoreApprove)
 	admin.Post("/:id/reject", routes.POSTStoreReject)
@@ -223,7 +223,7 @@ func main() {
 	// #region admin panel and client config
 	app.Get("/v1/client-config", routes.GETClientConfig)
 
-	adminPanel := app.Group("/v1/admin", routes.RequireStoreSession, routes.RequireStoreOwner)
+	adminPanel := app.Group("/v1/admin", routes.RequireStoreSession, routes.RequireStoreOwner, routes.AdminAudit)
 	adminPanel.Get("/overview", routes.GETAdminOverview)
 	adminPanel.Get("/users/:id", routes.GETAdminUser)
 	adminPanel.Delete("/users/:id/data", routes.DELETEAdminUserData)
@@ -236,6 +236,13 @@ func main() {
 	adminPanel.Put("/killswitch", routes.PUTAdminKillSwitch)
 	adminPanel.Put("/badges", routes.PUTAdminBadges)
 	adminPanel.Post("/discord", routes.POSTAdminDiscord)
+	adminPanel.Get("/users", routes.GETAdminUsers)
+	adminPanel.Get("/history", routes.GETAdminHistory)
+	adminPanel.Get("/audit", routes.GETAdminAudit)
+	adminPanel.Get("/system", routes.GETAdminSystem)
+	adminPanel.Get("/flags", routes.GETAdminFlags)
+	adminPanel.Put("/flags", routes.PUTAdminFlags)
+	routes.StartHistory()
 	// #endregion
 
 	// #region discord oauth

@@ -401,9 +401,9 @@ func PUTAdminBan(c *fiber.Ctx) error {
 		return c.Status(400).JSON(fiber.Map{"error": "You can't ban yourself"})
 	}
 	var body struct {
-		Reason     string `json:"reason"`
-		EraseData  bool   `json:"eraseData"`
-		TakeDown   bool   `json:"takeDown"`
+		Reason    string `json:"reason"`
+		EraseData bool   `json:"eraseData"`
+		TakeDown  bool   `json:"takeDown"`
 	}
 	c.BodyParser(&body)
 
