@@ -1,6 +1,6 @@
 ---
-title: How do I uninstall Vencord?
-tags: remove
+title: How do I uninstall RustCord?
+tags: remove, uninstall
 ---
 
-Vencord is uninstalled the same way you install it. Just use the "Uninstall" button instead
+Open the RustCord Installer again, pick your Discord and press **Uninstall** instead of Install. Your settings stay in your RustCord data folder in case you come back. 💜

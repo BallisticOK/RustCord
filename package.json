@@ -1,5 +1,5 @@
 {
-    "name": "vencord-site",
+    "name": "rustcord-website",
     "version": "0.0.1",
     "private": true,
     "license": "AGPL-3.0",
@@ -7,17 +7,14 @@
     "scripts": {
         "dev": "astro dev",
         "start": "astro dev",
-        "build": "node scripts/generateRedirects.mjs && astro build",
-        "preview": "pnpm run build && wrangler dev",
+        "build": "astro build",
+        "preview": "astro preview",
         "test": "astro check",
         "fmt": "oxfmt",
         "fmt:check": "oxfmt --check",
-        "astro": "astro",
-        "generate-types": "wrangler types",
-        "deploy": "pnpm run build && wrangler deploy"
+        "astro": "astro"
     },
     "dependencies": {
-        "@astrojs/cloudflare": "^14.4.3",
         "@astrojs/mdx": "^8.1.2",
         "@astrojs/sitemap": "^3.7.4",
         "@astrojs/svelte": "^9.1.2",
@@ -32,8 +29,7 @@
         "@astrojs/check": "^0.9.12",
         "@astrojs/compiler-rs": "^0.5.2",
         "oxfmt": "^0.75.0",
-        "typescript": "^6.0.3",
-        "wrangler": "^4.156.0"
+        "typescript": "^6.0.3"
     },
     "overrides": {
         "vite": "^7"

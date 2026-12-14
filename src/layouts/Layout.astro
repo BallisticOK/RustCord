@@ -20,15 +20,15 @@ const structuredData = [
     {
         "@context": "https://schema.org",
         "@type": "WebSite",
-        name: "Vencord",
-        alternateName: "VC",
+        name: "RustCord",
+        alternateName: "RC",
         url: Astro.site
     },
     // Application information
     {
         "@context": "https://schema.org",
         "@type": ["WebApplication", "SoftwareApplication"],
-        name: "Vencord",
+        name: "RustCord",
         operatingSystem: "Windows,macOS,Linux",
         applicationCategory: "UtilitiesApplication",
         browserRequirements: "Requires UserScript or extension support. Requires modern JavaScript support.",
@@ -67,7 +67,10 @@ if (Astro.url.pathname === "/") {
         "@type": "SearchAction",
         target: {
             "@type": "EntryPoint",
-            urlTemplate: "https://vencord.dev/plugins#{plugin_name}"
+            urlTemplate: new URL("/plugins#{plugin_name}", Astro.site)
+                .toString()
+                .replace("%7B", "{")
+                .replace("%7D", "}")
         },
         "query-input": "required name=plugin_name"
     };
@@ -78,30 +81,30 @@ if (Astro.url.pathname === "/") {
 <html lang="en">
     <!-- read if cute :3 -->
     <head>
-        <title>{title ? `${title} | Vencord` : "Vencord"}</title>
+        <title>{title ? `${title} | RustCord` : "RustCord"}</title>
 
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="icon" href="/assets/favicon.png" />
-        <link rel="icon" href="/assets/favicon-dark.png" media="(prefers-color-scheme: dark)" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
         <link rel="preload" href="/fonts/Inter.var-subset.woff2" as="font" type="font/woff2" crossorigin />
 
         <meta name="description" content={description} />
-        <meta name="author" content="Vencord Contributors" />
-        <meta name="theme-color" content="#dd7878" />
+        <meta name="author" content="RustCord and Vencord Contributors" />
+        <meta name="theme-color" content="#a78bfa" />
 
         {opengraph !== false && (
             <>
                 <meta name="og:type" content="website" />
-                <meta name="og:title" content={title ?? "Vencord"} />
+                <meta name="og:title" content={title ?? "RustCord"} />
                 <meta name="og:description" content={description} />
                 <meta name="og:url" content={Astro.url} />
                 <meta name="og:image" content={new URL("/assets/logo.png", Astro.site)} />
             </>
         )}
         {/* FIXME: Seems to be a bug in Astro because this statement doesn't work in the above block. */}
-        {title && opengraph !== false && <meta name="og:site_name" content="Vencord" />}
+        {title && opengraph !== false && <meta name="og:site_name" content="RustCord" />}
 
         {component && (
             <script id="discord:component-embed" type="application/json" set:html={JSON.stringify({ component })} />
@@ -136,130 +139,95 @@ if (Astro.url.pathname === "/") {
     </body>
 </html>
 
-<script>
-    const redirects = {
-        slop: "https://slop-vencord-site.vendicated.workers.dev",
-        betterdiscord: "https://vencord.betterdiscord.app/"
-    };
-    const maxKeywordLength = Math.max(...Object.keys(redirects).map(keyword => keyword.length));
-    let recentKeys = "";
-
-    document.addEventListener("keydown", event => {
-        const { target, key } = event;
-        if (
-            event.ctrlKey ||
-            event.altKey ||
-            event.metaKey ||
-            key.length !== 1 ||
-            (target instanceof HTMLElement && (target.matches("input, textarea") || target.isContentEditable))
-        ) {
-            recentKeys = "";
-            return;
-        }
-
-        recentKeys = (recentKeys + key.toLowerCase()).slice(-maxKeywordLength);
-        for (const [keyword, origin] of Object.entries(redirects)) {
-            if (recentKeys.endsWith(keyword)) {
-                const url = new URL(origin);
-                url.pathname = location.pathname;
-                url.search = location.search;
-                url.hash = location.hash;
-                location.assign(url);
-                return;
-            }
-        }
-    });
-</script>
-
 <style>
     :root {
         /* Light Theme */
-        --light-bg0: #f9f5d7;
-        --light-bg1: #f5edca;
-        --light-bg2: #f2eac7;
-        --light-bg3: #f2e4bc;
-        --light-bg4: #efdfb7;
-        --light-bg5: #ebdbb2;
+        --light-bg0: #fbf8ff;
+        --light-bg1: #f4efff;
+        --light-bg2: #ede6ff;
+        --light-bg3: #e6dcff;
+        --light-bg4: #ddd1fb;
+        --light-bg5: #d2c4f5;
 
-        --light-bgDim: #f2eac7;
+        --light-bgDim: #ede6ff;
 
-        --light-bgCurrentWord: #f2eac7;
+        --light-bgCurrentWord: #ede6ff;
 
-        --light-bgDiffGreen: #e4edc7;
-        --light-bgDiffBlue: #e0e9d3;
-        --light-bgDiffRed: #f8e4c9;
+        --light-bgDiffGreen: #e1f5e8;
+        --light-bgDiffBlue: #e0efff;
+        --light-bgDiffRed: #ffe4ec;
 
-        --light-bgVisualYellow: #f9e9bf;
-        --light-bgVisualGreen: #dce5c2;
-        --light-bgVisualBlue: #d8e1cc;
-        --light-bgVisualRed: #f0ddc3;
+        --light-bgVisualYellow: #fff3d6;
+        --light-bgVisualGreen: #dcf3e4;
+        --light-bgVisualBlue: #dbeaff;
+        --light-bgVisualRed: #ffdbe6;
 
-        --light-bgAccentYellow: #a96b2d;
-        --light-bgAccentGreen: #6f8252;
-        --light-bgAccentRed: #ae5858;
+        --light-bgAccentYellow: #b7791f;
+        --light-bgAccentGreen: #2f855a;
+        --light-bgAccentRed: #c53060;
 
-        --light-accentRed: #c14a4a;
-        --light-accentOrange: #c35e0a;
-        --light-accentYellow: #b37109;
-        --light-accentGreen: #6c782e;
-        --light-accentAqua: #4b7a5d;
-        --light-accentBlue: #45707a;
-        --light-accentPurple: #945e80;
+        --light-accentRed: #d6336c;
+        --light-accentOrange: #e8590c;
+        --light-accentYellow: #b7791f;
+        --light-accentGreen: #2f9e66;
+        --light-accentAqua: #0c8599;
+        --light-accentBlue: #3b6fd8;
+        --light-accentPurple: #7c4dde;
 
-        --light-accentPurpleRgb: 148, 94, 128; /* why? */
+        --light-accentPurpleRgb: 124, 77, 222;
 
-        --light-fg0: #644735;
-        --light-fg0-muted: #64473566;
-        --light-fg0-muted2: #64473525;
-        --light-fg1: #503829;
+        --light-fg0: #3b2a66;
+        --light-fg0-muted: #3b2a6666;
+        --light-fg0-muted2: #3b2a6625;
+        --light-fg1: #2a1d4d;
 
-        --light-grey0: #a79a83;
-        --light-grey1: #928374;
-        --light-grey2: #7c6f64;
+        --light-grey0: #a99cc8;
+        --light-grey1: #8a7cae;
+        --light-grey2: #6e6194;
 
         /* Dark Theme */
-        --dark-bg0: #1d2021;
-        --dark-bg1: #282828;
-        --dark-bg2: #282828;
-        --dark-bg3: #3c3836;
-        --dark-bg4: #3c3836;
-        --dark-bg5: #504944;
+        --dark-bg0: #120e2b;
+        --dark-bg1: #1a1440;
+        --dark-bg2: #1f184a;
+        --dark-bg3: #2a215e;
+        --dark-bg4: #2e2466;
+        --dark-bg5: #3d3180;
 
-        --dark-bgDim: #141617;
+        --dark-bgDim: #0c0a20;
 
-        --dark-bgCurrentWord: #32302f;
+        --dark-bgCurrentWord: #231b52;
 
-        --dark-bgDiffGreen: #32361a;
-        --dark-bgDiffBlue: #0d3138;
-        --dark-bgDiffRed: #3c1f1e;
+        --dark-bgDiffGreen: #163a2c;
+        --dark-bgDiffBlue: #152b52;
+        --dark-bgDiffRed: #46182e;
 
-        --dark-bgVisualYellow: #473c29;
-        --dark-bgVisualGreen: #333e34;
-        --dark-bgVisualBlue: #2e3b3b;
-        --dark-bgVisualRed: #442e2d;
+        --dark-bgVisualYellow: #4a3a1c;
+        --dark-bgVisualGreen: #1d3d30;
+        --dark-bgVisualBlue: #1c2f5a;
+        --dark-bgVisualRed: #4a1d33;
 
-        --dark-bgAccentYellow: #d8a656;
-        --dark-bgAccentGreen: #a8b665;
-        --dark-bgAccentRed: #ea6962;
+        --dark-bgAccentYellow: #fcd34d;
+        --dark-bgAccentGreen: #4ade80;
+        --dark-bgAccentRed: #f87171;
 
-        --dark-accentRed: #ea6962;
-        --dark-accentOrange: #e78a4f;
-        --dark-accentYellow: #d8a656;
-        --dark-accentGreen: #a8b665;
-        --dark-accentAqua: #89b481;
-        --dark-accentBlue: #7caea3;
-        --dark-accentPurple: #d3869b;
+        --dark-accentRed: #fb7185;
+        --dark-accentOrange: #fdba74;
+        --dark-accentYellow: #fcd34d;
+        --dark-accentGreen: #6ee7b7;
+        --dark-accentAqua: #67e8f9;
+        --dark-accentBlue: #7dd3fc;
+        --dark-accentPurple: #c4b5fd;
 
-        --dark-accentPurpleRgb: 211, 133, 155;
+        --dark-accentPurpleRgb: 196, 181, 253;
 
-        --dark-fg0: #d4be98;
-        --dark-fg0-muted: #d4be9866;
-        --dark-fg0-muted2: #d4be9825;
-        --dark-fg1: #ddc7a0;
+        --dark-fg0: #e9e3ff;
+        --dark-fg0-muted: #e9e3ff66;
+        --dark-fg0-muted2: #e9e3ff25;
+        --dark-fg1: #f4f1ff;
 
-        --dark-grey0: #7c6f64;
-        --dark-grey1: #918274;
-        --dark-grey2: #a79a83;
+        --dark-grey0: #6f63a3;
+        --dark-grey1: #9d92cc;
+        --dark-grey2: #b9b0e0;
 
         /* Astro Code Colors */
 
@@ -275,11 +243,11 @@ if (Astro.url.pathname === "/") {
         --astro-code-token-punctuation: var(--fg0);
         --astro-code-token-link: var(--accentBlue);
 
-        /* Border Radius */
-        --border-xl: 20px;
-        --border-lg: 16px;
-        --border-md: 12px;
-        --border-sm: 8px;
+        /* Border Radius (extra round, extra cute) */
+        --border-xl: 28px;
+        --border-lg: 22px;
+        --border-md: 16px;
+        --border-sm: 10px;
         --border-xs: 4px;
     }
 
@@ -451,6 +419,10 @@ if (Astro.url.pathname === "/") {
         min-height: 100vh;
 
         background-color: var(--bg1);
+        background-image:
+            radial-gradient(circle at 12% 8%, rgba(var(--accentPurpleRgb), 0.14), transparent 40%),
+            radial-gradient(circle at 88% 30%, rgba(125, 211, 252, 0.1), transparent 45%);
+        background-attachment: fixed;
         color: var(--fg0);
     }
 

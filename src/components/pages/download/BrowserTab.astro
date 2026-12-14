@@ -1,6 +1,7 @@
 ---
 import Card, { CardKind } from "@components/Card.svelte";
-import { CHROME_WEBSTORE_URL, USERSCRIPT_URL } from "@scripts/constants";
+import Code from "@components/Code.astro";
+import { CHROME_EXTENSION_URL, USERSCRIPT_URL } from "@scripts/constants";
 
 import BrowserLogo from "./BrowserLogo.astro";
 import DownloadActions from "./DownloadActions.astro";
@@ -13,20 +14,24 @@ const Chromiums = ["brave", "chrome", "chromium", "edge", "opera", "opera-gx", "
     <DownloadActions
         links={[
             {
-                href: CHROME_WEBSTORE_URL,
-                label: "Add to Chrome",
+                href: CHROME_EXTENSION_URL,
+                label: "Download extension",
+                title: "Download extension-chrome.zip",
                 primary: true
             },
             {
                 href: USERSCRIPT_URL,
                 label: "Install Userscript",
-                title: "Download Vencord.user.js"
+                title: "Download RustCord.user.js"
             }
         ]}
     />
 
     <Card kind={CardKind.Warning}>
-        <p>The CSS Editor, custom themes and plugins that use external scripts will not work with the Userscript.</p>
+        <p>
+            Custom plugins from your plugins folder only work in the desktop app. The CSS Editor, custom themes and
+            plugins that use external scripts also don't work with the Userscript.
+        </p>
     </Card>
 
     <section class="browser-guide">
@@ -40,11 +45,25 @@ const Chromiums = ["brave", "chrome", "chromium", "edge", "opera", "opera-gx", "
             </div>
             <div class="browser-info">
                 <h4>Chromium-based browsers</h4>
+                <ol>
+                    <li>
+                        Download <a href={CHROME_EXTENSION_URL}>extension-chrome.zip</a> and unzip it into a folder
+                        you'll keep around.
+                    </li>
+                    <li>
+                        Open <Code>chrome://extensions</Code> (or your browser's extensions page) and turn on{" "}
+                        <strong>Developer mode</strong>.
+                    </li>
+                    <li>
+                        Click <strong>Load unpacked</strong> and pick the folder you unzipped.
+                    </li>
+                </ol>
                 <p>
-                    Install the extension from the <a href={CHROME_WEBSTORE_URL}>Chrome Webstore</a>.
+                    The extension doesn't update by itself. To update, download the zip again, replace the folder's
+                    contents and press the reload button on the extensions page. Your settings are kept.
                 </p>
                 <p>
-                    Alternatively, install a userscript manager like{" "}
+                    Prefer userscripts? Install a userscript manager like{" "}
                     <a href="https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag">
                         Violentmonkey
                     </a>{" "}
@@ -52,8 +71,7 @@ const Chromiums = ["brave", "chrome", "chromium", "edge", "opera", "opera-gx", "
                     <a href="https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo">
                         Tampermonkey
                     </a>
-                    . Then open the <a href={USERSCRIPT_URL}>Vencord.user.js</a> link and your userscript manager should
-                    prompt you to install it.
+                    , then open the <a href={USERSCRIPT_URL}>RustCord.user.js</a> link.
                 </p>
             </div>
         </div>
@@ -70,19 +88,17 @@ const Chromiums = ["brave", "chrome", "chromium", "edge", "opera", "opera-gx", "
                         <a href="https://addons.mozilla.org/en-US/firefox/addon/tampermonkey/">
                             from the Firefox Add-ons store
                         </a>
-                        . (Other Userscript managers like Violentmonkey are sadly not supported due to a Firefox bug
-                        that only Tampermonkey works around)
+                        . (Other userscript managers like Violentmonkey don't work because of a Firefox bug that only
+                        Tampermonkey works around.)
                     </li>
                     <li>
-                        Open the <a href={USERSCRIPT_URL}>Vencord.user.js</a> link and Tampermonkey should prompt you to
-                        install it
+                        Open the <a href={USERSCRIPT_URL}>RustCord.user.js</a> link and Tampermonkey will offer to
+                        install it.
                     </li>
                 </ol>
                 <p>
-                    Unfortunately, publishing to the Mozilla extension store is a nightmare and forces us to limit
-                    Vencord's features due to their strict guidelines. Firefox does not let you install third party
-                    extensions unless they are signed (which also requires store approval). As such, it is no longer
-                    possible for us to offer a Firefox extension.
+                    Firefox only installs extensions that Mozilla has signed, so there's no Firefox extension to
+                    download for now.
                 </p>
             </div>
         </div>
@@ -93,26 +109,10 @@ const Chromiums = ["brave", "chrome", "chromium", "edge", "opera", "opera-gx", "
             </div>
             <div class="browser-info">
                 <h4>Safari</h4>
-                <p>
-                    We do not currently support Safari, sorry. Please use a different browser if you are interested in
-                    using Vencord Web.
-                </p>
+                <p>Safari isn't supported yet, sorry! Please use another browser to try RustCord on the web.</p>
             </div>
         </div>
     </section>
-
-    <Card kind={CardKind.Error}>
-        <p>
-            If the extension is ever broken, please use our <a href="/discord">support channel</a> instead of leaving a
-            negative review on the Chrome Web Store. We are likely already working on fixing it, or even just waiting
-            for Google to approve the update. Receiving negative reviews for a temporary breakage that we have no
-            control over is very frustrating.
-        </p>
-        <p>
-            Additionally, don't use the support hub on the Chrome Web Store. We will not answer there. Instead, use our{" "}
-            <a href="/discord">Discord server</a>.
-        </p>
-    </Card>
 </Tab>
 
 <style>

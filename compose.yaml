@@ -1,0 +1,22 @@
+# RustCord website for Dockge / Docker Compose.
+# Set DOMAIN in the .env box in Dockge (or a .env file next to this one), then Deploy.
+services:
+    website:
+        image: ghcr.io/ballisticok/rustcord-website:latest
+        restart: unless-stopped
+        environment:
+            # Your domain, e.g. rustcord.example.com. Caddy gets an HTTPS certificate for it automatically.
+            # Behind another reverse proxy instead? Use http://rustcord.example.com and change ports below.
+            DOMAIN: ${DOMAIN:?Set DOMAIN to your website's domain}
+        ports:
+            - "80:80"
+            - "443:443"
+            - "443:443/udp"
+            # Behind another reverse proxy, replace the three lines above with e.g. "8080:80"
+        volumes:
+            - caddy_data:/data
+            - caddy_config:/config
+
+volumes:
+    caddy_data:
+    caddy_config:

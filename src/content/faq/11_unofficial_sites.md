@@ -1,10 +1,8 @@
 ---
-title: What's the official website for Vencord?
-tags: unofficial, official
+title: Where can I safely download RustCord?
+tags: unofficial, official, safe, virus
 ---
 
-The only official websites are `vencord.dev` and `vesktop.dev`. Any other website claiming to be an official Vencord website is likely malicious.
+Only from this website or from the [GitHub releases page](https://github.com/BallisticOK/RustCord/releases). Anything else claiming to be RustCord could be malicious.
 
-If you have downloaded software offered by an unofficial site, remove it as soon as possible, run a malware scan,
-reinstall Discord, and change your password. Also, if possible, dispatch an intercontinental ballistic missile to
-your hard drive for good measure.
+If you downloaded RustCord from somewhere else, remove it, run a malware scan, reinstall Discord and change your Discord password to be safe.

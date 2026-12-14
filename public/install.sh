@@ -7,7 +7,7 @@ if [ "$(id -u)" -eq 0 ]; then
 fi
 
 if grep -q "CHROMEOS_RELEASE_NAME" /etc/lsb-release 2>/dev/null; then
-    echo "ChromeOS is not supported! Use the chrome extension. https://chromewebstore.google.com/detail/vencord-web/cbghhgpcnddeihccjmnadmkaejncjndb"
+    echo "ChromeOS is not supported! Use the browser extension instead: https://github.com/BallisticOK/RustCord/releases/download/devbuild/extension-chrome.zip"
     exit 1
 fi
 
@@ -17,7 +17,7 @@ trap 'rm -f "$outfile"' EXIT
 
 echo "Downloading Installer..."
 
-curl -sS https://github.com/Vendicated/VencordInstaller/releases/latest/download/VencordInstallerCli-Linux \
+curl -sS https://github.com/BallisticOK/RustCord/releases/latest/download/RustCordInstallerCli-linux \
     --output "$outfile" \
     --location \
     --fail

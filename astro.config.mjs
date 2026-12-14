@@ -1,31 +1,23 @@
-import cloudflare from "@astrojs/cloudflare";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
-import { defineConfig, envField } from "astro/config";
+import { defineConfig } from "astro/config";
 
-const site = "https://vencord.dev";
+
+// The Docker image builds with a placeholder and swaps in your real address when the container starts.
+const site = process.env.SITE_URL || "https://rustcord-site-url.invalid";
 
 // https://astro.build/config
 export default defineConfig({
     site,
-    vite: {
-        build: {
-            sourcemap: true
-        }
-    },
     markdown: {
         shikiConfig: {
             theme: "css-variables"
         }
     },
-    integrations: [
-        mdx(),
-        sitemap({
-            customPages: [site + "/discord", site + "/github"]
-        }),
-        svelte()
-    ],
-    output: "server",
-    adapter: cloudflare({ imageService: "compile" })
+    integrations: [mdx(), sitemap(), svelte()],
+    output: "static",
+    build: {
+        format: "directory"
+    }
 });

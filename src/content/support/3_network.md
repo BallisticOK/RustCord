@@ -1,5 +1,5 @@
 ---
-title: Failed to install the latest Vencord builds from GitHub
+title: Failed to install the latest RustCord builds from GitHub
 tags: dns, hosts, network, vpn, ssl, tls
 ---
 

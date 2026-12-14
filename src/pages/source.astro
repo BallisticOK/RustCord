@@ -1,81 +1,106 @@
 ---
-import RepoCard from "@components/RepoCard.astro";
 import Layout from "@layouts/Layout.astro";
-import { MINUTES, cacheResponseFor } from "@scripts/cache";
-import { fetchGithubJson } from "@scripts/github";
+import { GITHUB_URL } from "@scripts/constants";
 
-const Repos = [
+const Branches = [
     {
-        name: "Vencord",
-        description: "Vencord's main repository containing all inbuilt plugins",
-        repo: "Vendicated/Vencord"
+        name: "RustCord",
+        branch: "main",
+        description: "The client itself, with every built-in plugin, the custom plugin sandbox and the plugin docs"
     },
     {
-        name: "Vencord Installer",
-        description: "Vencord's Installer",
-        repo: "Vencord/Installer"
+        name: "RustCord Installer",
+        branch: "installer",
+        description: "The installer that puts RustCord into your Discord app"
     },
     {
-        name: "vencord.dev",
-        description: "Vencord's official website (the one you're currently on)",
-        repo: "Vencord/vencord.dev"
+        name: "RustCord Cloud",
+        branch: "cloud",
+        description: "The server behind settings sync, ready to host yourself"
     },
     {
-        name: "Vesktop",
-        description:
-            "Vencord's standalone desktop app, offering you a more lightweight, faster and more secure solution for using Vencord",
-        repo: "Vencord/Vesktop"
-    },
-    {
-        name: "Vencloud",
-        description: "Vencord's Backend providing you with features like settings sync",
-        repo: "Vencord/Vencloud"
-    },
-    {
-        name: "venmic",
-        description: "Native node module that powers Linux Audio screenshare on Vesktop",
-        repo: "Vencord/venmic"
+        name: "This website",
+        branch: "website",
+        description: "The site you're looking at right now, plus its Docker setup"
     }
-] satisfies Record<"name" | "description" | "repo", string>[];
+];
 
-const repoData = await Promise.all(
-    Repos.map(async ({ repo, ...repoData }) => {
-        try {
-            return { ...repoData, data: await fetchGithubJson(`repos/${repo}`) };
-        } catch (e) {
-            console.error(e);
-            return null;
-        }
-    })
-);
-
-cacheResponseFor(Astro.response, 20 * MINUTES);
+const Upstream = [
+    { name: "Vencord", url: "https://github.com/Vendicated/Vencord" },
+    { name: "Vencord Installer", url: "https://github.com/Vencord/Installer" },
+    { name: "Vencloud", url: "https://github.com/Vencord/Vencloud" },
+    { name: "vencord.dev", url: "https://github.com/Vencord/vencord.dev" }
+];
 ---
 
-<Layout title="Source Code" description="List of Source Code repositories for all Vencord projects">
+<Layout title="Source Code" description="Where to find the source code for every part of RustCord">
     <h1 class="p-page-title">Source Code</h1>
-    <p class="p-subtitle">Vencord's git repositories</p>
+    <p class="p-subtitle">Everything lives in one repository, one branch per project 🌱</p>
 
-    <div>{repoData.map(data => (data ? <RepoCard {...data} /> : null))}</div>
+    <div class="cards">
+        {Branches.map(({ name, branch, description }) => (
+            <a class="card" href={`${GITHUB_URL}/tree/${branch}`}>
+                <h3>{name}</h3>
+                <span class="branch">{branch}</span>
+                <p>{description}</p>
+            </a>
+        ))}
+    </div>
+
+    <h2>Standing on the shoulders of giants</h2>
+    <p>
+        RustCord is a fork of Vencord and its sister projects, made by the Vencord contributors. Their code is used
+        under the GPL-3.0 and AGPL-3.0 licences, and so is ours. 💜
+    </p>
+    <ul>
+        {Upstream.map(({ name, url }) => (
+            <li>
+                <a href={url}>{name}</a>
+            </li>
+        ))}
+    </ul>
 </Layout>
 
 <style>
-    div {
-        --cols: 3;
+    .cards {
         display: grid;
-        grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-        gap: 0.75em;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1em;
+        margin-bottom: 2em;
     }
 
-    @media screen and (max-width: 1400px) {
-        div {
-            --cols: 2;
-        }
+    .card {
+        display: block;
+        padding: 1.25em;
+        border-radius: var(--border-lg);
+        background-color: var(--bg3);
+        border: 1px solid var(--fg0-muted2);
+        color: var(--fg0);
+        text-decoration: none;
+        transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    @media screen and (max-width: 1000px) {
-        div {
-            --cols: 1;
-        }
+    .card:hover {
+        transform: translateY(-4px);
+    }
+
+    h3 {
+        margin: 0;
+        color: var(--accentPurple);
+    }
+
+    .branch {
+        display: inline-block;
+        margin-top: 0.4em;
+        padding: 0.1em 0.6em;
+        border-radius: 999px;
+        font-family: monospace;
+        font-size: 0.85em;
+        background-color: var(--bgCurrentWord);
+        color: var(--accentBlue);
+    }
+
+    p {
+        margin-bottom: 0;
     }
 </style>

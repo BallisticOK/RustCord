@@ -5,57 +5,74 @@ import AutoSizeGrid from "@components/AutoSizeGrid.astro";
 import LinkButton from "@components/LinkButton.astro";
 import OptimizedImage from "@components/OptimizedImage.astro";
 import Layout from "@layouts/Layout.astro";
+import { GITHUB_URL } from "@scripts/constants";
 
 const features = [
     {
-        icon: "light-bulb",
-        title: "Easy Install",
-        description: "Super easy to install thanks to our graphical installer"
+        icon: "✨",
+        title: "One-click install",
+        description: "A friendly installer puts RustCord into the Discord you already have"
     },
     {
-        icon: "heart",
-        title: "User Friendly",
-        description: "Comes with all plugins preinstalled. Just enable what you like and you're done"
+        icon: "📦",
+        title: "Bring your Vencord stuff",
+        description: "Switching over? Your plugins, settings and Quick CSS come with you on first launch"
     },
     {
-        icon: "globe",
-        title: "Excellent Browser Support",
-        description: "Works just as well inside your favourite Browser!"
+        icon: "🧩",
+        title: "150+ plugins built in",
+        description: "Everything's already there. Flick on what you like and you're done"
     },
     {
-        icon: "locked",
-        title: "Privacy Friendly",
-        description: "Blocks Discord analytics & crash reports out of the box"
+        icon: "🛠️",
+        title: "Make your own plugins",
+        description: "Turn on Plugin Dev Mode, drop a Name.plugin.js in your plugins folder and go"
     },
     {
-        icon: "package",
-        title: "Maintained Actively",
-        description: "No more broken plugins! Bugs are usually fixed within a day"
+        icon: "🛡️",
+        title: "Sandboxed and safe",
+        description: "Custom plugins run in a locked box and only get the permissions you approve"
     },
     {
-        icon: "hammer-and-wrench",
-        title: "Developer Friendly",
-        description: "Flexible and robust plugin system with many APIs empowering you"
+        icon: "🔒",
+        title: "Privacy friendly",
+        description: "Blocks Discord's analytics and strips location data from your photos"
+    },
+    {
+        icon: "⏰",
+        title: "Little helpers",
+        description: "Send messages later, bookmark messages, keyword alerts and a focus mode"
+    },
+    {
+        icon: "🌐",
+        title: "Works in your browser",
+        description: "Use it on discord.com through the extension or the userscript"
+    },
+    {
+        icon: "☁️",
+        title: "Your own cloud",
+        description: "Host RustCord Cloud yourself to sync settings between your devices"
     }
 ];
 
 if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple of 3");
 ---
 
-<Layout description="Vencord is the cutest modification for Discord">
+<Layout description="RustCord is a cosy, cute and safe way to make Discord yours">
     <header>
         <section class="tagline">
-            <OptimizedImage id="cute-logo" src="/assets/cute-logo" alt="Vencord cute wordmark" />
-            <h2>The cutest Discord client mod</h2>
+            <OptimizedImage id="cute-logo" src="/assets/cute-logo" alt="" />
+            <h1 class="wordmark">RustCord</h1>
+            <h2>Your little corner of Discord</h2>
         </section>
 
         <section class="buttons">
             <AutoSizeGrid>
                 <LinkButton href="/download" class="main-btn">
-                    Download Vencord
+                    Download RustCord
                 </LinkButton>
-                <LinkButton href="/discord">Join our Support Server</LinkButton>
-                <LinkButton href="/github">View on GitHub</LinkButton>
+                <LinkButton href="/docs">Make a plugin</LinkButton>
+                <LinkButton href={GITHUB_URL}>View on GitHub</LinkButton>
             </AutoSizeGrid>
         </section>
     </header>
@@ -65,7 +82,7 @@ if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple 
         {features.map(({ icon, title, description }) => (
             <div class="feature-card">
                 <div class="feature-icon" aria-hidden="true">
-                    <img src={`/assets/${icon}.png`} alt="" />
+                    {icon}
                 </div>
                 <h3 class="feature-title">{title}</h3>
                 <p class="feature-desc">{description}</p>
@@ -75,17 +92,41 @@ if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple 
 </Layout>
 
 <style>
-    .breakage-card {
-        text-align: center;
+    #cute-logo {
+        width: 180px;
+        height: 180px;
+        border-radius: 44px;
+        box-shadow:
+            0 12px 40px rgba(var(--accentPurpleRgb), 0.35),
+            0 0 0 6px rgba(var(--accentPurpleRgb), 0.12);
+        animation: float 4s ease-in-out infinite;
+    }
 
-        & h3 {
-            margin: 0.5em 0;
+    @keyframes float {
+        0%,
+        100% {
+            transform: translateY(0) rotate(-2deg);
+        }
+        50% {
+            transform: translateY(-10px) rotate(2deg);
         }
     }
 
-    #cute-logo {
-        width: 100%;
-        max-width: 500px;
+    @media (prefers-reduced-motion) {
+        #cute-logo {
+            animation: none;
+        }
+    }
+
+    .wordmark {
+        font-size: 4em;
+        font-weight: 900;
+        letter-spacing: -0.03em;
+        margin-top: 1.25rem !important;
+        background: linear-gradient(90deg, var(--accentPurple), var(--accentRed), var(--accentBlue));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent !important;
     }
     .tagline {
         display: flex;
@@ -114,8 +155,9 @@ if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple 
     }
 
     h2 {
-        color: var(--grey1);
-        font-size: 2.25em;
+        color: var(--grey2);
+        font-size: 1.75em;
+        font-weight: 500;
     }
 
     .buttons {
@@ -124,9 +166,10 @@ if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple 
     }
 
     .main-btn {
-        background-color: var(--accentPurple);
-        color: var(--bgCurrentWord);
+        background: linear-gradient(135deg, var(--accentPurple), var(--accentBlue));
+        color: var(--bgDim);
         outline: none;
+        font-weight: 700;
     }
 
     .main-btn:focus-visible {
@@ -161,25 +204,30 @@ if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple 
     }
 
     .feature-card {
-        background-color: var(--bg4);
-        padding: 16px;
+        background-color: var(--bg3);
+        padding: 18px;
         border-radius: var(--border-lg);
+        border: 1px solid var(--fg0-muted2);
 
-        transition: 200ms box-shadow cubic-bezier(0.25, 0.8, 0.25, 1);
+        transition:
+            200ms box-shadow cubic-bezier(0.25, 0.8, 0.25, 1),
+            200ms transform cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 30px rgba(var(--accentPurpleRgb), 0.2);
     }
 
     .feature-icon {
-        padding: 0.7em;
+        display: grid;
+        place-items: center;
+        font-size: 1.4em;
+        padding: 0.5em;
         width: 1.5em;
         height: 1.5em;
         background-color: var(--bgCurrentWord);
         border-radius: var(--border-md);
-    }
-
-    .feature-icon img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
     }
 
     .feature-title {

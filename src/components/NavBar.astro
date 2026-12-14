@@ -4,6 +4,7 @@ import OptimizedImage from "./OptimizedImage.astro";
 const navLinks = {
     download: ["Download", "accentPurple"],
     plugins: ["Plugins", "accentBlue"],
+    docs: ["Make Plugins", "accentRed"],
     support: ["Support & FAQ", "accentAqua"],
     cloud: ["Cloud", "accentYellow"]
 };
@@ -15,7 +16,8 @@ const page = Astro.url.pathname.split("/")[1];
     <div class="nav-content">
         <div id="logo">
             <a href="/" id="title">
-                <OptimizedImage src="/assets/logo-nav" id="logo-img" alt="Vencord Home" />
+                <OptimizedImage src="/assets/logo-nav" id="logo-img" alt="" />
+                <span id="logo-text">RustCord</span>
                 <div id="oneko" aria-hidden="true"></div>
             </a>
         </div>
@@ -102,15 +104,37 @@ const page = Astro.url.pathname.split("/")[1];
         position: relative;
     }
 
+    #title {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5em;
+    }
+
     #logo-img {
-        height: 27px;
+        height: 32px;
+        border-radius: 9px;
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #title:hover #logo-img {
+        transform: rotate(-8deg) scale(1.08);
+    }
+
+    #logo-text {
+        font-weight: 800;
+        font-size: 1.2em;
+        letter-spacing: -0.01em;
+        background: linear-gradient(90deg, var(--accentPurple), var(--accentBlue));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
     }
 
     #oneko {
         position: absolute;
 
         top: -3px;
-        right: -20px;
+        right: -36px;
 
         display: inline-block;
         width: 32px;

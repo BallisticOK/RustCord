@@ -1,6 +1,6 @@
 ---
-title: How do I migrate my Vencord Settings from Canary to Stable (or vice versa)?
-tags: settings, migrate
+title: Do my settings carry over between Discord Stable and Canary?
+tags: settings, migrate, canary, ptb
 ---
 
-Settings are already shared across all Discord instances on the same PC so you can just switch and they will be kept!
+Yes. Settings are shared by every Discord on the same computer, so switching keeps everything. To sync between different computers, use [RustCord Cloud](/cloud).

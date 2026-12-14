@@ -2,40 +2,55 @@
 export const prerender = true;
 
 import Layout from "@layouts/Layout.astro";
-import { VENCORD_CLOUD_SOURCE_CODE_URL } from "@scripts/constants";
+import { CLOUD_SOURCE_CODE_URL } from "@scripts/constants";
 ---
 
-<Layout title="Cloud" description="Yes, we have cloud services! Ain't that cool?" breadcrumbs={[["Cloud", "/cloud"]]}>
+<Layout
+    title="Cloud"
+    description="Sync your RustCord settings between devices with a cloud you host yourself"
+    breadcrumbs={[["Cloud", "/cloud"]]}
+>
     <h1 class="p-page-title">Cloud</h1>
-    <p class="p-subtitle">Now in your Vencord!!</p>
+    <p class="p-subtitle">Your settings, everywhere, on a server you own ☁️</p>
 
     <p>
-        Vencord has a cloud integration that powers additional features. It's completely optional and honours your
-        privacy!
+        RustCord Cloud keeps your plugins and settings in sync across all your computers and browsers. It's completely
+        optional, and because you host it yourself, your data never leaves your own server.
     </p>
 
     <h2>Features</h2>
     <ul>
         <li>
-            <strong>Settings Sync</strong>: Easily synchronise your settings across Devices
+            <strong>Settings sync</strong>: change something on one device and pull it down on another
         </li>
-        <li>Stay tuned for more future features!</li>
+        <li>More to come!</li>
     </ul>
 
-    <h2>Getting Started</h2>
+    <h2>Hosting it</h2>
     <p>
-        To start using our cloud integration, head over to the Vencord settings section inside Discord and check the
-        "Enable Cloud Integrations" switch. After authorising, you're good to go! You can now enable specific features
-        on the same page
+        RustCord Cloud ships as a Docker image (<code>ghcr.io/ballisticok/rustcord</code>), so it runs nicely in Docker
+        Compose or Dockge. The <a href={CLOUD_SOURCE_CODE_URL}>cloud branch</a> has a ready-made compose file and an{" "}
+        <code>.env.example</code> listing every option.
     </p>
+
+    <h2>Connecting RustCord</h2>
+    <ol>
+        <li>
+            Open Discord settings and go to the <strong>Cloud</strong> page under RustCord.
+        </li>
+        <li>Set the backend URL to your server's address.</li>
+        <li>
+            Turn on <strong>Enable Cloud Integrations</strong> and approve the Discord login that pops up.
+        </li>
+        <li>
+            Turn on <strong>Settings Sync</strong> and you're done!
+        </li>
+    </ol>
 
     <h2>Links</h2>
     <ul>
         <li>
-            <a href={VENCORD_CLOUD_SOURCE_CODE_URL}>Source Code</a>
-        </li>
-        <li>
-            <a href="/cloud/privacy">Privacy Policy</a>
+            <a href={CLOUD_SOURCE_CODE_URL}>Source code</a>
         </li>
     </ul>
 </Layout>

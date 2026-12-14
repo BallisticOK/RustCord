@@ -24,13 +24,11 @@ const structuredData = JSON.stringify({
         }))
     )
 });
-
-console.log(structuredData);
 ---
 
 <Layout
     title="Support & FAQ"
-    description="Browse support articles and frequently asked questions about Vencord"
+    description="Browse support articles and frequently asked questions about RustCord"
     breadcrumbs={[["Support & FAQ", "/support"]]}
 >
     <h1 class="p-page-title">Support & FAQ</h1>
@@ -67,7 +65,8 @@ console.log(structuredData);
     </div>
 
     <p>
-        Still lost? Visit our <a href="/discord">support server</a> for more assistance! We're happy to help.
+        Still lost? <a href="https://github.com/BallisticOK/RustCord/issues">Open an issue on GitHub</a> and we'll help
+        you out!
     </p>
 
     <script is:inline type="application/ld+json" set:html={structuredData} />

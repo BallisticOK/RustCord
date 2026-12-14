@@ -7,50 +7,46 @@ import LinuxTab from "@components/pages/download/LinuxTab.astro";
 import MacTab from "@components/pages/download/MacTab.astro";
 import WindowsTab from "@components/pages/download/WindowsTab.astro";
 import Layout from "@layouts/Layout.astro";
-import { CHROME_WEBSTORE_URL, DOWNLOAD_BASE, DownloadFileNames } from "@scripts/constants";
+import { CHROME_EXTENSION_URL, DOWNLOAD_BASE, DownloadFileNames } from "@scripts/constants";
 import { ButtonStyle, ComponentType } from "discord-api-types/v10";
 
 const downloads = [
     {
         url: DOWNLOAD_BASE + DownloadFileNames.windows,
-        os: "Windows",
-        emojiId: "1550565763583180831"
+        os: "Windows"
     },
     {
         url: DOWNLOAD_BASE + DownloadFileNames.macOS,
-        os: "macOS",
-        emojiId: "1550560986266738709"
+        os: "macOS"
     },
     {
         url: DOWNLOAD_BASE + DownloadFileNames.linux,
-        os: "Linux",
-        emojiId: "815091849458614272"
+        os: "Linux"
     },
     {
-        url: CHROME_WEBSTORE_URL,
-        os: "Chrome Web Store",
-        emojiId: "1550562771878420590"
+        url: CHROME_EXTENSION_URL,
+        os: "Chrome extension"
     }
 ];
 ---
 
 <Layout
     title="Download"
-    description="Download Vencord for Desktop or your favourite Browser"
+    description="Download RustCord for Desktop or your favourite Browser"
     breadcrumbs={[["Download", "/download"]]}
     component={{
         type: ComponentType.Container,
-        accent_color: 14446451,
+        accent_color: 0xa78bfa,
         components: [
             {
                 type: ComponentType.TextDisplay,
-                content: `## [Download Vencord](${Astro.url.toString()})\nDownload Vencord for Desktop or your favourite Browser!`
+                content: `## [Download RustCord](${Astro.url.toString()})\nDownload RustCord for Desktop or your favourite Browser!`
             },
             {
                 type: ComponentType.Separator,
                 divider: false
             },
-            ...downloads.flatMap(({ url, os, emojiId }, i) => [
+            ...downloads.flatMap(({ url, os }, i) => [
                 ...(i === 0 ? [] : [{ type: ComponentType.Separator } as const]),
                 {
                     type: ComponentType.Section as const,
@@ -64,11 +60,7 @@ const downloads = [
                         type: ComponentType.Button as const,
                         style: ButtonStyle.Link as const,
                         url,
-                        label: "Download",
-                        emoji: {
-                            name: os,
-                            id: emojiId
-                        }
+                        label: "Download"
                     }
                 }
             ])
@@ -78,7 +70,7 @@ const downloads = [
     {/* @ts-expect-error Dumb error */}
     <DownloadTabs client:load>
         <h1 class="p-page-title" slot="title">
-            Download Vencord
+            Download RustCord
         </h1>
         <p class="p-subtitle" slot="subtitle">
             Choose your platform to see installation instructions.

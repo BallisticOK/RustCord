@@ -1,8 +1,8 @@
 ---
-title: Can I use Vencord in my browser?
+title: Can I use RustCord in my browser?
 tags: browser, web, firefox, chrome, extension, userscript
 ---
 
-Yes! We provide extensions for Chromium based browsers and a Userscript.
+Yes! There's an extension for Chromium-based browsers and a userscript for everything else. Custom plugins from your plugins folder only work in the desktop app, though.
 
-See our [download page](/download) for more info!
+See the [download page](/download) for how to set them up.
