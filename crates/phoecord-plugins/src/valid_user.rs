@@ -537,11 +537,7 @@ fn resolve(host: &mut dyn Host, st: &mut State, msg: &mut Val) -> Resolved {
     let per_minute = limit(host, "max_per_minute", DEFAULT_PER_MINUTE);
     // Every account of this client, not only the one of the current connection: Phoenix pings
     // for a message whose `mentions` holds any signed-in account.
-    let own: HashSet<u64> = host
-        .self_ids()
-        .into_iter()
-        .chain(host.self_id())
-        .collect();
+    let own: HashSet<u64> = host.self_ids().into_iter().chain(host.self_id()).collect();
     let mut lookups = 0;
     // After a rate limit or a failure the other ids wait, but the known ones are still added.
     let mut stopped = None;
@@ -966,7 +962,10 @@ mod tests {
         }
         h.self_id = Some(9);
         let mut msg = j(r#"{"d":{"content":"","embeds":[{"description":"<@10>"}]}}"#);
-        assert_eq!(dispatch(&p, &mut h, "MESSAGE_CREATE", &mut msg), Verdict::Pass);
+        assert_eq!(
+            dispatch(&p, &mut h, "MESSAGE_CREATE", &mut msg),
+            Verdict::Pass
+        );
     }
 
     /// The join log of the live report: a bot's embed in loaded history.
