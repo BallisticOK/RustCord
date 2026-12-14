@@ -70,6 +70,8 @@ func GETBadges(c *fiber.Ctx) error {
 
 	c.Set("Content-Type", "application/json")
 	c.Set("Cache-Control", "public, max-age=120")
+	// Public data, also shown on rustcord.site
+	c.Set("Access-Control-Allow-Origin", "*")
 	return c.Send(badgeCache)
 }
 
