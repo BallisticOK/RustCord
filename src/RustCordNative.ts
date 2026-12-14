@@ -10,6 +10,7 @@ import type { PluginIpcMappings } from "@main/ipcPlugins";
 import type { UserThemeHeader } from "@main/themes";
 import { UpdateData } from "@main/updater";
 import { IpcEvents } from "@shared/IpcEvents";
+import type { StoreInstall } from "@shared/store";
 import type { IpcRes } from "@utils/types";
 import { ipcRenderer } from "electron/renderer";
 
@@ -99,8 +100,14 @@ export default {
             invoke<CspRequestResult>(IpcEvents.CSP_REQUEST_ADD_OVERRIDE, url, directives, callerName),
     },
 
+    store: {
+        installed: () => invoke<StoreInstall[]>(IpcEvents.STORE_INSTALLED),
+        install: (id: string) => invoke<StoreInstall & { themeFile?: string; }>(IpcEvents.STORE_INSTALL, id),
+        uninstall: (id: string) => invoke<void>(IpcEvents.STORE_UNINSTALL, id)
+    },
+
     customPlugins: {
-        list: () => invoke<Array<{ fileName: string; code: string; error?: string; }>>(IpcEvents.CUSTOM_PLUGINS_LIST),
+        list: (includeFolder: boolean) => invoke<Array<{ fileName: string; code: string; error?: string; store?: { id: string; version: string; }; }>>(IpcEvents.CUSTOM_PLUGINS_LIST, includeFolder),
         openFolder: () => invoke<string>(IpcEvents.CUSTOM_PLUGINS_OPEN_FOLDER),
         onChange: (cb: () => void) => {
             ipcRenderer.on(IpcEvents.CUSTOM_PLUGINS_CHANGED, () => cb());

@@ -512,6 +512,20 @@ export function CloudIcon(props: IconProps) {
     );
 }
 
+export function StoreIcon(props: IconProps) {
+    return (
+        <Icon
+            {...props}
+            viewBox="0 0 24 24"
+        >
+            <path
+                fill={props.fill || "currentColor"}
+                d="M7 7V6a5 5 0 0 1 10 0v1h2.5a1 1 0 0 1 1 .92l1 13A1 1 0 0 1 20.5 22h-17a1 1 0 0 1-1-1.08l1-13A1 1 0 0 1 4.5 7H7Zm2 0h6V6a3 3 0 0 0-6 0v1Zm-1 4a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
+            />
+        </Icon>
+    );
+}
+
 export function BackupRestoreIcon(props: IconProps) {
     return (
         <Icon

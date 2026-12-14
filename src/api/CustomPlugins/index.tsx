@@ -25,9 +25,11 @@ export interface CustomPluginEntry {
     code: string;
     loadError?: string;
     instance?: PluginInstance;
+    /** Set for plugins installed from the store */
+    store?: { id: string; version: string; };
 }
 
-/** Whether this build can run custom plugins at all. They need the desktop app for the plugins folder */
+/** Whether this build can run custom plugins at all. They need the desktop app for the plugins folder and the store */
 export const CUSTOM_PLUGINS_SUPPORTED = IS_DISCORD_DESKTOP || IS_VESKTOP;
 
 const entries = new Map<string, CustomPluginEntry>();
@@ -75,20 +77,20 @@ async function stop(entry: CustomPluginEntry) {
     notify();
 }
 
-/** Reads the plugins folder and starts, restarts or stops plugins to match it */
+/** Reads store plugins, and the plugins folder in Plugin Dev Mode, and starts, restarts or stops plugins to match */
 export function reloadCustomPlugins() {
     return loading ??= (async () => {
         try {
-            const files = await RustCordNative.customPlugins.list();
+            const files = await RustCordNative.customPlugins.list(Settings.customPlugins.devMode);
             const seen = new Set<string>();
 
-            for (const { fileName, code, error } of files) {
+            for (const { fileName, code, error, store } of files) {
                 seen.add(fileName);
                 const existing = entries.get(fileName);
                 if (existing && existing.code === code && existing.loadError === error) continue;
 
                 if (existing) await stop(existing);
-                const entry: CustomPluginEntry = { fileName, code, meta: parseMeta(code, fileName), loadError: error };
+                const entry: CustomPluginEntry = { fileName, code, meta: parseMeta(code, fileName), loadError: error, store };
                 entries.set(fileName, entry);
                 if (config(fileName).enabled) await start(entry);
             }
@@ -144,11 +146,17 @@ export function setCustomPluginSetting(fileName: string, key: string, value: unk
     if (instance) instance.emit("settingsChange", getSettingValues(instance));
 }
 
+/** Waits for any reload in progress, then reloads, so a change made just now is always picked up */
+export async function refreshCustomPlugins() {
+    await loading;
+    await reloadCustomPlugins();
+}
+
 /** Plugin Dev Mode switch: creates the plugins folder and starts loading plugins from it */
 export async function setDevMode(enabled: boolean) {
     Settings.customPlugins.devMode = enabled;
-    if (enabled) await initCustomPlugins();
-    else await stopAllCustomPlugins();
+    // Turning it off drops the folder plugins; store plugins keep running
+    await refreshCustomPlugins();
     notify();
 }
 
@@ -160,7 +168,7 @@ export async function stopAllCustomPlugins() {
 }
 
 export async function initCustomPlugins() {
-    if (!CUSTOM_PLUGINS_SUPPORTED || !Settings.customPlugins.devMode) return;
+    if (!CUSTOM_PLUGINS_SUPPORTED) return;
 
     if (!watching) {
         watching = true;

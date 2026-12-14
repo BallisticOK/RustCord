@@ -15,6 +15,7 @@ import { FSWatcher, mkdirSync, watch } from "fs";
 import { readdir, readFile, stat } from "fs/promises";
 import { isIP } from "net";
 
+import { listStorePlugins } from "./store";
 import { CUSTOM_PLUGINS_DIR } from "./utils/constants";
 import { ensureSafePath } from "./utils/ensureSafePath";
 
@@ -103,12 +104,16 @@ async function proxyFetch(request: FetchRequest, allowedHosts: string[]) {
     };
 }
 
-ipcMain.handle(IpcEvents.CUSTOM_PLUGINS_LIST, ({ sender }) => {
+// Store plugins always load. Plugins from the plugins folder only load with Plugin Dev Mode on
+ipcMain.handle(IpcEvents.CUSTOM_PLUGINS_LIST, async ({ sender }, includeFolder: boolean) => {
+    const store = await listStorePlugins();
+    if (!includeFolder) return store;
+
     ensureDir();
     watcher ??= watch(CUSTOM_PLUGINS_DIR, { persistent: false }, debounce(() => {
         if (!sender.isDestroyed()) sender.postMessage(IpcEvents.CUSTOM_PLUGINS_CHANGED, void 0);
     }, 300));
-    return listPlugins();
+    return [...await listPlugins(), ...store];
 });
 
 ipcMain.handle(IpcEvents.CUSTOM_PLUGINS_OPEN_FOLDER, () => {

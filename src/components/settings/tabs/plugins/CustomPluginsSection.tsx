@@ -91,7 +91,7 @@ function openDetails(entry: CustomPluginEntry) {
     ));
 }
 
-function CustomPluginCard({ entry }: { entry: CustomPluginEntry; }) {
+export function CustomPluginCard({ entry }: { entry: CustomPluginEntry; }) {
     const { customPlugins } = useSettings(["customPlugins.plugins.*"]);
     const enabled = !!customPlugins.plugins[entry.fileName]?.enabled;
     const missing = missingApprovals(entry);
@@ -135,7 +135,7 @@ function CustomPluginCard({ entry }: { entry: CustomPluginEntry; }) {
 
 export function CustomPluginsSection() {
     const { customPlugins } = useSettings(["customPlugins.devMode"]);
-    const entries = useCustomPlugins();
+    const entries = useCustomPlugins().filter(e => !e.store);
 
     if (!CUSTOM_PLUGINS_SUPPORTED) return null;
 

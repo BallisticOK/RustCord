@@ -27,6 +27,8 @@ export const DATA_DIR = process.env.RUSTCORD_USER_DATA_DIR ?? (
 export const SETTINGS_DIR = join(DATA_DIR, "settings");
 export const THEMES_DIR = join(DATA_DIR, "themes");
 export const CUSTOM_PLUGINS_DIR = join(DATA_DIR, "plugins");
+/** Plugins and theme info installed from the store. Kept apart from the plugins folder, which is for your own */
+export const STORE_DIR = join(DATA_DIR, "store");
 export const QUICK_CSS_PATH = join(SETTINGS_DIR, "quickCss.css");
 export const SETTINGS_FILE = join(SETTINGS_DIR, "settings.json");
 export const NATIVE_SETTINGS_FILE = join(SETTINGS_DIR, "native-settings.json");

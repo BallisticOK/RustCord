@@ -1,0 +1,110 @@
+.vc-store-banner {
+    background: linear-gradient(135deg, rgb(139 92 246 / 18%), rgb(59 130 246 / 14%));
+    border: 1px solid rgb(139 92 246 / 35%);
+}
+
+.vc-store-updates {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    border: 1px solid rgb(35 165 90 / 40%);
+}
+
+.vc-store-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.vc-store-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+}
+
+.vc-store-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.vc-store-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.vc-store-card-title {
+    min-width: 0;
+}
+
+.vc-store-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.vc-store-muted {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.vc-store-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.vc-store-chip {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--text-normal);
+    background: var(--background-modifier-accent);
+}
+
+.vc-store-chip-medium {
+    background: rgb(250 166 26 / 18%);
+}
+
+.vc-store-chip-high {
+    background: rgb(240 71 71 / 18%);
+}
+
+.vc-store-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.vc-store-installed {
+    color: var(--text-positive, #23a55a);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.vc-store-code-link {
+    font-size: 13px;
+}
+
+.vc-store-empty {
+    padding: 24px;
+    text-align: center;
+    color: var(--text-muted);
+    border: 2px dashed var(--background-modifier-accent);
+    border-radius: 8px;
+}
+
+.vc-store-error {
+    color: var(--text-danger);
+}
+
+.vc-store-installed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}

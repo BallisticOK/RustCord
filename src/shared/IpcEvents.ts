@@ -61,4 +61,8 @@ export const enum IpcEvents {
     CUSTOM_PLUGINS_OPEN_FOLDER = "RustCordCustomPluginsOpenFolder",
     CUSTOM_PLUGINS_CHANGED = "RustCordCustomPluginsChanged",
     CUSTOM_PLUGINS_FETCH = "RustCordCustomPluginsFetch",
+
+    STORE_INSTALLED = "RustCordStoreInstalled",
+    STORE_INSTALL = "RustCordStoreInstall",
+    STORE_UNINSTALL = "RustCordStoreUninstall",
 }
