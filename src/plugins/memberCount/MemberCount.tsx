@@ -6,7 +6,7 @@
 
 import { getCurrentChannel } from "@utils/discord";
 import { isObjectEmpty } from "@utils/misc";
-import { ChannelStore, GuildMemberCountStore, PermissionsBits, PermissionStore, SelectedChannelStore, Tooltip, useEffect, useStateFromStores, VoiceStateStore } from "@webpack/common";
+import { ChannelStore, GuildMemberCountStore, PermissionsBits, PermissionStore, SelectedChannelStore, Tooltip, useEffect, useRef, useStateFromStores, VoiceStateStore } from "@webpack/common";
 
 import { ChannelMemberStore, cl, numberFormat, settings, ThreadMemberListStore } from ".";
 import { CircleIcon } from "./CircleIcon";
@@ -100,11 +100,22 @@ export function MemberCount({ isTooltip, tooltipGuildId }: { isTooltip?: true; t
     if (memberListOnlineCount != null) onlineCount = memberListOnlineCount;
     if (threadListOnlineCount != null) onlineCount = threadListOnlineCount;
 
+    // Discord renders server tooltips ahead of time for the whole server list, so asking for the count on
+    // render preloaded every server at startup and got the gateway rate limited (4008), which dropped calls
+    // and screen shares. Only ask once the count is actually on screen.
+    const widgetRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
-        if (guildId) {
+        const el = widgetRef.current;
+        if (!guildId || !el) return;
+
+        const observer = new IntersectionObserver(entries => {
+            if (!entries.some(e => e.isIntersecting)) return;
+            observer.disconnect();
             OnlineMemberCountStore.ensureCount(guildId);
-        }
-    }, [guildId]);
+        });
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [guildId, totalCount != null]);
 
     if (totalCount == null)
         return null;
@@ -113,7 +124,7 @@ export function MemberCount({ isTooltip, tooltipGuildId }: { isTooltip?: true; t
     const formattedOnlineCount = onlineCount != null ? numberFormat(onlineCount) : "?";
 
     return (
-        <div className={cl("widget", { tooltip: isTooltip, "member-list": !isTooltip })}>
+        <div ref={widgetRef} className={cl("widget", { tooltip: isTooltip, "member-list": !isTooltip })}>
             <Tooltip text={`${formattedOnlineCount} online in this channel`} position="bottom">
                 {props => (
                     <div {...props} className={cl("container")}>

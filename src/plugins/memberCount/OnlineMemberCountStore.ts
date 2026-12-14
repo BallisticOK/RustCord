@@ -13,6 +13,10 @@ export const OnlineMemberCountStore = proxyLazy(() => {
     const preloadQueue = new Queue();
 
     const onlineMemberMap = new Map<string, number>();
+    const pending = new Set<string>();
+    const recent: number[] = [];
+    const PRELOAD_GAP_MS = 1000;
+    const MAX_PER_MINUTE = 20;
 
     class OnlineMemberCountStore extends Flux.Store {
         getCount(guildId?: string) {
@@ -26,15 +30,20 @@ export const OnlineMemberCountStore = proxyLazy(() => {
         }
 
         ensureCount(guildId?: string) {
-            if (!guildId || onlineMemberMap.has(guildId)) return;
+            if (!guildId || onlineMemberMap.has(guildId) || pending.has(guildId)) return;
+            pending.add(guildId);
 
-            preloadQueue.push(() =>
-                this._ensureCount(guildId)
-                    .then(
-                        () => sleep(200),
-                        () => sleep(200)
-                    )
-            );
+            preloadQueue.push(async () => {
+                // Each preload sends gateway requests; stay far below Discord's limit of 120 per minute
+                const now = Date.now();
+                while (recent.length && now - recent[0] > 60_000) recent.shift();
+                if (recent.length >= MAX_PER_MINUTE) await sleep(60_000 - (now - recent[0]));
+                recent.push(Date.now());
+
+                await this._ensureCount(guildId).catch(() => { });
+                pending.delete(guildId);
+                await sleep(PRELOAD_GAP_MS);
+            });
         }
     }
 
