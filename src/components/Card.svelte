@@ -22,8 +22,9 @@
 <style>
     div {
         width: 100%;
-        border: 2px solid var(--border);
+        border: 3px solid var(--border);
         border-radius: var(--border-md);
+        box-shadow: 4px 4px 0 var(--border);
         padding: 0.5rem 1rem;
         margin: 0.5rem 0;
         box-sizing: border-box;

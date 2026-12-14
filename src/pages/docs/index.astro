@@ -113,7 +113,8 @@ const examples = ["HelloWorld.plugin.js", "CatDetector.plugin.js"];
         padding: 1em;
         border-radius: var(--border-lg);
         background-color: var(--bg3);
-        border: 1px solid var(--fg0-muted2);
+        border: 3px solid var(--ink);
+        box-shadow: 4px 4px 0 var(--ink);
         font-size: 0.9em;
     }
 
@@ -178,8 +179,8 @@ const examples = ["HelloWorld.plugin.js", "CatDetector.plugin.js"];
     .guide :global(pre) {
         padding: 1em;
         border-radius: var(--border-md);
-        background-color: var(--bgDim);
-        border: 1px solid var(--fg0-muted2);
+        background-color: var(--bg3);
+        border: 2px solid var(--ink);
         overflow-x: auto;
         font-size: 0.9em;
         line-height: 1.5;
@@ -211,7 +212,7 @@ const examples = ["HelloWorld.plugin.js", "CatDetector.plugin.js"];
     }
 
     .guide :global(th) {
-        background-color: var(--bg3);
+        background-color: var(--bg4);
     }
 
     .guide :global(blockquote) {
@@ -226,8 +227,10 @@ const examples = ["HelloWorld.plugin.js", "CatDetector.plugin.js"];
         margin-top: 2em;
         padding: 1.25em;
         border-radius: var(--border-lg);
-        background: linear-gradient(135deg, rgba(var(--accentPurpleRgb), 0.15), rgba(125, 211, 252, 0.1));
-        border: 1px solid var(--fg0-muted2);
+        background-color: color-mix(in srgb, var(--accentYellow) 16%, var(--bg3));
+        border: 3px solid var(--ink);
+        box-shadow: 5px 5px 0 var(--ink);
+        transform: rotate(-0.4deg);
     }
 
     .examples h3 {
@@ -247,7 +250,8 @@ const examples = ["HelloWorld.plugin.js", "CatDetector.plugin.js"];
         color: var(--fg0);
         text-decoration: none;
         font-weight: 600;
-        border: 1px solid var(--fg0-muted);
+        border: 2px solid var(--ink);
+        box-shadow: 3px 3px 0 var(--ink);
     }
 
     .example:hover {

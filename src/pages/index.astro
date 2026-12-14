@@ -1,7 +1,6 @@
 ---
 export const prerender = true;
 
-import AutoSizeGrid from "@components/AutoSizeGrid.astro";
 import LinkButton from "@components/LinkButton.astro";
 import OptimizedImage from "@components/OptimizedImage.astro";
 import Layout from "@layouts/Layout.astro";
@@ -55,32 +54,89 @@ const features = [
     }
 ];
 
-if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple of 3");
+const tilts = ["-1.2deg", "0.8deg", "-0.4deg", "1deg", "-0.9deg", "0.5deg", "-0.6deg", "1.1deg", "-1deg"];
+const tints = [
+    "accentPurple",
+    "accentBlue",
+    "accentRed",
+    "accentYellow",
+    "accentGreen",
+    "accentAqua",
+    "accentOrange",
+    "accentPurple",
+    "accentBlue"
+];
+
+const steps = [
+    { title: "Grab the installer", text: "It finds the Discord you already have. No accounts, no setup." },
+    { title: "Press the big button", text: "Using Vencord? It says Swap for RustCord and brings your stuff along." },
+    { title: "Make it yours", text: "Flick on plugins, pick a theme, or write your own plugin." }
+];
 ---
 
 <Layout description="RustCord is a cosy, cute and safe way to make Discord yours">
-    <header>
-        <section class="tagline">
-            <OptimizedImage id="cute-logo" src="/assets/cute-logo" alt="" />
-            <h1 class="wordmark">RustCord</h1>
-            <h2>Your little corner of Discord</h2>
-        </section>
-
-        <section class="buttons">
-            <AutoSizeGrid>
+    <section class="hero">
+        <div class="hero-text">
+            <span class="tape">a cosy Discord client mod</span>
+            <h1>
+                Make Discord feel like
+                <span class="squiggle">
+                    yours
+                    <svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M2 9 Q 12 2 22 8 T 42 8 T 62 8 T 82 8 T 102 8 T 118 7" />
+                    </svg>
+                </span>
+            </h1>
+            <p class="lede">
+                RustCord adds 150+ plugins, themes and little helpers to the Discord app you already use. It's free,
+                open source, and your Vencord setup moves over by itself.
+            </p>
+            <div class="buttons">
                 <LinkButton href="/download" class="main-btn">
                     Download RustCord
                 </LinkButton>
                 <LinkButton href="/docs">Make a plugin</LinkButton>
-                <LinkButton href={GITHUB_URL}>View on GitHub</LinkButton>
-            </AutoSizeGrid>
-        </section>
-    </header>
+                <LinkButton href={GITHUB_URL}>GitHub</LinkButton>
+            </div>
+        </div>
 
-    <!-- Heavily inspired by Vite's homepage https://vitejs.dev/ (or if they changed it, https://archive.ph/o6Lmn) -->
+        <div class="sticker-pile" aria-hidden="true">
+            <OptimizedImage class="pile-app" src="/assets/rustcord-app" alt="" />
+            <OptimizedImage class="pile-badge" src="/assets/rustcord-badge" alt="" />
+            <OptimizedImage class="pile-sticker" src="/assets/rustcord-sticker" alt="" />
+            <svg class="doodle star-a" viewBox="0 0 24 24">
+                <path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" />
+            </svg>
+            <svg class="doodle star-b" viewBox="0 0 24 24">
+                <path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" />
+            </svg>
+            <svg class="doodle heart" viewBox="0 0 24 24">
+                <path d="M12 21 C 5 15 2 11 2 7.5 A 5 5 0 0 1 12 5 A 5 5 0 0 1 22 7.5 C 22 11 19 15 12 21 Z" />
+            </svg>
+        </div>
+    </section>
+
+    <a class="switch-banner sticker" href="/support#I-already-use-Vencord.-Do-I-lose-my-setup?">
+        <span class="switch-emoji" aria-hidden="true">
+            📦
+        </span>
+        <span>
+            <strong>Already on Vencord?</strong> The installer spots it and offers to <em>swap</em>. Your plugins,
+            settings and themes come with you.
+        </span>
+        <span class="arrow" aria-hidden="true">
+            →
+        </span>
+    </a>
+
+    <h2 class="section-title">What's in the box</h2>
     <section class="features">
-        {features.map(({ icon, title, description }) => (
-            <div class="feature-card">
+        {features.map(({ icon, title, description }, i) => (
+            <div
+                class="feature-card sticker"
+                style={`--tilt:${tilts[i % tilts.length]};--tint:var(--${tints[i % tints.length]})`}
+            >
+                <span class="tape-strip" aria-hidden="true" />
                 <div class="feature-icon" aria-hidden="true">
                     {icon}
                 </div>
@@ -89,111 +145,209 @@ if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple 
             </div>
         ))}
     </section>
+
+    <h2 class="section-title">Three steps, that's it</h2>
+    <ol class="steps">
+        {steps.map(({ title, text }, i) => (
+            <li class="step sticker">
+                <span class="step-num">{i + 1}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+            </li>
+        ))}
+    </ol>
 </Layout>
 
 <style>
-    #cute-logo {
-        width: 180px;
-        height: 180px;
-        border-radius: 44px;
-        box-shadow:
-            0 12px 40px rgba(var(--accentPurpleRgb), 0.35),
-            0 0 0 6px rgba(var(--accentPurpleRgb), 0.12);
-        animation: float 4s ease-in-out infinite;
-    }
-
-    @keyframes float {
-        0%,
-        100% {
-            transform: translateY(0) rotate(-2deg);
-        }
-        50% {
-            transform: translateY(-10px) rotate(2deg);
-        }
-    }
-
-    @media (prefers-reduced-motion) {
-        #cute-logo {
-            animation: none;
-        }
-    }
-
-    .wordmark {
-        font-size: 4em;
-        font-weight: 900;
-        letter-spacing: -0.03em;
-        margin-top: 1.25rem !important;
-        background: linear-gradient(90deg, var(--accentPurple), var(--accentRed), var(--accentBlue));
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent !important;
-    }
-    .tagline {
-        display: flex;
-        flex-direction: column;
+    .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 2rem;
         align-items: center;
-        justify-content: center;
+        margin: 1rem 0 2.5rem;
     }
 
-    section {
-        margin-bottom: 2em;
-    }
-
-    .tagline {
-        margin-bottom: 1em;
-    }
-
-    h1,
-    h2 {
-        line-height: 1 !important;
-        margin: 0.5rem !important;
-        text-align: center;
+    .tape {
+        display: inline-block;
+        padding: 0.3em 0.9em;
+        background-color: color-mix(in srgb, var(--accentYellow) 55%, var(--bg3));
+        border: 2px solid var(--ink);
+        transform: rotate(-3deg);
+        font-family: "Fredoka Variable", Fredoka, sans-serif;
+        font-weight: 600;
+        color: var(--ink);
     }
 
     h1 {
+        font-size: clamp(2.6rem, 5vw, 4.2rem);
+        line-height: 1.05;
+        font-weight: 700;
+        margin: 0.6em 0 0.4em;
+        color: var(--fg1);
+    }
+
+    .squiggle {
+        position: relative;
+        display: inline-block;
         color: var(--accentPurple);
     }
 
-    h2 {
-        color: var(--grey2);
-        font-size: 1.75em;
-        font-weight: 500;
+    .squiggle svg {
+        position: absolute;
+        left: 0;
+        bottom: -0.12em;
+        width: 100%;
+        height: 0.35em;
+        fill: none;
+        stroke: var(--accentRed);
+        stroke-width: 4;
+        stroke-linecap: round;
+    }
+
+    .lede {
+        font-size: 1.2em;
+        line-height: 1.6;
+        max-width: 34em;
+        color: var(--fg0);
     }
 
     .buttons {
         display: flex;
-        justify-content: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 1.5rem;
     }
 
     .main-btn {
-        background: linear-gradient(135deg, var(--accentPurple), var(--accentBlue));
-        color: var(--bgDim);
-        outline: none;
+        background-color: var(--accentPurple);
+        color: var(--bg3);
+    }
+
+    .sticker-pile {
+        position: relative;
+        aspect-ratio: 1 / 0.9;
+        margin: 0;
+    }
+
+    .sticker-pile :global(img) {
+        position: absolute;
+        filter: drop-shadow(5px 6px 0 var(--ink));
+        transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .sticker-pile :global(.pile-app) {
+        width: 52%;
+        left: 4%;
+        top: 4%;
+        transform: rotate(-7deg);
+        border-radius: 22%;
+    }
+
+    .sticker-pile :global(.pile-badge) {
+        width: 40%;
+        right: 2%;
+        top: 0;
+        transform: rotate(9deg);
+    }
+
+    .sticker-pile :global(.pile-sticker) {
+        width: 74%;
+        left: 18%;
+        bottom: 0;
+        transform: rotate(-3deg);
+    }
+
+    .sticker-pile:hover :global(.pile-app) {
+        transform: rotate(-11deg) translateY(-6px);
+    }
+
+    .sticker-pile:hover :global(.pile-badge) {
+        transform: rotate(15deg) translateY(-4px);
+    }
+
+    .doodle {
+        position: absolute;
+        fill: var(--accentYellow);
+        stroke: var(--ink);
+        stroke-width: 1.5;
+    }
+
+    .star-a {
+        width: 46px;
+        left: 0;
+        bottom: 18%;
+    }
+
+    .star-b {
+        width: 28px;
+        right: 8%;
+        bottom: 34%;
+        fill: var(--accentBlue);
+    }
+
+    .heart {
+        width: 34px;
+        right: 42%;
+        top: 2%;
+        fill: var(--accentRed);
+        transform: rotate(-12deg);
+    }
+
+    .switch-banner {
+        display: flex;
+        align-items: center;
+        gap: 1em;
+        padding: 1em 1.4em;
+        margin-bottom: 3rem;
+        color: var(--fg0);
+        text-decoration: none;
+        background-color: color-mix(in srgb, var(--accentBlue) 16%, var(--bg3));
+        transform: rotate(-0.6deg);
+        transition: transform 150ms ease;
+    }
+
+    .switch-banner:hover {
+        transform: rotate(0deg) translateY(-2px);
+    }
+
+    .switch-emoji {
+        font-size: 1.8em;
+    }
+
+    .switch-banner .arrow {
+        margin-left: auto;
+        font-size: 1.5em;
         font-weight: 700;
     }
 
-    .main-btn:focus-visible {
-        outline: 2px solid var(--accentBlue);
-    }
-
-    .main-btn:hover {
-        background-color: rgba(var(--accentPurpleRgb), 0.8);
-    }
-
-    .main-btn:active {
-        background-color: rgba(var(--accentPurpleRgb), 0.9);
-        outline: none;
+    .section-title {
+        font-size: 2.1em;
+        margin: 0 0 1rem;
+        color: var(--fg1);
     }
 
     .features {
         display: grid;
-        gap: 1em;
+        gap: 1.4em;
         grid-template-columns: repeat(3, 1fr);
+        margin-bottom: 3rem;
     }
 
     @media screen and (max-width: 1000px) {
         .features {
             grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media screen and (max-width: 800px) {
+        .hero {
+            grid-template-columns: 1fr;
+        }
+
+        .sticker-pile {
+            max-width: 420px;
+            width: 100%;
+            justify-self: center;
         }
     }
 
@@ -204,45 +358,103 @@ if (features.length % 3 !== 0) throw new Error("Feature amount must be multiple 
     }
 
     .feature-card {
-        background-color: var(--bg3);
-        padding: 18px;
-        border-radius: var(--border-lg);
-        border: 1px solid var(--fg0-muted2);
-
-        transition:
-            200ms box-shadow cubic-bezier(0.25, 0.8, 0.25, 1),
-            200ms transform cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: relative;
+        padding: 1.4em 1.2em 1.2em;
+        transform: rotate(var(--tilt));
+        transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .feature-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 30px rgba(var(--accentPurpleRgb), 0.2);
+        transform: rotate(0deg) scale(1.03);
+    }
+
+    .tape-strip {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        width: 70px;
+        height: 22px;
+        transform: translateX(-50%) rotate(-4deg);
+        background-color: color-mix(in srgb, var(--tint) 45%, transparent);
+        border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent);
     }
 
     .feature-icon {
         display: grid;
         place-items: center;
+        width: 2.4em;
+        height: 2.4em;
         font-size: 1.4em;
-        padding: 0.5em;
-        width: 1.5em;
-        height: 1.5em;
-        background-color: var(--bgCurrentWord);
-        border-radius: var(--border-md);
+        border-radius: 50%;
+        background-color: color-mix(in srgb, var(--tint) 28%, var(--bg3));
+        border: 2px solid var(--ink);
     }
 
     .feature-title {
-        font-size: var(--fg1);
-        line-height: 1rem;
+        font-size: 1.25em;
+        margin: 0.7em 0 0.3em;
+        color: var(--fg1);
     }
 
     .feature-desc {
-        font-size: 0.9em;
-        filter: brightness(90%);
         margin: 0;
+        line-height: 1.5;
     }
 
-    svg {
-        width: 1.5em;
-        height: 1.5em;
+    .steps {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 2rem;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.4em;
+    }
+
+    @media screen and (max-width: 800px) {
+        .steps {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .step {
+        position: relative;
+        padding: 1.6em 1.2em 1.2em;
+        background-color: color-mix(in srgb, var(--accentYellow) 14%, var(--bg3));
+    }
+
+    .step:nth-child(2) {
+        transform: rotate(1deg);
+        background-color: color-mix(in srgb, var(--accentRed) 12%, var(--bg3));
+    }
+
+    .step:nth-child(3) {
+        transform: rotate(-1deg);
+        background-color: color-mix(in srgb, var(--accentGreen) 14%, var(--bg3));
+    }
+
+    .step-num {
+        position: absolute;
+        top: -18px;
+        left: 18px;
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background-color: var(--accentPurple);
+        color: var(--bg3);
+        border: 3px solid var(--ink);
+        font-family: "Fredoka Variable", Fredoka, sans-serif;
+        font-weight: 700;
+    }
+
+    .step h3 {
+        margin: 0.2em 0 0.3em;
+        font-size: 1.3em;
+        color: var(--fg1);
+    }
+
+    .step p {
+        margin: 0;
     }
 </style>

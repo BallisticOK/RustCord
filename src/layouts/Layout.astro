@@ -1,5 +1,7 @@
 ---
 import "normalize.css";
+import "@fontsource-variable/fredoka";
+import "@fontsource-variable/nunito";
 import "@styles/prose.css";
 import Footer from "@components/Footer.astro";
 import NavBar from "@components/NavBar.astro";
@@ -88,11 +90,9 @@ if (Astro.url.pathname === "/") {
         <link rel="icon" href="/assets/favicon.png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-        <link rel="preload" href="/fonts/Inter.var-subset.woff2" as="font" type="font/woff2" crossorigin />
-
         <meta name="description" content={description} />
         <meta name="author" content="RustCord and Vencord Contributors" />
-        <meta name="theme-color" content="#a78bfa" />
+        <meta name="theme-color" content="#fdf3e3" />
 
         {opengraph !== false && (
             <>
@@ -142,60 +142,62 @@ if (Astro.url.pathname === "/") {
 <style>
     :root {
         /* Light Theme */
-        --light-bg0: #fbf8ff;
-        --light-bg1: #f4efff;
-        --light-bg2: #ede6ff;
-        --light-bg3: #e6dcff;
-        --light-bg4: #ddd1fb;
-        --light-bg5: #d2c4f5;
+        --light-bg0: #fffaf2;
+        --light-bg1: #fdf3e3;
+        --light-bg2: #f8ead4;
+        --light-bg3: #ffffff;
+        --light-bg4: #f3e6ff;
+        --light-bg5: #e9d9ff;
 
-        --light-bgDim: #ede6ff;
+        --light-bgDim: #f8ead4;
 
-        --light-bgCurrentWord: #ede6ff;
+        --light-bgCurrentWord: #efe2ff;
 
-        --light-bgDiffGreen: #e1f5e8;
-        --light-bgDiffBlue: #e0efff;
-        --light-bgDiffRed: #ffe4ec;
+        --light-bgDiffGreen: #dcf5e7;
+        --light-bgDiffBlue: #dcefff;
+        --light-bgDiffRed: #ffe0ee;
 
-        --light-bgVisualYellow: #fff3d6;
-        --light-bgVisualGreen: #dcf3e4;
-        --light-bgVisualBlue: #dbeaff;
-        --light-bgVisualRed: #ffdbe6;
+        --light-bgVisualYellow: #fff1cc;
+        --light-bgVisualGreen: #d8f3e4;
+        --light-bgVisualBlue: #d9ecff;
+        --light-bgVisualRed: #ffdbea;
 
-        --light-bgAccentYellow: #b7791f;
-        --light-bgAccentGreen: #2f855a;
-        --light-bgAccentRed: #c53060;
+        --light-bgAccentYellow: #c98a12;
+        --light-bgAccentGreen: #1f8f5f;
+        --light-bgAccentRed: #d63f82;
 
-        --light-accentRed: #d6336c;
-        --light-accentOrange: #e8590c;
-        --light-accentYellow: #b7791f;
-        --light-accentGreen: #2f9e66;
-        --light-accentAqua: #0c8599;
-        --light-accentBlue: #3b6fd8;
-        --light-accentPurple: #7c4dde;
+        --light-accentRed: #e2458c;
+        --light-accentOrange: #e86f1c;
+        --light-accentYellow: #c98a12;
+        --light-accentGreen: #1f9a66;
+        --light-accentAqua: #108c9a;
+        --light-accentBlue: #1f7fc4;
+        --light-accentPurple: #7a4be0;
 
-        --light-accentPurpleRgb: 124, 77, 222;
+        --light-accentPurpleRgb: 122, 75, 224;
+        --light-ink: #2b1d4f;
+        --light-dot: rgba(43, 29, 79, 0.09);
 
-        --light-fg0: #3b2a66;
-        --light-fg0-muted: #3b2a6666;
-        --light-fg0-muted2: #3b2a6625;
-        --light-fg1: #2a1d4d;
+        --light-fg0: #2b1d4f;
+        --light-fg0-muted: #2b1d4f66;
+        --light-fg0-muted2: #2b1d4f22;
+        --light-fg1: #1e1440;
 
-        --light-grey0: #a99cc8;
-        --light-grey1: #8a7cae;
-        --light-grey2: #6e6194;
+        --light-grey0: #b4a6cf;
+        --light-grey1: #8d7fb0;
+        --light-grey2: #6b5d91;
 
         /* Dark Theme */
-        --dark-bg0: #120e2b;
-        --dark-bg1: #1a1440;
-        --dark-bg2: #1f184a;
-        --dark-bg3: #2a215e;
-        --dark-bg4: #2e2466;
-        --dark-bg5: #3d3180;
+        --dark-bg0: #17112e;
+        --dark-bg1: #1f1740;
+        --dark-bg2: #251c4b;
+        --dark-bg3: #2c2258;
+        --dark-bg4: #34296a;
+        --dark-bg5: #3f3380;
 
-        --dark-bgDim: #0c0a20;
+        --dark-bgDim: #120d26;
 
-        --dark-bgCurrentWord: #231b52;
+        --dark-bgCurrentWord: #2f2560;
 
         --dark-bgDiffGreen: #163a2c;
         --dark-bgDiffBlue: #152b52;
@@ -206,28 +208,30 @@ if (Astro.url.pathname === "/") {
         --dark-bgVisualBlue: #1c2f5a;
         --dark-bgVisualRed: #4a1d33;
 
-        --dark-bgAccentYellow: #fcd34d;
-        --dark-bgAccentGreen: #4ade80;
-        --dark-bgAccentRed: #f87171;
+        --dark-bgAccentYellow: #ffd66b;
+        --dark-bgAccentGreen: #8ee6b8;
+        --dark-bgAccentRed: #ff8fc7;
 
-        --dark-accentRed: #fb7185;
-        --dark-accentOrange: #fdba74;
-        --dark-accentYellow: #fcd34d;
-        --dark-accentGreen: #6ee7b7;
-        --dark-accentAqua: #67e8f9;
-        --dark-accentBlue: #7dd3fc;
-        --dark-accentPurple: #c4b5fd;
+        --dark-accentRed: #ff8fc7;
+        --dark-accentOrange: #ffb072;
+        --dark-accentYellow: #ffd66b;
+        --dark-accentGreen: #8ee6b8;
+        --dark-accentAqua: #6ee7f0;
+        --dark-accentBlue: #7fd6ff;
+        --dark-accentPurple: #c4a8ff;
 
-        --dark-accentPurpleRgb: 196, 181, 253;
+        --dark-accentPurpleRgb: 196, 168, 255;
+        --dark-ink: #0b0820;
+        --dark-dot: rgba(255, 244, 230, 0.06);
 
-        --dark-fg0: #e9e3ff;
-        --dark-fg0-muted: #e9e3ff66;
-        --dark-fg0-muted2: #e9e3ff25;
-        --dark-fg1: #f4f1ff;
+        --dark-fg0: #fff4e6;
+        --dark-fg0-muted: #fff4e666;
+        --dark-fg0-muted2: #fff4e622;
+        --dark-fg1: #ffffff;
 
         --dark-grey0: #6f63a3;
-        --dark-grey1: #9d92cc;
-        --dark-grey2: #b9b0e0;
+        --dark-grey1: #a99fd6;
+        --dark-grey2: #c9c0ec;
 
         /* Astro Code Colors */
 
@@ -243,10 +247,10 @@ if (Astro.url.pathname === "/") {
         --astro-code-token-punctuation: var(--fg0);
         --astro-code-token-link: var(--accentBlue);
 
-        /* Border Radius (extra round, extra cute) */
-        --border-xl: 28px;
-        --border-lg: 22px;
-        --border-md: 16px;
+        /* Border Radius */
+        --border-xl: 26px;
+        --border-lg: 20px;
+        --border-md: 14px;
         --border-sm: 10px;
         --border-xs: 4px;
     }
@@ -286,6 +290,8 @@ if (Astro.url.pathname === "/") {
         --accentPurple: var(--light-accentPurple);
 
         --accentPurpleRgb: var(--light-accentPurpleRgb);
+        --ink: var(--light-ink);
+        --dot: var(--light-dot);
 
         --fg0: var(--light-fg0);
         --fg0-muted: var(--light-fg0-muted);
@@ -333,6 +339,8 @@ if (Astro.url.pathname === "/") {
         --accentPurple: var(--dark-accentPurple);
 
         --accentPurpleRgb: var(--dark-accentPurpleRgb);
+        --ink: var(--dark-ink);
+        --dot: var(--dark-dot);
 
         --fg0: var(--dark-fg0);
         --fg0-muted: var(--dark-fg0-muted);
@@ -381,6 +389,8 @@ if (Astro.url.pathname === "/") {
             --accentPurple: var(--light-accentPurple);
 
             --accentPurpleRgb: var(--light-accentPurpleRgb);
+            --ink: var(--light-ink);
+            --dot: var(--light-dot);
 
             --fg0: var(--light-fg0);
             --fg0-muted: var(--light-fg0-muted);
@@ -392,17 +402,8 @@ if (Astro.url.pathname === "/") {
         }
     }
 
-    @font-face {
-        font-family: "Inter";
-        src: url("/fonts/Inter.var-subset.woff2") format("woff2");
-        font-weight: 100 900;
-        font-display: swap;
-        font-style: normal;
-        font-named-instance: "Regular";
-    }
-
     html {
-        font-family: Inter, system-ui, sans-serif;
+        font-family: "Nunito Variable", Nunito, system-ui, sans-serif;
         font-weight: var(--fontWeightRegular);
         line-height: 1.5;
 
@@ -419,10 +420,8 @@ if (Astro.url.pathname === "/") {
         min-height: 100vh;
 
         background-color: var(--bg1);
-        background-image:
-            radial-gradient(circle at 12% 8%, rgba(var(--accentPurpleRgb), 0.14), transparent 40%),
-            radial-gradient(circle at 88% 30%, rgba(125, 211, 252, 0.1), transparent 45%);
-        background-attachment: fixed;
+        background-image: radial-gradient(var(--dot) 1.4px, transparent 1.6px);
+        background-size: 22px 22px;
         color: var(--fg0);
     }
 
@@ -441,6 +440,23 @@ if (Astro.url.pathname === "/") {
 </style>
 
 <style is:global>
+    h1,
+    h2,
+    h3,
+    h4,
+    .display {
+        font-family: "Fredoka Variable", Fredoka, "Nunito Variable", sans-serif;
+        letter-spacing: 0;
+        line-height: 1.15;
+    }
+
+    .sticker {
+        background-color: var(--bg3);
+        border: 3px solid var(--ink);
+        border-radius: var(--border-lg);
+        box-shadow: 5px 5px 0 var(--ink);
+    }
+
     .no-wrap {
         white-space: nowrap;
     }

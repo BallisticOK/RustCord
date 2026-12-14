@@ -217,9 +217,10 @@
 
         padding: 1.5rem;
 
-        background-color: var(--bgCurrentWord);
-        border: 1px solid var(--fg0-muted2);
+        background-color: var(--bg3);
+        border: 3px solid var(--ink);
         border-radius: var(--border-lg);
+        box-shadow: 5px 5px 0 var(--ink);
 
         animation: fade-in 150ms ease-out;
     }
