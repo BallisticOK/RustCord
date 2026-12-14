@@ -4,12 +4,20 @@ All notable changes to the project ([Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+## [1.0.9] - 2026-12-14
+
+GIF provider buttons in the GIF picker, download and PictureInPicture buttons on the chat's players, ReadAll's double click, and a switch for the desktop shortcut.
+
 ### Added
 
+- VoiceDownload: a download button (⬇) on the chat's own voice message player, at its top right, on Discord 2.0.x: a click opens the voice message's file in the browser, which saves it (P.16). Not checked live on Stable yet
+- PictureInPicture: a button (⧉) on the chat's own video player, at its top right, on Discord 2.0.x: a click plays the video in PictureInPicture's small window (P.83). The client's player is not paused. Not checked live on Stable yet
+- Settings (Windows installer window): "Desktop shortcut" switch, on by default. Off, PhoeCord no longer puts the "Discord Phoenix (PhoeCord)" desktop shortcut back on the next start after it was deleted (`[shortcuts] desktop` in `config.toml`); the Start menu one stays (#845)
 - GifProviderSwitcher (P.12): Tenor / GIPHY / Klipy buttons on the GIF picker, and `klipy` as a choice of the `provider` setting. Synthetic tests only; not run on Phoenix.
 
 ### Fixed
 
+- ReadAllNotificationsButton: a second click while the first run's request was still out started a run of its own; the two raced and Discord answered 429, so the button looked like it did nothing (#845). A click during a run now says it is already marking and sends nothing
 - ValidUser: a bot's embed that only mentions you (`<@your id>`, e.g. a voice log) pinged you with several accounts in the client: your own id was added to the message's `mentions` whenever the connection belonged to another account. None of the client's accounts is ever added now
 
 ## [1.0.8] - 2026-12-14
@@ -25,8 +33,6 @@ Polish translation, and two PhoeCord Portable fixes: a folder finds its own Phoe
 - PhoeCord Portable (and `launch` in general): when Phoenix's launcher handed over to another Discord process and exited, the launch served forever and its cleanup (CA untrust, `%LOCALAPPDATA%\DiscordPhoenix`) never ran. It now follows the Discord processes of the launched folder and stops, cleanup included, 10 s after the last one ends (other folders' Discords are ignored)
 - PhoeCord Portable: a folder with `phoenix\DiscordPhoenix\app` but no (or a new) `data` folder failed with "Discord Phoenix is not installed"; portable mode now always finds its own Phoenix, whatever `clients` says
 - RmCord's help (`rmcord-help`) did not parse in any language (a continuation line started with `*`), so it was never shown
-- VoiceDownload: a download button (⬇) on the chat's own voice message player, at its top right, on Discord 2.0.x: a click opens the voice message's file in the browser, which saves it (P.16). Not checked live on Stable yet
-- PictureInPicture: a button (⧉) on the chat's own video player, at its top right, on Discord 2.0.x: a click plays the video in PictureInPicture's small window (P.83). The client's player is not paused. Not checked live on Stable yet
 
 ## [1.0.7] - 2026-12-14
 
