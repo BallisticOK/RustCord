@@ -22,10 +22,12 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/ansrivas/fiberprometheus/v2"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
+	"github.com/gofiber/fiber/v2/middleware/limiter"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
@@ -158,6 +160,32 @@ func main() {
 	app.Get("/v1/settings", routes.GETSettings)
 	app.Put("/v1/settings", routes.PUTSettings)
 	app.Delete("/v1/settings", routes.DELETESettings)
+	// #endregion
+
+	// #region full backups and synced drafts
+	// Fiber rejects bodies over 4MB anyway; compressed backups are usually far smaller
+	backupLimit := func() int { return 4 * 1024 * 1024 }
+	draftsLimit := func() int { return 256 * 1024 }
+	for _, kind := range routes.BlobKinds {
+		limit := draftsLimit
+		if kind == "backup" {
+			limit = backupLimit
+		}
+		path := "/v1/" + kind
+		app.All(path, requireAuth)
+		app.Head(path, routes.HEADBlob(kind))
+		app.Get(path, routes.GETBlob(kind))
+		app.Put(path, routes.PUTBlob(kind, limit))
+		app.Delete(path, routes.DELETEBlob(kind))
+	}
+	// #endregion
+
+	// #region anonymous usage stats
+	app.Get("/v1/stats", routes.GETStats)
+	// A few reports per address per hour is plenty for a once-a-day ping, and stops anyone padding the numbers
+	statsLimiter := limiter.New(limiter.Config{Max: 6, Expiration: time.Hour})
+	app.Post("/v1/stats", statsLimiter, routes.POSTStats)
+	app.Delete("/v1/stats/:id", statsLimiter, routes.DELETEStats)
 	// #endregion
 
 	// #region community badges
