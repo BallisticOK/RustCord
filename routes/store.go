@@ -31,7 +31,7 @@ import (
 
 var (
 	storeOwnerId     = os.Getenv("STORE_OWNER_ID")
-	storeRedirectUri = envOr("STORE_REDIRECT_URI", "https://rustcord.site/store/callback")
+	storeRedirectUri = envOr("STORE_REDIRECT_URI", "https://rustcord.site/auth/callback")
 	storeSiteUrl     = envOr("STORE_SITE_URL", "https://rustcord.site")
 	storeBotToken    = os.Getenv("BOT_TOKEN")
 	storeReviewChan  = os.Getenv("STORE_REVIEW_CHANNEL")
