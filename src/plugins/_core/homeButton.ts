@@ -23,7 +23,8 @@ const FINDERS: Array<[string, () => Element | null]> = [
 ];
 
 const css = `
-.${MARK} [class*="childWrapper"] > svg { opacity: 0 !important; }
+/* The web app draws Discord's logo as an <svg>, the desktop app as an animated <canvas> */
+.${MARK} [class*="childWrapper"] > *, .${MARK}[class*="childWrapper"] > * { opacity: 0 !important; }
 .${MARK} [class*="childWrapper"], .${MARK}[class*="childWrapper"] {
     background-image: url("${RUSTCORD_STICKER}") !important;
     background-repeat: no-repeat !important;
@@ -38,6 +39,14 @@ let observer: MutationObserver | undefined;
 let lastStrategy: string | undefined;
 let queued = false;
 
+// Short outline of the button's markup for the log, so changes on Discord's side are easy to spot
+function describe(el: Element, depth = 0): string {
+    const cls = typeof el.className === "string" ? el.className.split(" ")[0]?.split("_")[0] : "";
+    const self = el.tagName.toLowerCase() + (cls ? `.${cls}` : "");
+    if (depth >= 3 || !el.children.length) return self;
+    return `${self}(${Array.from(el.children, c => describe(c, depth + 1)).join(" ")})`;
+}
+
 function tag() {
     queued = false;
     for (const [strategy, find] of FINDERS) {
@@ -49,7 +58,7 @@ function tag() {
         }
         if (strategy !== lastStrategy) {
             lastStrategy = strategy;
-            logger.info(`Found the home button by ${strategy}`);
+            logger.info(`Found the home button by ${strategy}: ${describe(el)}`);
         }
         return;
     }
