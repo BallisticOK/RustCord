@@ -3,12 +3,24 @@
 name: Release
 on:
   workflow_dispatch:
+  # Every push to the installer branch publishes a new release, which is what the installer's self-updater looks for
   push:
-    tags:
-      - v*
+    branches:
+      - installer
+    paths-ignore:
+      - "**.md"
+
+concurrency:
+  group: installer-release
+  cancel-in-progress: false
 
 env:
-  VERSION: ${{ github.ref_name }}
+  # The self-updater compares this exact string with the latest release's tag
+  VERSION: v1.0.${{ github.run_number }}
+  HAS_APPLE_SIGNING: ${{ secrets.APPLE_SIGNING_CERT != '' }}
+
+permissions:
+  contents: write
 
 jobs:
   build-linux:
@@ -24,7 +36,7 @@ jobs:
           go-version: "1.27"
 
       - name: Build CLI
-        run: make
+        run: make VERSION=${{ env.VERSION }}
 
       - name: Build GUI on glibc 2.31
         run: |
@@ -73,6 +85,7 @@ jobs:
         run: brew install pkg-config sdl2 create-dmg
 
       - name: Setup Certificates
+        if: env.HAS_APPLE_SIGNING == 'true'
         uses: apple-actions/import-codesign-certs@5142e029c445c10ffc7149d172e540235a065466 # v7.0.0
         with:
           p12-file-base64: ${{ secrets.APPLE_SIGNING_CERT }}
@@ -80,10 +93,12 @@ jobs:
 
       - name: Build
         run: |
-          make ARCH=universal
-          make ARCH=universal GUI=1 DMG=1 IDENTITY="${{ secrets.APPLE_IDENTITY_NAME }}" VERSION=${{ env.VERSION }}
+          make ARCH=universal VERSION=${{ env.VERSION }}
+          # Without Apple signing secrets the app is ad-hoc signed ("-"), so macOS asks users to allow it on first launch
+          make ARCH=universal GUI=1 DMG=1 IDENTITY="${{ secrets.APPLE_IDENTITY_NAME || '-' }}" VERSION=${{ env.VERSION }}
 
-      - name: Codesign
+      - name: Notarize
+        if: env.HAS_APPLE_SIGNING == 'true'
         run: |
           xcrun notarytool submit build/RustCordInstaller.dmg --apple-id "${{ secrets.APPLE_ID_EMAIL }}" --password "${{ secrets.APPLE_ID_PASSWORD }}" --team-id "${{ secrets.APPLE_ID_TEAM }}" --wait
           xcrun stapler staple build/RustCordInstaller.dmg
@@ -147,7 +162,6 @@ jobs:
 
   release:
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: [build-linux, build-mac, build-windows]
 
     steps:
@@ -174,9 +188,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          name: ${{ env.VERSION }}
+          tag_name: ${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: RustCord Installer ${{ env.VERSION }}
+          body: |
+            Download the installer for your system below, run it, and pick the Discord install to patch.
+            - Windows: `RustCordInstaller.exe`
+            - macOS: `RustCordInstaller.dmg` (if macOS says it can't check the app, right-click it and choose Open)
+            - Linux: `RustCordInstaller-linux` (run `chmod +x` on it first)
+          make_latest: true
           prerelease: false
-          draft: true
+          draft: false
           fail_on_unmatched_files: true
           files: |
             build-linux/RustCordInstallerCli-linux
