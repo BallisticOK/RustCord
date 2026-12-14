@@ -24,44 +24,43 @@ var interRegularBytes []byte
 //go:embed fonts/Inter-SemiBold.ttf
 var interSemiBoldBytes []byte
 
-// RustCord.dev dark theme palette (Gruvbox Material Dark)
-// Directly matched to https://github.com/BallisticOK/RustCord CSS custom properties.
+// RustCord palette: deep night purples with lavender and sky blue accents, matching the RustCord logo
 var (
-	// Backgrounds
-	ThemeBgDim         = color.RGBA{0x14, 0x16, 0x17, 0xff} // --dark-bgDim: #141617
-	ThemeBg0           = color.RGBA{0x1d, 0x20, 0x21, 0xff} // --dark-bg0: #1d2021
-	ThemeBg1           = color.RGBA{0x28, 0x28, 0x28, 0xff} // --dark-bg1: #282828
-	ThemeBgCurrentWord = color.RGBA{0x32, 0x30, 0x2f, 0xff} // --dark-bgCurrentWord: #32302f
-	ThemeBg3           = color.RGBA{0x3c, 0x38, 0x36, 0xff} // --dark-bg3 / --dark-bg4: #3c3836
-	ThemeBg5           = color.RGBA{0x50, 0x49, 0x44, 0xff} // --dark-bg5: #504944
+	// Backgrounds, darkest to lightest
+	ThemeBgDim         = color.RGBA{0x0c, 0x0a, 0x20, 0xff}
+	ThemeBg0           = color.RGBA{0x12, 0x0e, 0x2b, 0xff}
+	ThemeBg1           = color.RGBA{0x1a, 0x14, 0x40, 0xff}
+	ThemeBgCurrentWord = color.RGBA{0x23, 0x1b, 0x52, 0xff}
+	ThemeBg3           = color.RGBA{0x2e, 0x24, 0x66, 0xff}
+	ThemeBg5           = color.RGBA{0x3d, 0x31, 0x80, 0xff}
 
 	// Subtle tinted surface backgrounds for callouts & states
-	ThemeBgVisualYellow = color.RGBA{0x47, 0x3c, 0x29, 0xff} // --dark-bgVisualYellow: #473c29
-	ThemeBgVisualGreen  = color.RGBA{0x33, 0x3e, 0x34, 0xff} // --dark-bgVisualGreen: #333e34
-	ThemeBgVisualBlue   = color.RGBA{0x2e, 0x3b, 0x3b, 0xff} // --dark-bgVisualBlue: #2e3b3b
-	ThemeBgVisualRed    = color.RGBA{0x44, 0x2e, 0x2d, 0xff} // --dark-bgVisualRed: #442e2d
+	ThemeBgVisualYellow = color.RGBA{0x3d, 0x33, 0x20, 0xff}
+	ThemeBgVisualGreen  = color.RGBA{0x1f, 0x3a, 0x32, 0xff}
+	ThemeBgVisualBlue   = color.RGBA{0x1c, 0x2f, 0x4d, 0xff}
+	ThemeBgVisualRed    = color.RGBA{0x42, 0x20, 0x2e, 0xff}
 
 	// Foregrounds & neutrals
-	ThemeFg0       = color.RGBA{0xd4, 0xbe, 0x98, 0xff} // --dark-fg0: #d4be98
-	ThemeFg1       = color.RGBA{0xdd, 0xc7, 0xa0, 0xff} // --dark-fg1: #ddc7a0
-	ThemeFg0Muted  = color.RGBA{0xd4, 0xbe, 0x98, 0x66} // --dark-fg0-muted: #d4be9866
-	ThemeFg0Muted2 = color.RGBA{0xd4, 0xbe, 0x98, 0x25} // --dark-fg0-muted2: #d4be9825
-	ThemeGrey0     = color.RGBA{0x7c, 0x6f, 0x64, 0xff} // --dark-grey0: #7c6f64
-	ThemeGrey1     = color.RGBA{0x91, 0x82, 0x74, 0xff} // --dark-grey1: #918274
-	ThemeGrey2     = color.RGBA{0xa7, 0x9a, 0x83, 0xff} // --dark-grey2: #a79a83
+	ThemeFg0       = color.RGBA{0xe9, 0xe3, 0xff, 0xff}
+	ThemeFg1       = color.RGBA{0xf4, 0xf1, 0xff, 0xff}
+	ThemeFg0Muted  = color.RGBA{0xe9, 0xe3, 0xff, 0x66}
+	ThemeFg0Muted2 = color.RGBA{0xe9, 0xe3, 0xff, 0x25}
+	ThemeGrey0     = color.RGBA{0x6e, 0x6a, 0x91, 0xff}
+	ThemeGrey1     = color.RGBA{0x8a, 0x85, 0xb0, 0xff}
+	ThemeGrey2     = color.RGBA{0xa9, 0xa3, 0xcf, 0xff}
 
 	// Accents
-	ThemeAccentPurple = color.RGBA{0xd3, 0x86, 0x9b, 0xff} // --dark-accentPurple: #d3869b
-	ThemeAccentRed    = color.RGBA{0xea, 0x69, 0x62, 0xff} // --dark-accentRed: #ea6962
-	ThemeAccentOrange = color.RGBA{0xe7, 0x8a, 0x4f, 0xff} // --dark-accentOrange: #e78a4f
-	ThemeAccentYellow = color.RGBA{0xd8, 0xa6, 0x56, 0xff} // --dark-accentYellow: #d8a656
-	ThemeAccentGreen  = color.RGBA{0xa8, 0xb6, 0x65, 0xff} // --dark-accentGreen: #a8b665
-	ThemeAccentAqua   = color.RGBA{0x89, 0xb4, 0x81, 0xff} // --dark-accentAqua: #89b481
-	ThemeAccentBlue   = color.RGBA{0x7c, 0xae, 0xa3, 0xff} // --dark-accentBlue: #7caea3
+	ThemeAccentPurple = color.RGBA{0xa7, 0x8b, 0xfa, 0xff}
+	ThemeAccentRed    = color.RGBA{0xf8, 0x71, 0x71, 0xff}
+	ThemeAccentOrange = color.RGBA{0xfb, 0x92, 0x3c, 0xff}
+	ThemeAccentYellow = color.RGBA{0xfa, 0xcc, 0x15, 0xff}
+	ThemeAccentGreen  = color.RGBA{0x4a, 0xde, 0x80, 0xff}
+	ThemeAccentAqua   = color.RGBA{0x2d, 0xd4, 0xbf, 0xff}
+	ThemeAccentBlue   = color.RGBA{0x7d, 0xd3, 0xfc, 0xff}
 
 	// Derived overlay & state colors
-	ThemeModalDimBg = color.RGBA{0x14, 0x16, 0x17, 0xc0}
-	ThemeSelection  = color.RGBA{0xd3, 0x86, 0x9b, 0x4d}
+	ThemeModalDimBg = color.RGBA{0x0c, 0x0a, 0x20, 0xc0}
+	ThemeSelection  = color.RGBA{0xa7, 0x8b, 0xfa, 0x4d}
 )
 
 const (
@@ -276,7 +275,7 @@ func pushGlobalStyleVars() int {
 	return 10
 }
 
-// accentButton renders a filled accent button with dark high-contrast text, matching github.com/BallisticOK/RustCord's primary button style.
+// accentButton renders a filled accent button with dark high-contrast text, in RustCord's pill style.
 func accentButton(label string, accent color.RGBA, width, height float32, disabled bool, tip string, onClick func()) g.Widget {
 	widgets := g.Layout{
 		g.Button(label).
@@ -292,13 +291,13 @@ func accentButton(label string, accent color.RGBA, width, height float32, disabl
 		SetColor(g.StyleColorButtonHovered, accentHover(accent)).
 		SetColor(g.StyleColorButtonActive, accentActive(accent)).
 		SetColor(g.StyleColorText, ThemeBg0).
-		SetStyleFloat(g.StyleVarFrameRounding, scaled(10)).
+		SetStyleFloat(g.StyleVarFrameRounding, scaled(20)).
 		SetStyleFloat(g.StyleVarFrameBorderSize, 0).
 		SetDisabled(disabled).
 		To(widgets...)
 }
 
-// secondaryButton renders an outlined dark button matching github.com/BallisticOK/RustCord's secondary action buttons.
+// secondaryButton renders an outlined dark button in RustCord's pill style.
 func secondaryButton(label string, width, height float32, disabled bool, tip string, onClick func()) g.Widget {
 	widgets := g.Layout{
 		g.Button(label).
@@ -315,7 +314,7 @@ func secondaryButton(label string, width, height float32, disabled bool, tip str
 		SetColor(g.StyleColorButtonActive, ThemeBgCurrentWord).
 		SetColor(g.StyleColorBorder, ThemeFg0Muted).
 		SetColor(g.StyleColorText, ThemeFg0).
-		SetStyleFloat(g.StyleVarFrameRounding, scaled(10)).
+		SetStyleFloat(g.StyleVarFrameRounding, scaled(20)).
 		SetStyleFloat(g.StyleVarFrameBorderSize, 1.5).
 		SetDisabled(disabled).
 		To(widgets...)

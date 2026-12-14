@@ -986,7 +986,7 @@ func renderHeaderMetadata() g.Widget {
 
 func renderHeader() g.Widget {
 	return g.Custom(func() {
-		iconSize := scaled(60)
+		iconSize := scaled(76)
 		startPos := imgui.CursorPos()
 		startX := snap(startPos.X)
 		startY := snap(startPos.Y)
@@ -996,11 +996,15 @@ func renderHeader() g.Widget {
 			fontSemiBold(40).style().To(g.Custom(func() {
 				_, titleH = g.CalcTextSize("RustCord Installer")
 			})).Build()
+			var taglineH float32
+			fontRegular(18).style().To(g.Custom(func() {
+				_, taglineH = g.CalcTextSize("Ag")
+			})).Build()
 			fontRegular(18).style().To(g.Custom(func() {
 				_, metaH = g.CalcTextSize("Ag")
 			})).Build()
 
-			stackH := titleH + scaled(8) + metaH + scaled(4)
+			stackH := titleH + scaled(8) + taglineH + scaled(4) + metaH + scaled(4)
 			iconY := startY
 			if stackH > iconSize {
 				iconY = snap(startY + (stackH-iconSize)/2)
@@ -1015,6 +1019,9 @@ func renderHeader() g.Widget {
 			fontSemiBold(40).style().
 				SetColor(g.StyleColorText, ThemeAccentPurple).
 				To(g.Label("RustCord Installer")),
+			fontRegular(18).style().
+				SetColor(g.StyleColorText, ThemeAccentBlue).
+				To(g.Label("Your little corner of Discord")),
 			renderHeaderMetadata(),
 		).Build()
 	})
@@ -1269,7 +1276,7 @@ func renderActionButtons(currentDiscord *DiscordInstall, isOpenAsar bool) g.Widg
 
 		fontSemiBold(20).style().To(
 			g.Row(
-				accentButton("Install", ThemeAccentGreen, btnW, btnH, installDisabled, installTip, handlePatch),
+				accentButton("Install", ThemeAccentPurple, btnW, btnH, installDisabled, installTip, handlePatch),
 				accentButton("Reinstall / Repair", ThemeAccentBlue, btnW, btnH, installDisabled, repairTip, func() {
 					if IsDevInstall {
 						handlePatch()
