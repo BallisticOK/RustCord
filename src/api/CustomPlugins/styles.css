@@ -1,0 +1,66 @@
+.vc-cp-ui:is(button) {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 999px;
+    color: #fff;
+    background: linear-gradient(90deg, #8b5cf6, #6366f1);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.vc-cp-ui:is(button):disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.vc-cp-ui:is(input, textarea, select) {
+    padding: 6px 10px;
+    border: 1px solid var(--background-modifier-accent);
+    border-radius: 8px;
+    color: var(--text-normal);
+    background: var(--input-background, var(--background-secondary));
+}
+
+.vc-cp-ui:is(a) {
+    color: var(--text-link);
+}
+
+.vc-cp-modal,
+.vc-cp-accessory {
+    color: var(--text-normal);
+}
+
+.vc-cp-accessory {
+    margin-top: 4px;
+}
+
+.vc-cp-permissions {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--text-normal);
+}
+
+.vc-cp-permissions li {
+    margin: 4px 0;
+    list-style: disc;
+}
+
+.vc-cp-risk-high::marker {
+    color: var(--status-danger);
+}
+
+.vc-cp-risk-medium::marker {
+    color: var(--status-warning);
+}
+
+.vc-cp-risk-low::marker {
+    color: var(--status-positive);
+}
+
+.vc-cp-warning {
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--text-normal);
+    background: rgb(240 71 71 / 12%);
+    border-left: 3px solid var(--status-danger);
+}

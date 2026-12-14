@@ -43,6 +43,7 @@ import { JSX } from "react";
 
 import Plugins, { ExcludedPlugins, PluginMeta } from "~plugins";
 
+import { CustomPluginsSection } from "./CustomPluginsSection";
 import { PluginCard } from "./PluginCard";
 import { UIElementsButton } from "./UIElements";
 
@@ -261,6 +262,10 @@ function PluginSettings() {
     return (
         <SettingsTab>
             <ReloadRequiredCard required={changes.hasChanges} />
+
+            <ErrorBoundary noop>
+                <CustomPluginsSection />
+            </ErrorBoundary>
 
             <UIElementsButton />
 

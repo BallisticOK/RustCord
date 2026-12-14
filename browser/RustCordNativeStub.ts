@@ -150,4 +150,11 @@ window.RustCordNative = {
 
     pluginHelpers: {} as any,
     csp: {} as any,
+
+    customPlugins: {
+        list: async () => [],
+        openFolder: async () => Promise.reject("Custom plugins need the desktop app"),
+        onChange: () => { },
+        fetch: async () => Promise.reject("Custom plugins need the desktop app")
+    },
 };

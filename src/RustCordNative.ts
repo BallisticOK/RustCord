@@ -101,5 +101,15 @@ export default {
             invoke<CspRequestResult>(IpcEvents.CSP_REQUEST_ADD_OVERRIDE, url, directives, callerName),
     },
 
+    customPlugins: {
+        list: () => invoke<Array<{ fileName: string; code: string; error?: string; }>>(IpcEvents.CUSTOM_PLUGINS_LIST),
+        openFolder: () => invoke<string>(IpcEvents.CUSTOM_PLUGINS_OPEN_FOLDER),
+        onChange: (cb: () => void) => {
+            ipcRenderer.on(IpcEvents.CUSTOM_PLUGINS_CHANGED, () => cb());
+        },
+        fetch: (request: { url: string; method?: string; headers?: Record<string, string>; body?: string; }, allowedHosts: string[]) =>
+            invoke<{ status: number; statusText: string; headers: Record<string, string>; body: string; }>(IpcEvents.CUSTOM_PLUGINS_FETCH, request, allowedHosts)
+    },
+
     pluginHelpers: PluginHelpers
 };

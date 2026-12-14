@@ -55,4 +55,9 @@ export const enum IpcEvents {
     PRELOAD_GET_RENDERER_JS = "RustCordPreloadGetRendererJs",
 
     SUPPORTS_WINDOWS_MATERIAL = "RustCordSupportsWindowsMaterial",
+
+    CUSTOM_PLUGINS_LIST = "RustCordCustomPluginsList",
+    CUSTOM_PLUGINS_OPEN_FOLDER = "RustCordCustomPluginsOpenFolder",
+    CUSTOM_PLUGINS_CHANGED = "RustCordCustomPluginsChanged",
+    CUSTOM_PLUGINS_FETCH = "RustCordCustomPluginsFetch",
 }

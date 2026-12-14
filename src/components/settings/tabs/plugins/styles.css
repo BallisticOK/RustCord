@@ -79,3 +79,63 @@
     flex-direction: column;
     gap: 1.25em;
 }
+
+.vc-plugins-custom-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.vc-plugins-custom-version,
+.vc-plugins-custom-file {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.vc-plugins-custom-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.vc-plugins-custom-permissions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.vc-plugins-custom-chip {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--text-normal);
+    background: var(--background-modifier-accent);
+}
+
+.vc-plugins-custom-chip-high {
+    background: rgb(240 71 71 / 18%);
+}
+
+.vc-plugins-custom-chip-medium {
+    background: rgb(250 166 26 / 18%);
+}
+
+.vc-plugins-custom-error {
+    color: var(--text-danger, var(--status-danger));
+    white-space: pre-wrap;
+}
+
+.vc-plugins-custom-status-running {
+    color: var(--status-positive);
+}
+
+.vc-plugins-custom-status-error {
+    color: var(--status-danger);
+}
+
+.vc-plugins-custom-status-stopped {
+    color: var(--text-muted);
+}

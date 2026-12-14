@@ -38,7 +38,6 @@ import { StartAt } from "@utils/types";
 import { SettingsRouter } from "@webpack/common";
 
 import { get as dsGet } from "./api/DataStore";
-import { importedFromVencord } from "./api/DataStore/vencordImport";
 import { NotificationData, showNotification } from "./api/Notifications";
 import { initPluginManager, PMLogger, startAllPlugins } from "./api/PluginManager";
 import { PlainSettings, Settings, SettingsStore } from "./api/Settings";
@@ -145,25 +144,11 @@ async function runUpdateCheck() {
     }
 }
 
-async function notifyVencordImport() {
-    // Reading anything waits for the first-launch import of Vencord's plugin data to finish
-    await dsGet("RustCord_settingsDirty");
-    if (!importedFromVencord) return;
-
-    showNotification({
-        title: "Welcome to RustCord",
-        body: "Your Vencord plugins, settings, themes and plugin data were imported. Cloud sync needs to be set up again.",
-        permanent: true,
-        noPersist: true
-    });
-}
-
 async function init() {
     await onceReady;
     startAllPlugins(StartAt.WebpackReady);
 
     syncSettings();
-    notifyVencordImport();
 
     if (!IS_WEB && !IS_UPDATER_DISABLED) {
         runUpdateCheck();

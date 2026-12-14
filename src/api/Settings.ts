@@ -86,6 +86,21 @@ export interface Settings {
         logLimit: number;
     };
 
+    customPlugins: {
+        /** Plugin Dev Mode: loads sandboxed plugins from the plugins folder */
+        devMode: boolean;
+        plugins: {
+            [fileName: string]: {
+                enabled: boolean;
+                /** Permissions the user approved */
+                granted: string[];
+                /** Network hosts the user approved */
+                hosts: string[];
+                settings: Record<string, any>;
+            };
+        };
+    };
+
     cloud: {
         authenticated: boolean;
         url: string;
@@ -122,6 +137,11 @@ const DefaultSettings: Settings = {
         position: "bottom-right",
         useNative: "not-focused",
         logLimit: 50
+    },
+
+    customPlugins: {
+        devMode: false,
+        plugins: {}
     },
 
     cloud: {

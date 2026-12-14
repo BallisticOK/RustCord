@@ -1,0 +1,218 @@
+.vc-welcome-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    background:
+        radial-gradient(ellipse at 20% 10%, rgb(124 92 255 / 45%), transparent 55%),
+        radial-gradient(ellipse at 85% 90%, rgb(56 189 248 / 35%), transparent 55%),
+        rgb(12 10 32 / 88%);
+    backdrop-filter: blur(12px);
+    animation: vc-welcome-fade-in 400ms ease-out both;
+}
+
+.vc-welcome-leaving {
+    animation: vc-welcome-fade-out 300ms ease-in both;
+}
+
+.vc-welcome-stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(2px 2px at 12% 22%, #fff9, transparent),
+        radial-gradient(1.5px 1.5px at 78% 14%, #fff8, transparent),
+        radial-gradient(2px 2px at 64% 72%, #c4b5fdaa, transparent),
+        radial-gradient(1.5px 1.5px at 28% 84%, #7dd3fcaa, transparent),
+        radial-gradient(2px 2px at 90% 48%, #fff7, transparent),
+        radial-gradient(1.5px 1.5px at 42% 38%, #fff6, transparent);
+    animation: vc-welcome-twinkle 4s ease-in-out infinite alternate;
+}
+
+.vc-welcome-card {
+    position: relative;
+    width: min(520px, 90vw);
+    padding: 40px 36px 28px;
+    border-radius: 28px;
+    text-align: center;
+    color: #f4f1ff;
+    background: linear-gradient(160deg, #2a1f5c 0%, #1a1440 60%, #14254a 100%);
+    border: 1px solid rgb(196 181 253 / 25%);
+    box-shadow:
+        0 30px 80px rgb(0 0 0 / 50%),
+        0 0 0 6px rgb(124 92 255 / 12%);
+    animation: vc-welcome-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.vc-welcome-skip {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    padding: 4px 10px;
+    border: none;
+    border-radius: 999px;
+    color: #c4b5fd;
+    background: transparent;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.vc-welcome-skip:hover {
+    background: rgb(196 181 253 / 15%);
+}
+
+.vc-welcome-slide {
+    min-height: 260px;
+    animation: vc-welcome-slide-in 350ms ease-out both;
+}
+
+.vc-welcome-logo {
+    width: 132px;
+    height: 132px;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 10px 24px rgb(124 92 255 / 55%));
+    animation: vc-welcome-bob 3s ease-in-out infinite;
+}
+
+.vc-welcome-emoji {
+    font-size: 72px;
+    line-height: 132px;
+    margin-bottom: 12px;
+    animation: vc-welcome-bob 3s ease-in-out infinite;
+}
+
+.vc-welcome-title {
+    margin: 0 0 10px;
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #e9e3ff, #a78bfa 45%, #7dd3fc);
+    background-clip: text;
+    color: transparent;
+}
+
+.vc-welcome-body {
+    margin: 0 auto;
+    max-width: 400px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #d6cff5;
+}
+
+.vc-welcome-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 20px 0;
+}
+
+.vc-welcome-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: rgb(196 181 253 / 30%);
+    cursor: pointer;
+    transition:
+        width 250ms ease,
+        background 250ms ease;
+}
+
+.vc-welcome-dot-active {
+    width: 24px;
+    background: linear-gradient(90deg, #a78bfa, #7dd3fc);
+}
+
+.vc-welcome-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.vc-welcome-btn {
+    min-width: 120px;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 999px;
+    color: #fff;
+    background: linear-gradient(90deg, #8b5cf6, #6366f1 50%, #38bdf8);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgb(99 102 241 / 40%);
+    transition:
+        transform 150ms ease,
+        box-shadow 150ms ease;
+}
+
+.vc-welcome-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px rgb(99 102 241 / 55%);
+}
+
+.vc-welcome-btn:focus-visible,
+.vc-welcome-dot:focus-visible,
+.vc-welcome-skip:focus-visible {
+    outline: 2px solid #c4b5fd;
+    outline-offset: 2px;
+}
+
+.vc-welcome-btn-ghost {
+    background: rgb(196 181 253 / 14%);
+    box-shadow: none;
+}
+
+.vc-welcome-btn-ghost:hover {
+    background: rgb(196 181 253 / 24%);
+    box-shadow: none;
+}
+
+@keyframes vc-welcome-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes vc-welcome-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes vc-welcome-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.85) translateY(20px);
+    }
+}
+
+@keyframes vc-welcome-slide-in {
+    from {
+        opacity: 0;
+        transform: translateX(24px);
+    }
+}
+
+@keyframes vc-welcome-bob {
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes vc-welcome-twinkle {
+    to {
+        opacity: 0.4;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vc-welcome-backdrop,
+    .vc-welcome-card,
+    .vc-welcome-slide,
+    .vc-welcome-logo,
+    .vc-welcome-emoji,
+    .vc-welcome-stars {
+        animation: none;
+    }
+}
