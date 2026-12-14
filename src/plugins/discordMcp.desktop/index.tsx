@@ -26,6 +26,8 @@ const Native = RustCordNative.pluginHelpers.DiscordMCP as PluginNative<typeof im
 const logger = new Logger("DiscordMCP");
 const TOKEN_KEY = "DiscordMCP_token";
 const SEND_LIMIT = 5;
+// Risk mode skips approval, so keep a limit that still stops a runaway AI from spamming
+const RISK_SEND_LIMIT = 15;
 const SEND_WINDOW_MS = 60_000;
 const APPROVAL_TIMEOUT_MS = 120_000;
 
@@ -56,6 +58,12 @@ const settings = definePluginSettings({
         description: "Let AI apps ask to send messages. You still approve every message in Discord",
         default: true,
         onChange: () => restart()
+    },
+    riskMode: {
+        type: OptionType.BOOLEAN,
+        description: "Risk mode: AI apps send messages without asking you first. Higher chance of your account getting flagged",
+        default: false,
+        onChange: (on: boolean) => on ? confirmRiskMode() : restart()
     },
     setup: {
         type: OptionType.COMPONENT,
@@ -142,11 +150,12 @@ const READ_TOOLS: McpTool[] = [
     }
 ];
 
-const SEND_TOOL: McpTool = {
+const sendTool = (): McpTool => ({
     name: "send_message",
     title: "Send message",
-    description:
-        "Ask to send a message as the user. The user sees an approval prompt in Discord and the message is only sent if they approve. " +
+    description: settings.store.riskMode
+        ? "Send a message as the user. It is sent straight away without asking them, so only send what they asked for. Returns whether it was sent."
+        : "Ask to send a message as the user. The user sees an approval prompt in Discord and the message is only sent if they approve. " +
         "Returns whether it was sent.",
     inputSchema: {
         type: "object",
@@ -158,9 +167,47 @@ const SEND_TOOL: McpTool = {
         required: ["channel_id", "content"]
     },
     annotations: { destructiveHint: false, openWorldHint: true }
-};
+});
 
-const activeTools = () => settings.store.allowSending ? [...READ_TOOLS, SEND_TOOL] : READ_TOOLS;
+const activeTools = () => settings.store.allowSending ? [...READ_TOOLS, sendTool()] : READ_TOOLS;
+
+const sendLimit = () => settings.store.riskMode ? RISK_SEND_LIMIT : SEND_LIMIT;
+
+function confirmRiskMode() {
+    let decided = false;
+    const decide = (on: boolean) => {
+        if (decided) return;
+        decided = true;
+        if (on) {
+            showToast({ text: "Risk mode on: AI apps can now send without asking", variant: "default" });
+            restart();
+        } else {
+            // Turning it back off fires this setting's onChange, which restarts the server
+            settings.store.riskMode = false;
+            showToast({ text: "Risk mode stays off. Close and reopen these settings to refresh the switch", variant: "default" });
+        }
+    };
+    Alerts.show({
+        title: "Turn on risk mode?",
+        body: (
+            <div>
+                <Paragraph className={Margins.bottom8}>
+                    AI apps connected to RustCord will send messages <b>as you, without asking first</b>.
+                    You'll only see a small notice after each one is sent.
+                </Paragraph>
+                <Paragraph>
+                    Discord doesn't allow automating user accounts, so this makes it more likely your account gets
+                    flagged or banned. RustCord still stops at {RISK_SEND_LIMIT} messages a minute.
+                </Paragraph>
+            </div>
+        ),
+        confirmText: "Turn on",
+        cancelText: "Keep asking me",
+        onConfirm: () => decide(true),
+        onCancel: () => decide(false),
+        onCloseCallback: () => decide(false)
+    });
+}
 
 function text(value: unknown) {
     return { content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 1) }] };
@@ -207,7 +254,7 @@ function formatMessage(m: any) {
 function sendAllowedByRateLimit() {
     const now = Date.now();
     while (recentSends.length && now - recentSends[0] > SEND_WINDOW_MS) recentSends.shift();
-    return recentSends.length < SEND_LIMIT;
+    return recentSends.length < sendLimit();
 }
 
 function askToSend(channelId: string, content: string, clientLabel: string) {
@@ -319,16 +366,23 @@ async function runTool(name: string, args: Record<string, any>) {
             if (!content.trim()) return fail("The message is empty.");
             if (content.length > 2000) return fail("Messages can be at most 2000 characters.");
             if (channel.guild_id && !PermissionStore.can(PermissionsBits.SEND_MESSAGES, channel)) return fail("You can't send messages there.");
-            if (!sendAllowedByRateLimit()) return fail(`Slow down: at most ${SEND_LIMIT} messages a minute.`);
+            if (!sendAllowedByRateLimit()) return fail(`Slow down: at most ${sendLimit()} messages a minute.`);
 
-            const approved = await askToSend(channelId, content, lastClientName);
-            if (!approved) return text("The user did not approve this message, so it was not sent.");
+            const risky = settings.store.riskMode;
+            if (!risky) {
+                const approved = await askToSend(channelId, content, lastClientName);
+                if (!approved) return text("The user did not approve this message, so it was not sent.");
+            }
 
             recentSends.push(Date.now());
             const reply = args.reply_to_message_id
                 ? { messageReference: { channel_id: channelId, guild_id: channel.guild_id, message_id: String(args.reply_to_message_id) } }
                 : {};
             await sendMessage(channelId, { content }, true, reply as any);
+            if (risky) {
+                const where = describeChannel(channelId);
+                showToast({ text: `${lastClientName} sent a message to ${where.name ?? "a channel"}`, variant: "default" });
+            }
             return text("Sent.");
         }
     }
