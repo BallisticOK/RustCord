@@ -102,6 +102,12 @@ const settings = definePluginSettings({
         default: "",
         disabled: () => !settings.store.connectPopup
     },
+    quietActions: {
+        type: OptionType.STRING,
+        description: "Risk mode: don't show action popups for these apps/tools. Entries like discord-status-changer:set_status (one tool) or discord-status-changer:* (every tool from that app), separated by commas. Sending, deleting, uploading, moderation and friend requests always show a popup. Actions are still written to the action log below",
+        default: "",
+        disabled: () => !settings.store.riskMode
+    },
     allowHighRisk: {
         type: OptionType.BOOLEAN,
         description: "Extra-risky actions: start new DMs, send friend requests, leave servers, and time out, kick or ban members. These always ask you first, even in risk mode",
@@ -111,6 +117,10 @@ const settings = definePluginSettings({
     setup: {
         type: OptionType.COMPONENT,
         component: SetupPanel
+    },
+    actionLog: {
+        type: OptionType.COMPONENT,
+        component: ActionLogPanel
     }
 });
 
@@ -447,15 +457,61 @@ const said = (what: ReactNode) => <Paragraph className={Margins.bottom8}>{lastCl
 const APPROVED = "Done.";
 
 // Runs an action that changes something: checks the rate limit, asks unless risk mode is on, and leaves a notice
-async function act(opts: { summary: string; body: ReactNode; confirmText: string; alwaysAsk?: boolean; }, run: () => Promise<unknown>) {
+// ---------- action log ----------
+
+/** How an action was handled: approved in a prompt, denied, or done without asking in risk mode (popup shown or quiet) */
+type ActionOutcome = "approved" | "denied" | "auto" | "auto-quiet" | "failed";
+interface ActionLogEntry { time: number; client: string; tool: string; summary: string; outcome: ActionOutcome; }
+
+const ACTION_LOG_KEY = "DiscordMCP_actionLog";
+const ACTION_LOG_MAX = 500;
+let actionLogWrite = Promise.resolve();
+
+function logAction(entry: Omit<ActionLogEntry, "time">) {
+    // Chain writes so concurrent actions can't overwrite each other's entries
+    actionLogWrite = actionLogWrite
+        .then(() => DataStore.update<ActionLogEntry[]>(ACTION_LOG_KEY, (log = []) => {
+            log.push({ time: Date.now(), ...entry });
+            return log.length > ACTION_LOG_MAX ? log.slice(-ACTION_LOG_MAX) : log;
+        }))
+        .then(() => { }, e => logger.error("Couldn't write the action log", e));
+}
+
+/** These always show the risk-mode popup, whatever the quiet list says */
+const ALWAYS_NOTIFY_TOOLS = new Set([
+    "send_message", "schedule_message", "edit_message", "delete_message", "upload_file",
+    "ban_member", "kick_member", "timeout_member", "leave_server", "send_friend_request", "open_dm"
+]);
+
+function isQuietAction(client: string, tool: string) {
+    if (ALWAYS_NOTIFY_TOOLS.has(tool)) return false;
+    const c = client.toLowerCase();
+    return settings.store.quietActions.split(",").some(raw => {
+        const entry = raw.trim().toLowerCase();
+        const at = entry.lastIndexOf(":");
+        if (at <= 0) return false;
+        const app = entry.slice(0, at).trim(), t = entry.slice(at + 1).trim();
+        return app === c && (t === "*" || t === tool);
+    });
+}
+
+async function act(tool: string, client: string, opts: { summary: string; body: ReactNode; confirmText: string; alwaysAsk?: boolean; }, run: () => Promise<unknown>) {
     if (rateLimited()) return fail(`Slow down: at most ${sendLimit()} actions a minute.`);
     const ask = opts.alwaysAsk || !settings.store.riskMode;
     if (ask && !await askApproval(`${lastClientName} wants to ${opts.summary}`, opts.body, opts.confirmText)) {
+        logAction({ client, tool, summary: opts.summary, outcome: "denied" });
         return text("The user did not approve this, so nothing happened.");
     }
     recentSends.push(Date.now());
-    await run();
-    if (!ask) showToast({ text: `${lastClientName}: ${opts.summary}`, variant: "default" });
+    const quiet = !ask && isQuietAction(client, tool);
+    try {
+        await run();
+    } catch (e) {
+        logAction({ client, tool, summary: opts.summary, outcome: "failed" });
+        throw e;
+    }
+    logAction({ client, tool, summary: opts.summary, outcome: ask ? "approved" : quiet ? "auto-quiet" : "auto" });
+    if (!ask && !quiet) showToast({ text: `${client}: ${opts.summary}`, variant: "default" });
     return text(APPROVED);
 }
 
@@ -484,7 +540,7 @@ function requireGuildPermission(guildId: string, perm: bigint) {
 
 const pluginOff = (name: string) => fail(`The ${name} plugin is off. Ask the user to turn it on.`);
 
-async function runTool(name: string, args: Record<string, any>) {
+async function runTool(name: string, args: Record<string, any>, client: string) {
     const channelId = String(args.channel_id ?? "");
     const messageId = String(args.message_id ?? "");
     const guildId = String(args.server_id ?? "");
@@ -671,18 +727,18 @@ async function runTool(name: string, args: Record<string, any>) {
 
     if (actionTools().some(t => t.name === name)) {
         if (!settings.store.allowSending) return fail("Actions are turned off in RustCord.");
-        return runAction(name, args, channelId, messageId, channel);
+        return runAction(name, args, channelId, messageId, channel, client);
     }
 
     if (HIGH_RISK_TOOLS.some(t => t.name === name)) {
         if (!settings.store.allowHighRisk) return fail("Extra-risky actions are turned off in RustCord.");
-        return runHighRisk(name, args, guildId, userId);
+        return runHighRisk(name, args, guildId, userId, client);
     }
 
     return fail(`Unknown tool: ${name}`);
 }
 
-async function runAction(name: string, args: Record<string, any>, channelId: string, messageId: string, channel: any) {
+async function runAction(name: string, args: Record<string, any>, channelId: string, messageId: string, channel: any, client: string) {
     switch (name) {
         case "send_message": {
             const content = String(args.content ?? "");
@@ -690,7 +746,7 @@ async function runAction(name: string, args: Record<string, any>, channelId: str
             if (!content.trim()) return fail("The message is empty.");
             if (content.length > 2000) return fail("Messages can be at most 2000 characters.");
             if (channel.guild_id && !PermissionStore.can(PermissionsBits.SEND_MESSAGES, channel)) return fail("You can't send messages there.");
-            return act({
+            return act(name, client, {
                 summary: `send a message to ${placeName(channelId)}`,
                 body: <>{said(<>send this to <b>{placeName(channelId)}</b>:</>)}<CodeBlock lang="" content={content} /></>,
                 confirmText: "Send"
@@ -708,7 +764,7 @@ async function runAction(name: string, args: Record<string, any>, channelId: str
             if (!channel) return fail("Unknown channel id.");
             if (!content.trim() || content.length > 2000) return fail("The message must be 1-2000 characters.");
             let queued: { id: string; sendAt: number; } | null = null;
-            const result = await act({
+            const result = await act(name, client, {
                 summary: `schedule a message to ${placeName(channelId)} (${when})`,
                 body: <>{said(<>schedule this for <b>{when}</b> in <b>{placeName(channelId)}</b>:</>)}<CodeBlock lang="" content={content} /></>,
                 confirmText: "Schedule"
@@ -734,7 +790,7 @@ async function runAction(name: string, args: Record<string, any>, channelId: str
             if (!bytes.length) return fail("The file is empty.");
             if (bytes.length > 8 * 1024 * 1024) return fail("Files can be at most 8MB.");
             const content = String(args.content ?? "");
-            return act({
+            return act(name, client, {
                 summary: `upload ${filename} to ${placeName(channelId)}`,
                 body: (
                     <>
@@ -769,7 +825,7 @@ async function runAction(name: string, args: Record<string, any>, channelId: str
             const adding = name === "add_reaction";
             if (adding && channel?.guild_id && !PermissionStore.can(PermissionsBits.ADD_REACTIONS, channel)) return fail("You can't react there.");
             const url = `/channels/${channelId}/messages/${messageId}/reactions/${emojiPath(emoji)}/@me`;
-            return act({
+            return act(name, client, {
                 summary: `${adding ? "react with" : "remove your reaction"} ${emoji} in ${placeName(channelId)}`,
                 body: said(<>{adding ? "react with" : "remove your"} <b>{emoji}</b> {adding ? "on" : "reaction from"} a message in <b>{placeName(channelId)}</b>.</>),
                 confirmText: adding ? "React" : "Remove"
@@ -785,7 +841,7 @@ async function runAction(name: string, args: Record<string, any>, channelId: str
             if (name === "edit_message") {
                 const content = String(args.content ?? "");
                 if (!content.trim() || content.length > 2000) return fail("The new text must be 1-2000 characters.");
-                return act({
+                return act(name, client, {
                     summary: `edit your message in ${placeName(channelId)}`,
                     body: (
                         <>
@@ -798,7 +854,7 @@ async function runAction(name: string, args: Record<string, any>, channelId: str
                     confirmText: "Edit"
                 }, () => RestAPI.patch({ url, body: { content } }));
             }
-            return act({
+            return act(name, client, {
                 summary: `delete your message in ${placeName(channelId)}`,
                 body: <>{said(<>delete your message in <b>{placeName(channelId)}</b>:</>)}<CodeBlock lang="" content={m.content || "(no text)"} /></>,
                 confirmText: "Delete"
@@ -816,7 +872,7 @@ async function runAction(name: string, args: Record<string, any>, channelId: str
                 status && `status to ${status}`,
                 custom !== undefined && (custom ? `custom status to "${emoji ? emoji + " " : ""}${custom}"${clearAfter ? ` for ${clearAfter} min` : ""}` : "custom status to nothing")
             ].filter(Boolean).join(" and ");
-            return act({
+            return act(name, client, {
                 summary: `set your ${parts}`,
                 body: said(<>set your <b>{parts}</b>.</>),
                 confirmText: "Change"
@@ -840,7 +896,7 @@ async function runAction(name: string, args: Record<string, any>, channelId: str
     return fail(`Unknown tool: ${name}`);
 }
 
-async function runHighRisk(name: string, args: Record<string, any>, guildId: string, userId: string) {
+async function runHighRisk(name: string, args: Record<string, any>, guildId: string, userId: string, client: string) {
     const guild = guildId ? GuildStore.getGuild(guildId) : undefined;
     const who = () => displayName(UserStore.getUser(userId)) ?? userId;
     const alwaysAsk = true;
@@ -852,7 +908,7 @@ async function runHighRisk(name: string, args: Record<string, any>, guildId: str
             const user = UserStore.getUser(userId) ?? await UserUtils.getUser(userId).catch(() => null);
             if (!user) return fail("No user with that id.");
             let dmId = "";
-            const result = await act({
+            const result = await act(name, client, {
                 summary: `start a DM with ${displayName(user)}`,
                 body: said(<>start a new DM with <b>{displayName(user)}</b> (@{user.username}).</>),
                 confirmText: "Start DM",
@@ -865,7 +921,7 @@ async function runHighRisk(name: string, args: Record<string, any>, guildId: str
         }
         case "send_friend_request": {
             if (RelationshipStore.isFriend(userId)) return text("You're already friends.");
-            return act({
+            return act(name, client, {
                 summary: `send a friend request to ${who()}`,
                 body: said(<>send a friend request to <b>{who()}</b>.</>),
                 confirmText: "Send request",
@@ -875,7 +931,7 @@ async function runHighRisk(name: string, args: Record<string, any>, guildId: str
         case "leave_server": {
             if (!guild) return fail("Unknown server id.");
             if (guild.ownerId === UserStore.getCurrentUser().id) return fail("You own this server, so you can't leave it.");
-            return act({
+            return act(name, client, {
                 summary: `leave ${guild.name}`,
                 body: said(<>leave the server <b>{guild.name}</b>.</>),
                 confirmText: "Leave",
@@ -888,7 +944,7 @@ async function runHighRisk(name: string, args: Record<string, any>, guildId: str
             const minutes = Math.min(Math.max(Number(args.minutes) || 0, 0), 40320);
             const until = minutes ? new Date(Date.now() + minutes * 60_000).toISOString() : null;
             const reason = args.reason ? ` Reason: ${args.reason}` : "";
-            return act({
+            return act(name, client, {
                 summary: minutes ? `time out ${who()} for ${minutes} min in ${guild!.name}` : `remove ${who()}'s timeout in ${guild!.name}`,
                 body: said(<>{minutes ? <>time out <b>{who()}</b> for <b>{minutes} minutes</b></> : <>remove <b>{who()}</b>'s timeout</>} in <b>{guild!.name}</b>.{reason}</>),
                 confirmText: minutes ? "Time out" : "Remove timeout",
@@ -901,7 +957,7 @@ async function runHighRisk(name: string, args: Record<string, any>, guildId: str
             const problem = requireGuildPermission(guildId, banning ? PermissionsBits.BAN_MEMBERS : PermissionsBits.KICK_MEMBERS);
             if (problem) return fail(problem);
             const reason = args.reason ? ` Reason: ${args.reason}` : "";
-            return act({
+            return act(name, client, {
                 summary: `${banning ? "ban" : "kick"} ${who()} from ${guild!.name}`,
                 body: said(<>{banning ? "ban" : "kick"} <b>{who()}</b> from <b>{guild!.name}</b>.{reason}</>),
                 confirmText: banning ? "Ban" : "Kick",
@@ -940,6 +996,51 @@ async function rotateToken() {
 }
 
 // ---------- settings panel ----------
+
+const OUTCOME_LABEL: Record<ActionOutcome, string> = {
+    "approved": "you approved",
+    "denied": "you said no",
+    "auto": "risk mode, popup shown",
+    "auto-quiet": "risk mode, popup hidden",
+    "failed": "failed"
+};
+
+function ActionLogPanel() {
+    const [log, setLog] = useState<ActionLogEntry[] | null>(null);
+    const [open, setOpen] = useState(false);
+
+    const load = () => actionLogWrite.then(() => DataStore.get<ActionLogEntry[]>(ACTION_LOG_KEY)).then(l => setLog((l ?? []).slice().reverse()));
+    useEffect(() => { if (open) load(); }, [open]);
+
+    return (
+        <section className={Margins.top16}>
+            <Heading tag="h5">Action log</Heading>
+            <Paragraph className={Margins.bottom8}>
+                Every action an AI app took or asked for, newest first (the last {ACTION_LOG_MAX}). Actions with hidden popups are listed here too.
+            </Paragraph>
+            <div style={{ display: "flex", gap: 8 }}>
+                <Button size="small" onClick={() => open ? load() : setOpen(true)}>{open ? "Refresh" : "Show action log"}</Button>
+                {open && <Button size="small" variant="dangerPrimary" onClick={async () => {
+                    await actionLogWrite;
+                    await DataStore.del(ACTION_LOG_KEY);
+                    setLog([]);
+                }}>Clear</Button>}
+            </div>
+            {open && log && (
+                log.length === 0
+                    ? <Paragraph className={Margins.top8}>Nothing yet.</Paragraph>
+                    : <div className={Margins.top8} style={{ maxHeight: 320, overflowY: "auto", fontSize: 13, lineHeight: 1.5 }}>
+                        {log.map(e => (
+                            <div key={`${e.time}-${e.tool}-${e.summary}`} style={{ padding: "4px 0", borderBottom: "1px solid var(--background-modifier-accent)" }}>
+                                <b>{new Date(e.time).toLocaleString()}</b> · {e.client} · <code>{e.tool}</code> · {OUTCOME_LABEL[e.outcome]}
+                                <div style={{ color: "var(--text-muted)" }}>{e.summary}</div>
+                            </div>
+                        ))}
+                    </div>
+            )}
+        </section>
+    );
+}
 
 function SetupPanel() {
     const [, rerender] = useState(0);
@@ -1018,8 +1119,9 @@ export default definePlugin({
     // clientName comes from the request's MCP session; stateless requests keep the last known name
     async callTool(name: string, args: Record<string, any>, clientName?: string | null) {
         if (clientName) lastClientName = clientName;
+        const client = clientName || lastClientName;
         try {
-            return await runTool(name, args ?? {});
+            return await runTool(name, args ?? {}, client);
         } catch (e: any) {
             logger.error(`Tool ${name} failed`, e);
             return fail(`Error: ${e?.body?.message ?? e?.message ?? String(e)}`);

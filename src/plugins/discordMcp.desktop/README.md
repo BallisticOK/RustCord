@@ -52,3 +52,20 @@ Discord doesn't allow automating user accounts. Reading is low-risk, but letting
 ### Risk mode
 
 If you'd rather not approve every action, turn on **Risk mode** in the plugin's settings. AI apps then act straight away, and you get a small notice after each one. RustCord asks you to confirm before switching it on, still stops at 20 actions a minute, and the extra-risky actions keep asking. This makes it more likely Discord flags your account, so only use it if you accept that.
+
+#### Hiding the notice for trusted apps
+
+A script that changes your status every few seconds makes a lot of notices. In **Don't show action popups for
+these apps/tools**, list entries separated by commas:
+
+- `discord-status-changer:set_status` hides the notice for one tool from one app
+- `discord-status-changer:*` hides it for every tool from that app
+
+The app name is the one it sends when it connects (`clientInfo.name`). Sending, scheduling, editing or deleting
+messages, uploading files, moderation, leaving servers, opening DMs and friend requests always show the notice,
+whatever the list says. The list never skips an approval prompt, and only applies in risk mode.
+
+#### Action log
+
+Every action is written to the **Action log** at the bottom of the plugin's settings, including the ones whose
+notice was hidden, the ones you approved or turned down, and the ones that failed. It keeps the last 500.
