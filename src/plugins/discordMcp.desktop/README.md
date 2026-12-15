@@ -36,6 +36,15 @@ Start a new DM, send a friend request, leave a server, and time out, kick or ban
 
 The server only listens on `127.0.0.1`, needs the token for every request and refuses requests from web pages. Treat the token like a password; you can make a new one at any time.
 
+### Sessions and the connect popup
+
+The server speaks MCP Streamable HTTP. `initialize` returns an `Mcp-Session-Id` header; send it on later
+requests and they count as the same app. An unknown or expired id (for example after Discord restarts) gets
+HTTP 404, which tells the app to send `initialize` again. Requests without an id still work.
+
+The "connected to Discord through RustCord" popup only shows for `initialize`, at most once every 5 minutes
+per app. Turn it off in the plugin settings, or list app names there to keep quiet.
+
 ## A word of warning
 
 Discord doesn't allow automating user accounts. Reading is low-risk, but letting an AI act for you a lot can get your account flagged. That's why actions need your approval and are limited to 10 a minute.

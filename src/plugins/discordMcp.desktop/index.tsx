@@ -40,6 +40,21 @@ const APPROVAL_TIMEOUT_MS = 120_000;
 
 let token = "";
 let lastClientName = "An AI app";
+
+const CONNECT_POPUP_COOLDOWN_MS = 5 * 60 * 1000;
+const lastConnectPopup = new Map<string, number>();
+
+function shouldShowConnectPopup(name: string) {
+    if (!settings.store.connectPopup) return false;
+    const quiet = settings.store.quietClients.split(",").map(n => n.trim().toLowerCase()).filter(Boolean);
+    if (quiet.includes(name.toLowerCase())) return false;
+
+    const now = Date.now();
+    const last = lastConnectPopup.get(name);
+    if (last && now - last < CONNECT_POPUP_COOLDOWN_MS) return false;
+    lastConnectPopup.set(name, now);
+    return true;
+}
 let status: { running: boolean; error?: string; } = { running: false };
 const statusListeners = new Set<() => void>();
 const recentSends: number[] = [];
@@ -75,6 +90,17 @@ const settings = definePluginSettings({
         description: "Risk mode: AI apps take those actions without asking you first. Higher chance of your account getting flagged",
         default: false,
         onChange: (on: boolean) => on ? confirmRiskMode() : restart()
+    },
+    connectPopup: {
+        type: OptionType.BOOLEAN,
+        description: "Show a popup when an AI app connects (at most once every 5 minutes per app)",
+        default: true
+    },
+    quietClients: {
+        type: OptionType.STRING,
+        description: "Never show the connect popup for these apps. Their names, separated by commas",
+        default: "",
+        disabled: () => !settings.store.connectPopup
     },
     allowHighRisk: {
         type: OptionType.BOOLEAN,
@@ -981,12 +1007,17 @@ export default definePlugin({
     },
 
     // Called from the main process
-    onClientConnected(name: string) {
+    // Only called for initialize requests
+    onClientConnected(name: string, _version?: string) {
         lastClientName = name || "An AI app";
-        showToast({ text: `${lastClientName} connected to Discord through RustCord`, variant: "default" });
+        if (shouldShowConnectPopup(lastClientName)) {
+            showToast({ text: `${lastClientName} connected to Discord through RustCord`, variant: "default" });
+        }
     },
 
-    async callTool(name: string, args: Record<string, any>) {
+    // clientName comes from the request's MCP session; stateless requests keep the last known name
+    async callTool(name: string, args: Record<string, any>, clientName?: string | null) {
+        if (clientName) lastClientName = clientName;
         try {
             return await runTool(name, args ?? {});
         } catch (e: any) {

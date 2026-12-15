@@ -8,7 +8,7 @@
 // It listens on 127.0.0.1 only, requires a bearer token, refuses browser requests, and
 // forwards tool calls to the Discord window, which does the actual work.
 
-import { timingSafeEqual } from "crypto";
+import { randomUUID, timingSafeEqual } from "crypto";
 import { IpcMainInvokeEvent, WebContents } from "electron";
 import { createServer, IncomingMessage, Server, ServerResponse } from "http";
 
@@ -31,6 +31,28 @@ let sender: WebContents | null = null;
 let token = "";
 let tools: McpTool[] = [];
 let port = 0;
+
+// Streamable HTTP sessions: made on initialize and sent back in Mcp-Session-Id. Requests that carry a
+// known id belong to that client; an unknown or expired id gets 404 so the client initializes again.
+// Requests without an id still work (stateless), so older clients keep working.
+interface Session { name: string; version: string; lastSeen: number; }
+const sessions = new Map<string, Session>();
+const SESSION_IDLE_MS = 24 * 60 * 60 * 1000;
+const MAX_SESSIONS = 100;
+
+function pruneSessions() {
+    const now = Date.now();
+    for (const [id, s] of sessions) if (now - s.lastSeen > SESSION_IDLE_MS) sessions.delete(id);
+    // Drop the least recently used ones past the cap (Map keeps insertion order, refreshed on use)
+    while (sessions.size > MAX_SESSIONS) sessions.delete(sessions.keys().next().value!);
+}
+
+interface RequestContext {
+    /** The client name from this request's session, if it has one */
+    clientName?: string;
+    /** Set when this request held an initialize */
+    newSessionId?: string;
+}
 
 function tokenMatches(header: string | undefined) {
     if (!header?.startsWith("Bearer ")) return false;
@@ -76,7 +98,7 @@ async function callRenderer(fn: string, ...args: unknown[]) {
     return sender.executeJavaScript(`RustCord.Plugins.plugins.DiscordMCP.${fn}(${argList})`);
 }
 
-async function handleMessage(msg: any) {
+async function handleMessage(msg: any, ctx: RequestContext) {
     if (!msg || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") {
         return rpcError(msg?.id, -32600, "Invalid request");
     }
@@ -89,8 +111,15 @@ async function handleMessage(msg: any) {
         switch (method) {
             case "initialize": {
                 const requested = params?.protocolVersion;
-                const clientName = String(params?.clientInfo?.name ?? "An AI app");
-                callRenderer("onClientConnected", clientName).catch(() => { });
+                const clientName = String(params?.clientInfo?.name ?? "An AI app").slice(0, 100);
+                const clientVersion = String(params?.clientInfo?.version ?? "").slice(0, 50);
+                pruneSessions();
+                const sessionId = randomUUID();
+                sessions.set(sessionId, { name: clientName, version: clientVersion, lastSeen: Date.now() });
+                ctx.newSessionId = sessionId;
+                ctx.clientName = clientName;
+                // The only place the "connected" popup is triggered. The renderer applies the cooldown and settings
+                callRenderer("onClientConnected", clientName, clientVersion).catch(() => { });
                 return {
                     jsonrpc: "2.0",
                     id,
@@ -112,7 +141,7 @@ async function handleMessage(msg: any) {
             case "tools/call": {
                 const name = String(params?.name ?? "");
                 if (!tools.some(t => t.name === name)) return rpcError(id, -32602, `Unknown tool: ${name}`);
-                const result = await callRenderer("callTool", name, params?.arguments ?? {});
+                const result = await callRenderer("callTool", name, params?.arguments ?? {}, ctx.clientName ?? null);
                 return { jsonrpc: "2.0", id, result };
             }
             default:
@@ -136,8 +165,17 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse) {
         return send(res, 401, rpcError(null, -32001, "Missing or wrong token. Copy it from RustCord's DiscordMCP plugin settings"));
     }
 
+    const header = req.headers["mcp-session-id"];
+    const sessionId = Array.isArray(header) ? header[0] : header;
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+
     if (req.method === "GET") return send(res, 405); // no server-initiated stream
-    if (req.method === "DELETE") return send(res, 200);
+    if (req.method === "DELETE") {
+        if (!sessionId) return send(res, 200);
+        if (!session) return send(res, 404, rpcError(null, -32001, "Session not found"));
+        sessions.delete(sessionId);
+        return send(res, 200);
+    }
     if (req.method !== "POST") return send(res, 405);
 
     let payload: any;
@@ -147,13 +185,29 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse) {
         return send(res, 400, rpcError(null, -32700, "Parse error"));
     }
 
-    if (Array.isArray(payload)) {
-        const replies = (await Promise.all(payload.map(handleMessage))).filter(Boolean);
-        return replies.length ? send(res, 200, replies) : send(res, 202);
+    const messages: any[] = Array.isArray(payload) ? payload : [payload];
+    const initializing = messages.some(m => m?.method === "initialize");
+
+    // A session id the server doesn't know (expired, or from before Discord restarted): tell the
+    // client to start over. An initialize request starts a fresh session whatever it carries.
+    if (sessionId && !session && !initializing) {
+        return send(res, 404, rpcError(null, -32001, "Session not found or expired. Send initialize again"));
     }
 
-    const reply = await handleMessage(payload);
-    return reply ? send(res, 200, reply) : send(res, 202);
+    const ctx: RequestContext = {};
+    if (session && !initializing) {
+        session.lastSeen = Date.now();
+        // Move to the end so the size cap drops the least recently used sessions first
+        sessions.delete(sessionId!);
+        sessions.set(sessionId!, session);
+        ctx.clientName = session.name;
+    }
+
+    const replies = (await Promise.all(messages.map(m => handleMessage(m, ctx)))).filter(Boolean);
+    if (ctx.newSessionId) res.setHeader("Mcp-Session-Id", ctx.newSessionId);
+
+    if (!replies.length) return send(res, 202);
+    return send(res, 200, Array.isArray(payload) ? replies : replies[0]);
 }
 
 export function startServer(e: IpcMainInvokeEvent, listenPort: number, authToken: string, toolList: McpTool[]) {
@@ -179,6 +233,7 @@ export function startServer(e: IpcMainInvokeEvent, listenPort: number, authToken
 }
 
 export function stopServer() {
+    sessions.clear();
     server?.close();
     server?.closeAllConnections?.();
     server = null;
