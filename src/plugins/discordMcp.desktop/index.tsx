@@ -754,7 +754,9 @@ async function runAction(name: string, args: Record<string, any>, channelId: str
                 const reply = args.reply_to_message_id
                     ? { messageReference: { channel_id: channelId, guild_id: channel.guild_id, message_id: String(args.reply_to_message_id) } }
                     : {};
-                return sendMessage(channelId, { content }, true, reply as any);
+                // Don't wait for the channel to be "ready": Discord only loads a channel when it's opened,
+                // so waiting held the message until the user looked at that DM or channel
+                return sendMessage(channelId, { content }, false, reply as any);
             });
         }
         case "schedule_message": {
