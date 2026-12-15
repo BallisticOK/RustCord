@@ -194,7 +194,10 @@ const SANDBOX_CSP = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval
 function buildSrcdoc() {
     // Escape "<" so the worker source can never close the surrounding <script> tag
     const worker = JSON.stringify(WORKER_SOURCE).replace(/</g, "\\u003c");
-    return `<!doctype html><meta http-equiv="Content-Security-Policy" content="${SANDBOX_CSP}"><script>
+    // Discord's CSP has a nonce, which makes the browser ignore 'unsafe-inline'. The srcdoc frame inherits that CSP,
+    // so its script has to carry the page's nonce to be allowed to run
+    const nonce = (document.querySelector("script[nonce]") as HTMLScriptElement | null)?.nonce?.replace(/[^\w+/=-]/g, "") ?? "";
+    return `<!doctype html><meta http-equiv="Content-Security-Policy" content="${SANDBOX_CSP}"><script${nonce ? ` nonce="${nonce}"` : ""}>
 const worker = new Worker(URL.createObjectURL(new Blob([${worker}], { type: "text/javascript" })));
 let connected = false;
 addEventListener("message", e => {
