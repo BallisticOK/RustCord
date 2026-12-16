@@ -1825,6 +1825,9 @@ pub const RETURN_FALSE: [u8; 8] = [0x00, 0x00, 0x80, 0x52, 0xC0, 0x03, 0x5F, 0xD
 /// `xor eax, eax; ret`, an x86-64 `bool` function answering false.
 pub const X86_RETURN_FALSE: [u8; 3] = [0x31, 0xC0, 0xC3];
 
+/// `mov al, 2; ret`, the x86-64 access read answering "no gate" ([`NO_GATE`]'s arm64 shape).
+pub const X86_NO_GATE: [u8; 3] = [0xB0, 0x02, 0xC3];
+
 /// `client_access::enforced`, which drops every message alert while it is true.
 ///
 /// On arm64 it is the first call of macOS's access read; Linux's read does not
