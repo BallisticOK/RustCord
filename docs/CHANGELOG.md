@@ -21,6 +21,7 @@ All notable changes to the project ([Keep a Changelog](https://keepachangelog.co
 
 ### Fixed
 
+- MessageLogger (Windows, Linux): Discord no longer closes ("must call prepaint before paint") when a deleted message with a picture, GIF or sticker is shown. Its pictures are no longer moved into a frame of their own; the red over the whole deleted message covers them, as before.
 - macOS: the loader no longer starts inside PhoeCord's own processes (`PhoeCord.app`'s window and proxy, the `Discord <channel> (PhoeCord).app` launchers). They share the client's `<name>.app/Contents/MacOS/<exe>` shape and inherited the insert variable, so each one began a worker, a scan and a log for nothing, about 0.3 s per start.
 - macOS: FakeNitro's stream quality bypass was switched off whole when one row of the Go Live requirements table sat on a cache line's edge (the log said "crosses a cache line"); the rows are data, no thread runs them, so they are written anyway.
 - Windows: the first start of a new Discord build, while PhoeCord reads the build for a few seconds before Discord opens, now shows PhoeCord's "Preparing PhoeCord for its first start…" splash, as on macOS, instead of nothing; it closes when Discord starts.
