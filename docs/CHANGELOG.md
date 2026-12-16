@@ -24,6 +24,10 @@ All notable changes to the project ([Keep a Changelog](https://keepachangelog.co
 - Linux x86-64: ServerListIndicators, ReadAllNotificationsButton and CustomRPC can put their buttons under Home in the server list. The two counts keep separate lines in the tooltip so both labels fit.
 - Linux (x86-64): the account area's panel stack hooks, so SpotifyControls' player card and CallTimer's time in the voice panel are drawn on Linux Phoenix too (before: `spotify player: off (no panel stack hook on this platform)`, and the call time only as the overlay). The hooks are the Windows ones, plain `extern "C"` passthroughs that System V passes the same way (the user panel render takes seven integer words on Stable 2.0.101652); they go into the hook set the Linux views are prepared in, as that set is held locked there.
 
+### Fixed
+
+- Themes, Midnight: the islands line up. The server list keeps Phoenix's rail width, so its icons and the moon are centred and the channel list no longer covers it, and runs to the bottom; the line Phoenix draws in the gap left of the channel list is gone; the channel list island runs to the bottom with the user panel as a card in its foot (a quest card or voice panel no longer covers the island or lets a channel row peek out); the inbox and help buttons sit whole beside the window dots; the chat bar's box reaches closer to the chat island's sides and bottom (asked by jabdabjoe); tooltips have a border so "Direct Messages" no longer runs into the DM search box. Cause by cause: `docs/themes/midnight.md`, "Layout fix". Not checked live yet.
+
 ## [1.2.0] - 2026-12-16
 
 Midnight as a built-in theme, with CSS element rules for themes; PhoeCord's settings and plugin UI on macOS (Apple Silicon); Discord Stable 2.0.101652 support; MentionAvatars, IrcColors, GreetStickerPicker and NoSystemBadge; MessageLogger fixes.
