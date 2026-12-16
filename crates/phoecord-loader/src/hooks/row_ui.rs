@@ -1315,6 +1315,87 @@ mod tests {
         assert!(HEADER_WORKS.load(Ordering::Relaxed));
     }
 
+    /// The crash of 2026-12-16 ("must call prepaint before paint"): a deleted row's pictures
+    /// are never moved out of the slots the client keeps them in. The red over them is the
+    /// cover, a layer in PhoeCord's own root made when the row's render returns, and the
+    /// client's element goes into that root whole.
+    #[test]
+    fn a_deleted_rows_pictures_stay_in_their_slots_under_the_cover() {
+        let base = TEST_IMAGE.as_ptr() as usize;
+        let (div_vt, leaf_vt) = test_image();
+        // The row: a root `div` holding an element (a picture, or a video's poster) inline at
+        // `+0xe0`, as the walk would find one.
+        let picture = [0u64; 8];
+        let mut root = vec![0u64; 0x108 / 8];
+        let picture_words = [0x77, picture.as_ptr() as u64, leaf_vt, 0];
+        root[0xe0 / 8..0xe0 / 8 + 4].copy_from_slice(&picture_words);
+        let row = [0x77, root.as_ptr() as u64, div_vt, 0];
+        let mut out = row;
+        let at = (&raw mut out) as usize;
+        let mut words = Words::default();
+        words.0.insert(STATE + ROW_MESSAGE_ID, ID);
+        let memory = Mixed {
+            words,
+            buffers: vec![
+                (base, 16 * 8),
+                (picture.as_ptr() as usize, 8 * 8),
+                (root.as_ptr() as usize, 0x108),
+                (at, 32),
+            ],
+        };
+        let deleted = Mark {
+            deleted: true,
+            deleted_at: Some(1_796_207_460_000),
+            channel_id: 9,
+            ..Mark::default()
+        };
+        stand_in::take();
+        stand_in::take_raw();
+        // SAFETY: the stand-in builders over buffers of this test; no frames.
+        let hook = unsafe {
+            RowUiHook::new(
+                memory,
+                stand_in::BUILDERS.with_styling(stand_in::STYLING),
+                None,
+                Localizer::new("en"),
+                RowSettings::default(),
+                Fixed(Some(deleted), None, None),
+                Shared::new(false),
+            )
+        };
+        hook.after(&RenderCall {
+            view: View::MessageRow,
+            out: at,
+            state: STATE,
+            window: 0,
+            cx: CX,
+        });
+        let calls = stand_in::take();
+        assert_eq!(
+            root[0xe0 / 8..0xe0 / 8 + 4],
+            picture_words,
+            "the picture's slot is untouched"
+        );
+        assert!(
+            !calls.iter().any(
+                |c| matches!(c, stand_in::Call::Push { child, .. } if *child == picture_words)
+            ),
+            "the picture is pushed into nothing of PhoeCord's"
+        );
+        // The client's element went whole into PhoeCord's root, with the cover over it.
+        assert!(
+            calls
+                .iter()
+                .any(|c| matches!(c, stand_in::Call::Push { child, .. } if *child == row))
+        );
+        assert_ne!(out, row);
+        let covered = stand_in::take_raw()
+            .iter()
+            .filter_map(|(style, _)| crate::hooks::style::stand_in::background_alpha(style))
+            .any(|a| (a - COVER_ALPHA).abs() < 1e-6);
+        assert!(covered, "the red cover is in the root");
+    }
+
     struct Tinted;
     impl RowSource for Tinted {
         fn mark(&self, _: u64) -> Option<Mark> {
