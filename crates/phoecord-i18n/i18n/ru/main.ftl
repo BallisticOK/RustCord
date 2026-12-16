@@ -1029,6 +1029,8 @@ overlay-update-applied-title = PhoeCord обновлён до { $version }
 overlay-update-applied-body = Что нового: { $link }
 overlay-update-ready-title = PhoeCord { $version } готов
 overlay-update-ready-body = Перезапустите Discord, чтобы обновиться (Ctrl+R).
+overlay-theme-conflict-title = Включена цветная тема Discord
+overlay-theme-conflict-body = Цветная тема Discord включена и рисует свои фоны поверх темы PhoeCord. Переключите Discord на «Тёмную» или «Светлую» в Настройки → Внешний вид, чтобы увидеть её.
 
 # Phoenix: what a deleted or edited message's row shows (task 2.3.4)
 phoenix-message-deleted = Удалено
@@ -1212,6 +1214,8 @@ phoenix-themes-load-missing = Загрузить недостающие темы
 phoenix-themes-import = Импортировать тему Vencord…
 phoenix-themes-import-pick = Выберите CSS-тему Vencord
 phoenix-themes-err-too-big = Этот CSS-файл слишком велик для темы.
+phoenix-themes-note = Темы PhoeCord работают с темой Discord «Тёмная» или «Светлая» (Настройки → Внешний вид), а не с цветной темой Nitro.
+phoenix-themes-conflict = Цветная тема Discord включена и рисует свои фоны поверх темы PhoeCord. Переключите Discord на «Тёмную» или «Светлую» в Настройки → Внешний вид, чтобы увидеть её.
 
 # Phoenix: раздел настроек PhoeCord, «Резервное копирование» (задача 2.3.24)
 phoenix-backup-title = Резервное копирование
@@ -1511,3 +1515,25 @@ gui-settings-desktop-shortcut-switch = Держать ярлык на рабоч
 cli-autostart-portable = Автозапуск недоступен в портативном режиме: PhoeCord Portable ничего не пишет на этот компьютер, поэтому при входе в систему не запускается.
 cli-uninstall-portable = Портативный режим: на этот компьютер ничего не устанавливалось, удалять нечего. Чтобы убрать PhoeCord Portable, закройте Discord и удалите его папку.
 cli-upgrade-portable = Портативный режим: PhoeCord сам не обновляется. Обновления приходят из лаунчера PhoeCord Portable.
+
+# The "PhoeCord themes" section of the themes tab: built-in and saved Phoenix themes.
+gui-pt-title = Темы PhoeCord
+gui-pt-hint = Нажми «Применить», и Discord сменит цвета за пару секунд, без перезапуска.
+gui-pt-none = Родные цвета Discord
+gui-pt-by = автор: { $who }
+gui-pt-builtin = Встроенная
+gui-pt-saved = Твоя, сохранённая
+gui-pt-active = Активна
+gui-pt-apply = Применить
+gui-pt-edit = Открыть в редакторе ниже
+gui-pt-delete = Удалить тему
+gui-pt-applied = Тема «{ $name }» теперь активна.
+gui-pt-failed = Не получилось: { $error }
+gui-pt-opened = «{ $name }» открыта в редакторе: заполнено цветовых полей: { $n }. Остальное осталось как было.
+gui-pt-delete-title = Удалить тему?
+gui-pt-delete-body = «{ $name }» удалится из папки тем PhoeCord. Если она активна, Discord сохранит её цвета, пока ты не применишь другую.
+gui-pt-delete-confirm = Удалить
+gui-pt-deleted = Тема «{ $name }» удалена.
+gui-theme-electron-tag = Только Electron
+gui-theme-electron-tag-tip = В родной палитре PhoeCord для этого нет настройки: работает только в Electron-клиентах (Vencord, BetterDiscord) и в экспортированном CSS.
+gui-theme-identity-unsaved = Версия, описание и автор попадают только в экспортированный CSS, не в тему PhoeCord.
