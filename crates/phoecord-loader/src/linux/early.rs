@@ -1,7 +1,10 @@
 //! The early hooks on Linux (task 3.4.3): what `DllMain` installs before the client's code runs
 //! on Windows (`client_state`, `gateway_send_text`, the two list orders), from the constructor
-//! before the client's `main`. The access gate is not one of them: Linux Phoenix has no access
-//! screen.
+//! before the client's `main`. The access gate is not one of them, same as on macOS: craciu25yt's
+//! report (#906) showed Discord's own Phoenix access screen does reach Linux, but the constructor
+//! has no structural result yet to find it in, so `linux::entry::patch_access` does it later, from
+//! the worker thread, once the structural scan has run (the sign-in path re-reads the gate on
+//! every render, so a late patch still catches it).
 //!
 //! Each target is placed by the cached structural result of this build ([`super::locate`]: the
 //! constructor has no time to locate anything itself, as on Windows) and hooked only when it has a
@@ -62,7 +65,7 @@ pub fn install(data_dir: Option<std::path::PathBuf>) {
 }
 
 fn run(data_dir: Option<std::path::PathBuf>) -> Vec<String> {
-    // Linux Phoenix has no access screen: there is no access gate to hook.
+    // The access gate is patched later, from the worker thread (module doc), not here.
     let mut out = Vec::new();
     let running = match Running::read() {
         Ok(r) => r,
