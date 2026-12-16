@@ -16,6 +16,10 @@ All notable changes to the project ([Keep a Changelog](https://keepachangelog.co
 - Proxy: local payloads a plugin queues with `Host::emit_dispatch` while handling a gateway dispatch it drops now reach the client. The proxy wrote nothing for a dropped frame, its locals included, while the in-process transport delivered them and `emit_dispatch` promises them after the frame being handled.
 - Context menus (Discord Phoenix): plugin entries in the message menu of a channel made before 2020, and in every menu from 2027 on. The ids read from a menu (channel, message, and the anchor's user and server) were accepted only between 2020-01-01 and 2027-01-01, so a server's old channels got no Translate, RevealAllSpoilers and the like (`the message menu's build context holds no channel/message ids`), and from 2027-01-01 every new message, account and server would have been refused. The range is now Discord's launch to 2040.
 
+### Fixed
+
+- NoSystemBadge (Windows): the taskbar badge stayed on after switching the plugin on (7medic, 2026-12-16, 1.2.0): the loader put its detours in last, after Discord had already drawn the unread badge it then redraws only when the count changes. The detours now go in right after the structural locators, and a badge drawn before them is cleared (`no_system_badge: taskbar badge drawn before the detour cleared on N window(s)` in `loader.log`); a tray picture drawn before them still waits for the next unread change. Not checked live.
+
 ## [1.2.0] - 2026-12-16
 
 Midnight as a built-in theme, with CSS element rules for themes; PhoeCord's settings and plugin UI on macOS (Apple Silicon); Discord Stable 2.0.101652 support; MentionAvatars, IrcColors, GreetStickerPicker and NoSystemBadge; MessageLogger fixes.
