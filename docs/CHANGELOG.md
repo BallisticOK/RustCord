@@ -4,6 +4,10 @@ All notable changes to the project ([Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-16
+
+USRBG banners on Discord 2.0 again (thanks FedericoDalessandro); VolumeBooster past 200% for users and streams; NoMosaic crash on Stable 2.0.101652 fixed.
+
 ### Fixed
 
 - USRBG: the banner list loads again. It has grown past the 5 MB answer cap of `Host::fetch` (6.1 MB on 2026-12-16; `phoecord.log`: `usrbg list: the response is larger than 5242880 bytes`), so no banner was ever given; the cap (`net_rules::MAX_BODY`, `rest` and `fetch`) is 16 MB now. Seen live on the owner's PC.
