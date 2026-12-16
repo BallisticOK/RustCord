@@ -703,8 +703,8 @@ fn around_style(around: row_ui::Around) -> Option<Style> {
     })
 }
 
-/// How much red covers a deleted message's content, pictures included (those the client draws
-/// in a view of their own are out of [`super::media_tint`]'s reach).
+/// How much red covers a deleted message's content, pictures included: the only red over them
+/// (no picture is wrapped where the client keeps it, [`super::media_tint`]).
 const COVER_ALPHA: f32 = 0.25;
 
 /// The layer over a deleted row's content ([`Composed::cover`]).
@@ -801,29 +801,22 @@ impl<M: Memory + Send + Sync + 'static, S: RowSource> ViewHook for RowUiHook<M, 
         // body (which the closures lay out later) they grew it over the header instead (live on
         // 2.0.101321, 2026-12-13).
         let edits = plan.edits.take();
-        // A deleted message's pictures that the row itself holds (the body's are done when its
-        // closure draws it): before the row is composed.
+        // A deleted message's pictures are under the row's cover ([`Composed::cover`], pushed
+        // into PhoeCord's own root below): none is wrapped where the client keeps it. A picture
+        // wrapped in its slot here crashed the client ("must call prepaint before paint",
+        // Stable 2.0.101321, loader 1.1.1, 2026-12-16; [`super::media_tint`]). Read only: the
+        // first deleted row with pictures is logged.
         if plan.deleted
+            && !plan.hide
             && let Some(&image) = IMAGE.get()
         {
-            // Each line is said once by `media_tint` itself; tests do not write to the log.
+            // Said once by `media_tint` itself; tests do not write to the log.
             let log = |line: &str| {
                 if !cfg!(test) {
                     crate::log::Logger::from_env().log(line);
                 }
             };
-            // SAFETY: what `new` requires of the builders and of when this runs; `call.out` holds
-            // the element this render just made.
-            unsafe {
-                super::media_tint::tint_in(
-                    &self.builders,
-                    &self.memory,
-                    image,
-                    call.out,
-                    "row",
-                    &log,
-                );
-            }
+            super::media_tint::note_in(&self.builders, &self.memory, image, call.out, "row", &log);
         }
         self.ask_body(id, call.out, &mut plan);
         let kit = KitDraw {

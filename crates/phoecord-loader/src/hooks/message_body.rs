@@ -230,7 +230,8 @@ pub struct Ask {
     /// slot spans the whole row and the body keeps its text in that column itself, so a child
     /// put above it without this went under the avatar (live on 2.0.101321, 2026-12-13).
     pub indent: f32,
-    /// A deleted message: its pictures get MessageLogger's red ([`super::media_tint`]).
+    /// A deleted message: its pictures are counted once for the log ([`super::media_tint`]); the
+    /// red over them is the row's cover.
     pub media: bool,
 }
 
@@ -717,20 +718,17 @@ impl<M: Memory + Send + Sync + 'static> BodyHook<M> {
     /// Does `ask` to the body element at `out`.
     fn apply(&self, out: usize, ask: &Ask) {
         if ask.media {
-            // Before the body is composed: its pictures are looked for in the closure's own
-            // element.
-            // SAFETY: the builders are the client's own and this runs right after the body's
-            // render closure, on its thread (`new`'s contract); `out` holds its element.
-            unsafe {
-                super::media_tint::tint_in(
-                    &self.builders,
-                    &self.memory,
-                    self.image,
-                    out,
-                    "body",
-                    &*self.log,
-                );
-            }
+            // Read only: the body's pictures are under the row's red cover, never wrapped in
+            // their slots ([`super::media_tint`]: a wrap crashed the client on 2026-12-16). The
+            // first deleted body with pictures is logged.
+            super::media_tint::note_in(
+                &self.builders,
+                &self.memory,
+                self.image,
+                out,
+                "body",
+                &*self.log,
+            );
         }
         let Some(root) = header_name::element_at(&self.memory, self.image, out) else {
             if once(&SAID_FAILED) {
