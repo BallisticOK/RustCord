@@ -93,7 +93,10 @@ fn worker(gate_only: bool, launched: Option<Launched>) {
         None => log.log("no transport from phoecord launch: LD_PRELOAD was set by hand"),
     }
     if gate_only {
-        log.log("gate-only asked, ignored: Linux Phoenix has no access screen; a full start");
+        log.log(
+            "gate-only asked, ignored: the access gate here rides on the same structural scan \
+             as everything else, not a separate early hook; a full start",
+        );
     }
     if let Some(r) = analyze(&log, launched.as_ref()) {
         report_to_proxy(&log, &r);
@@ -142,7 +145,9 @@ fn analyze(log: &Logger, launched: Option<&Launched>) -> Option<Report> {
     for line in s.report() {
         log.log(&line);
     }
+    let access = s.targets.clone();
     crate::structural::set_current(s);
+    patch_access(log, running.bias, &access);
     let (text_rva, text) = match running.code() {
         Ok(c) => c,
         Err(e) => {
@@ -200,6 +205,91 @@ fn analyze(log: &Logger, launched: Option<&Launched>) -> Option<Report> {
         ui,
         reason: (!ui).then(|| "Linux: no on-screen hook went in".to_string()),
     })
+}
+
+/// Whether `[phoenix] access_gate` is on (the default when there is no readable config).
+fn access_gate_enabled() -> bool {
+    use phoecord_transport::config::{Config, Paths};
+    let paths = Paths::resolve();
+    if !paths.config.is_file() {
+        return true;
+    }
+    Config::load(&paths.config).map_or(true, |c| c.phoenix.access_gate)
+}
+
+/// Carries Linux Phoenix's sign-in path past the access screen, the same screen craciu25yt hit on
+/// Arch (#906; this crate assumed until now that Linux had none, which that report showed wrong).
+/// As on macOS (P.89), not Windows: there is no early hook from the constructor here, so both
+/// reads are patched once the structural scan has their RVAs:
+///
+/// - `ClientAccessGate`'s read to [`phoecord_sigs::locate::X86_NO_GATE`] (`mov al, 2; ret`), so the
+///   path always sees "no gate";
+/// - `client_access::enforced` to [`phoecord_sigs::locate::X86_RETURN_FALSE`] (`xor eax, eax;
+///   ret`), so a gated account past the screen still gets its message alerts, which that function
+///   drops while it is true.
+///
+/// Both are whole-function overwrites, not detours: each reads no argument and its result is all
+/// its caller sees, so a self-contained constant is a complete stand-in. The sign-in path re-reads
+/// the gate on every render, so a patch landing after the first render still flips the screen.
+/// `[phoenix] access_gate = false` leaves both as they are.
+fn patch_access(log: &Logger, base: usize, targets: &phoecord_sigs::targets::Targets) {
+    use phoecord_sigs::locate::{X86_NO_GATE, X86_RETURN_FALSE};
+    if !access_gate_enabled() {
+        return log.log("access_gate: left as it is ([phoenix] access_gate = false)");
+    }
+    patch_const(
+        log,
+        "access_gate",
+        "no gate",
+        base,
+        &targets.access_gate,
+        &X86_NO_GATE,
+    );
+    patch_const(
+        log,
+        "access_enforced",
+        "not enforced",
+        base,
+        &targets.access_enforced,
+        &X86_RETURN_FALSE,
+    );
+}
+
+/// Overwrites the function at `base + rva` with `bytes` (a self-contained small x86-64 function)
+/// and reads it back so the log shows the patch landed, not only that the write returned `Ok` — a
+/// mismatch (the page not writable after all) is the one silent failure.
+fn patch_const(
+    log: &Logger,
+    name: &str,
+    answer: &str,
+    base: usize,
+    rva: &Result<usize, String>,
+    bytes: &[u8],
+) {
+    let rva = match rva {
+        Ok(rva) => *rva,
+        Err(e) => return log.log(&format!("{name}: off (not found: {e})")),
+    };
+    let at = base + rva;
+    // SAFETY: `at` is the entry of the function the structural locator found in this image;
+    // `bytes` is a self-contained `mov al, 2; ret` or `xor eax, eax; ret` that reads no argument
+    // and returns the value the function's callers already expect, so overwriting the entry with
+    // it is a complete replacement of the function; no other thread may be inside it meanwhile
+    // (`patch_code`'s own contract, enforced by `while_suspended`).
+    if let Err(e) = unsafe { super::detour::patch_code(at, at, bytes) } {
+        return log.log(&format!("{name}: off (cannot patch rva {rva:#x}: {e:?})"));
+    }
+    let mut buf = [0u8; 8];
+    let back = &mut buf[..bytes.len().min(8)];
+    let verified = super::memory::ProcessMemory.read(at, back) && back == bytes;
+    log.log(&format!(
+        "{name}: read patched to \"{answer}\" (rva {rva:#x}{})",
+        if verified {
+            ""
+        } else {
+            ", but the entry does not read back as the patch"
+        }
+    ));
 }
 
 /// The on-screen hooks of Linux: the view wraps and the theme, prepared first and then installed
