@@ -5,6 +5,8 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
+# The build downloads the plugin list, so a cached copy of this step would be out of date
+ARG BUILD_ID
 RUN pnpm build
 
 FROM caddy:2-alpine

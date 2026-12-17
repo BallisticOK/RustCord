@@ -40,6 +40,7 @@ jobs:
                   context: .
                   platforms: linux/amd64,linux/arm64
                   push: true
+                  build-args: BUILD_ID=${{ github.run_id }}
                   tags: |
                       ${{ env.IMAGE }}:latest
                       ${{ env.IMAGE }}:${{ github.sha }}
