@@ -20,13 +20,9 @@ import { useSettings } from "@api/Settings";
 import { getCloudBlob, getCloudBlobDate, putCloudBlob } from "@api/SettingsSync/cloudBlobs";
 import { downloadSettingsBackup, exportSettings, importSettings, uploadSettingsBackup } from "@api/SettingsSync/offline";
 import { Button } from "@components/Button";
-import { Card } from "@components/Card";
-import { Flex } from "@components/Flex";
-import { Heading } from "@components/Heading";
-import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
+import { Group, Notice, Section, SettingRow } from "@components/settings/Layout";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
-import { Text } from "@components/Text";
 import { Alerts, showToast, useEffect, useState } from "@webpack/common";
 
 async function backupToCloud(onDone: (at: number) => void) {
@@ -61,77 +57,72 @@ function restoreFromCloud() {
 function CloudBackupSection() {
     const { cloud } = useSettings(["cloud.authenticated"]);
     const [lastBackup, setLastBackup] = useState<number | null>(null);
+    const [isBusy, setIsBusy] = useState(false);
 
     useEffect(() => {
         if (cloud.authenticated) getCloudBlobDate("backup").then(setLastBackup).catch(() => { });
     }, [cloud.authenticated]);
 
+    async function backUp() {
+        setIsBusy(true);
+        await backupToCloud(setLastBackup);
+        setIsBusy(false);
+    }
+
     return (
-        <>
-            <Heading tag="h4" className={Margins.top16}>Back up to RustCord Cloud</Heading>
+        <Section title="In RustCord Cloud" description="Keeps one full backup: settings, QuickCSS, themes and plugin data.">
             {cloud.authenticated
                 ? (
-                    <>
-                        <Paragraph size="md">
-                            Keeps one full backup in RustCord Cloud: settings, Quick CSS, themes and plugin data.
-                            {lastBackup ? ` Last backup: ${new Date(lastBackup).toLocaleString()}.` : " You haven't made one yet."}
-                        </Paragraph>
-                        <Flex>
-                            <Button onClick={() => backupToCloud(setLastBackup)}>Back up everything now</Button>
-                            <Button variant="secondary" disabled={!lastBackup} onClick={restoreFromCloud}>Restore from Cloud</Button>
-                        </Flex>
-                    </>
+                    <Group>
+                        <SettingRow
+                            title="Back up everything"
+                            description={lastBackup ? `Last backup: ${new Date(lastBackup).toLocaleString()}` : "You haven't made a backup yet"}
+                        >
+                            <Button size="small" disabled={isBusy} onClick={backUp}>{isBusy ? "Backing up..." : "Back up now"}</Button>
+                        </SettingRow>
+                        <SettingRow title="Restore this device" description="Replaces what's on this device with the Cloud backup">
+                            <Button size="small" variant="secondary" disabled={!lastBackup || isBusy} onClick={restoreFromCloud}>Restore</Button>
+                        </SettingRow>
+                    </Group>
                 )
-                : <Paragraph size="md">Sign in on the Cloud tab to keep a backup in RustCord Cloud.</Paragraph>}
-        </>
+                : (
+                    <Notice title="You're not signed in">
+                        <Paragraph>Sign in on the Cloud page to keep a backup in RustCord Cloud.</Paragraph>
+                    </Notice>
+                )}
+        </Section>
     );
 }
 
 function BackupAndRestoreTab() {
     return (
-        <SettingsTab>
-            <Flex flexDirection="column" gap="0.5em">
-                <Card variant="warning">
-                    <Heading tag="h4">Warning</Heading>
-                    <Paragraph>Importing a backup will overwrite your current settings.</Paragraph>
-                </Card>
+        <SettingsTab intro="Move your setup to another device, or get it back after reinstalling RustCord or Discord. Login secrets, like your Cloud sign-in, are never included.">
+            <Section title="Save to a file">
+                <Group>
+                    <SettingRow title="Settings" description="QuickCSS, theme links and plugin settings">
+                        <Button size="small" onClick={() => downloadSettingsBackup()}>Export settings</Button>
+                    </SettingRow>
+                    <SettingRow
+                        title="Everything"
+                        description="Settings, plus your theme files and plugin data like bookmarks, reminders, scheduled messages and renamed users"
+                    >
+                        <Button size="small" onClick={() => downloadSettingsBackup({ full: true })}>Export everything</Button>
+                    </SettingRow>
+                </Group>
+            </Section>
 
-                <Paragraph size="md" className={Margins.bottom8}>
-                    Save your RustCord setup to a file to move it to another device, or to recover it after reinstalling
-                    RustCord or Discord. Login secrets (your Cloud sign-in and DiscordMCP token) are never included.
-                </Paragraph>
+            <Section title="Restore from a file">
+                <Notice
+                    variant="warning"
+                    title="This overwrites your current settings"
+                    actions={<Button size="small" variant="secondary" onClick={() => uploadSettingsBackup()}>Choose a backup</Button>}
+                >
+                    <Paragraph>Export your settings first if you might want them back.</Paragraph>
+                </Notice>
+            </Section>
 
-                <Heading tag="h4">A settings export contains:</Heading>
-                <Text size="md" className={Margins.bottom8}>
-                    <ul>
-                        <li>&mdash; Custom QuickCSS</li>
-                        <li>&mdash; Theme Links</li>
-                        <li>&mdash; Plugin Settings</li>
-                    </ul>
-                </Text>
-                <Heading tag="h4">"Export everything" also contains:</Heading>
-                <Text size="md" className={Margins.bottom8}>
-                    <ul>
-                        <li>&mdash; Your theme files</li>
-                        <li>&mdash; Plugin data, like bookmarks, reminders, scheduled messages and renamed users</li>
-                    </ul>
-                </Text>
-
-                <Flex>
-                    <Button onClick={() => uploadSettingsBackup()}>
-                        Import Backup
-                    </Button>
-                    <Button variant="secondary" onClick={() => downloadSettingsBackup()}>
-                        Export Settings
-                    </Button>
-                    <Button variant="secondary" onClick={() => downloadSettingsBackup({ full: true })}>
-                        Export Everything
-                    </Button>
-                </Flex>
-
-                <CloudBackupSection />
-            </Flex>
-        </SettingsTab >
+            <CloudBackupSection />
+        </SettingsTab>
     );
 }
 

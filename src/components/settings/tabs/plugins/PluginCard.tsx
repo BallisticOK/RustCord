@@ -12,7 +12,7 @@ import { AddonCard } from "@components/settings/AddonCard";
 import { Plugin } from "@utils/types";
 import { React, showToast } from "@webpack/common";
 
-import { cl, logger } from ".";
+import { logger } from ".";
 import { openPluginModal } from "./PluginModal";
 
 interface PluginCardProps extends React.HTMLProps<HTMLDivElement> {
@@ -20,9 +20,10 @@ interface PluginCardProps extends React.HTMLProps<HTMLDivElement> {
     disabled: boolean;
     onRestartNeeded(name: string, key: string): void;
     isNew?: boolean;
+    footer?: React.ReactNode;
 }
 
-export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, isNew }: PluginCardProps) {
+export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, isNew, footer }: PluginCardProps) {
     const settings = Settings.plugins[plugin.name];
 
     const isEnabled = () => isPluginEnabled(plugin.name);
@@ -84,6 +85,7 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
             name={plugin.name}
             description={plugin.description}
             isNew={isNew}
+            footer={footer}
             enabled={isEnabled()}
             setEnabled={toggleEnabled}
             disabled={disabled}
@@ -91,13 +93,14 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
             onMouseLeave={onMouseLeave}
             infoButton={
                 <button
-                    role="switch"
+                    type="button"
+                    aria-label={hasAnyVisibleSettings(plugin) ? `Settings for ${plugin.name}` : `About ${plugin.name}`}
                     onClick={() => openPluginModal(plugin, onRestartNeeded)}
-                    className={cl("info-button")}
+                    className="vc-addon-icon-button"
                 >
                     {hasAnyVisibleSettings(plugin)
-                        ? <CogWheel className={cl("info-icon")} />
-                        : <InfoIcon className={cl("info-icon")} />
+                        ? <CogWheel />
+                        : <InfoIcon />
                     }
                 </button>
             } />

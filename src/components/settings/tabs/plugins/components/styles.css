@@ -7,13 +7,14 @@
 .vc-plugins-setting-content {
     display: flex;
     flex-direction: column;
-    gap: 0.5em;
+    gap: 8px;
 }
 
 .vc-plugins-setting-inline {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    gap: 16px;
 }
 
 .vc-plugins-setting-label {

@@ -18,13 +18,17 @@
 
 import ErrorBoundary from "@components/ErrorBoundary";
 import { handleComponentFailed } from "@components/handleComponentFailed";
+import { Paragraph } from "@components/Paragraph";
 import { onlyOnce } from "@utils/onlyOnce";
 import { Modal, openModal } from "@webpack/common";
-import type { ComponentType, PropsWithChildren } from "react";
+import type { ComponentType, PropsWithChildren, ReactNode } from "react";
 
-export function SettingsTab({ children }: PropsWithChildren) {
+export function SettingsTab({ intro, children }: PropsWithChildren<{ intro?: ReactNode; }>) {
     return (
-        <section className="vc-settings-tab">{children}</section>
+        <section className="vc-settings-tab">
+            {intro && <Paragraph size="md" defaultColor={false} className="vc-settings-intro">{intro}</Paragraph>}
+            {children}
+        </section>
     );
 }
 

@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { Flex } from "@components/Flex";
 import { DeleteIcon } from "@components/Icons";
 import { Link } from "@components/Link";
 import { AddonCard } from "@components/settings/AddonCard";
@@ -29,27 +28,28 @@ export function ThemeCard({ theme, enabled, onChange, onDelete }: ThemeCardProps
             setEnabled={onChange}
             infoButton={
                 IS_WEB && (
-                    <div style={{ cursor: "pointer", color: "var(--status-danger" }} onClick={onDelete}>
+                    <button type="button" className="vc-addon-icon-button" aria-label={`Delete ${theme.name}`} onClick={onDelete}>
                         <DeleteIcon />
-                    </div>
+                    </button>
                 )
             }
             footer={
-                <Flex flexDirection="row" gap="0.2em">
-                    {!!theme.website && <Link href={theme.website}>Website</Link>}
-                    {!!(theme.website && theme.invite) && " • "}
-                    {!!theme.invite && (
-                        <Link
-                            href={`https://discord.gg/${theme.invite}`}
-                            onClick={async e => {
-                                e.preventDefault();
-                                theme.invite != null && openInviteModal(theme.invite).catch(() => showToast({ text: "Invalid or expired invite", variant: "critical" }));
-                            }}
-                        >
-                            Discord Server
-                        </Link>
-                    )}
-                </Flex>
+                (theme.website || theme.invite) && (
+                    <div className="vc-settings-theme-links-row">
+                        {!!theme.website && <Link href={theme.website}>Website</Link>}
+                        {!!theme.invite && (
+                            <Link
+                                href={`https://discord.gg/${theme.invite}`}
+                                onClick={e => {
+                                    e.preventDefault();
+                                    openInviteModal(theme.invite!).catch(() => showToast({ text: "Invalid or expired invite", variant: "critical" }));
+                                }}
+                            >
+                                Discord server
+                            </Link>
+                        )}
+                    </div>
+                )
             }
         />
     );

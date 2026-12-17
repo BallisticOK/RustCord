@@ -5,14 +5,10 @@
  */
 
 import { Button } from "@components/Button";
-import { Divider } from "@components/Divider";
-import { ErrorCard } from "@components/ErrorCard";
-import { Heading } from "@components/Heading";
 import { Link } from "@components/Link";
-import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
+import { Notice } from "@components/settings/Layout";
 import { CspBlockedUrls, useCspErrors } from "@utils/cspViolations";
-import { classes } from "@utils/misc";
 import { promptToRestart } from "@utils/promptToRestart";
 import { useForceUpdater } from "@utils/react";
 
@@ -45,38 +41,28 @@ export function CspErrorCard() {
     const hasImgurHtmlDomain = errors.some(isImgurHtmlDomain);
 
     return (
-        <ErrorCard>
-            <Heading className={Margins.bottom8}>Blocked Resources</Heading>
-            <Paragraph>Some images, styles, or fonts were blocked because they come from disallowed domains.</Paragraph>
-            <Paragraph>It is highly recommended to move them to GitHub or Imgur. But you may also allow domains if you fully trust them.</Paragraph>
+        <Notice variant="danger" title="Some of your theme was blocked">
             <Paragraph>
-                After allowing a domain, you have to fully close (from tray / task manager) and restart {IS_DISCORD_DESKTOP ? "Discord" : "Vesktop"} to apply the change.
+                These images, styles or fonts come from sites that aren't allowed. It's best to move them to GitHub or Imgur, but you can allow a site if you fully trust it.
+                Then fully close {IS_DISCORD_DESKTOP ? "Discord" : "Vesktop"} (from the tray or task manager) and open it again.
             </Paragraph>
 
-            <Heading className={classes(Margins.top16, Margins.bottom8)}>Blocked URLs</Heading>
             <div className="vc-settings-csp-list">
-                {errors.map((url, i) => (
-                    <div key={url}>
-                        {i !== 0 && <Divider className={Margins.bottom8} />}
-                        <div className="vc-settings-csp-row">
-                            <Link href={url}>{url}</Link>
-                            <Button variant="secondary" onClick={() => allowUrl(url)} disabled={isImgurHtmlDomain(url)}>
-                                Allow
-                            </Button>
-                        </div>
+                {errors.map(url => (
+                    <div key={url} className="vc-settings-csp-row">
+                        <Link href={url}>{url}</Link>
+                        <Button size="small" variant="secondary" onClick={() => allowUrl(url)} disabled={isImgurHtmlDomain(url)}>
+                            Allow
+                        </Button>
                     </div>
                 ))}
             </div>
 
             {hasImgurHtmlDomain && (
-                <>
-                    <Divider className={classes(Margins.top8, Margins.bottom16)} />
-                    <Paragraph>
-                        Imgur links should be direct links in the form of <code>https://i.imgur.com/...</code>
-                    </Paragraph>
-                    <Paragraph>To obtain a direct link, right-click the image and select "Copy image address".</Paragraph>
-                </>
+                <Paragraph>
+                    Imgur links should look like <code>https://i.imgur.com/...</code>. To get one, right-click the image and select "Copy image address".
+                </Paragraph>
             )}
-        </ErrorCard>
+        </Notice>
     );
 }

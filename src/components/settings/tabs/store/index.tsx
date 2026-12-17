@@ -6,152 +6,250 @@
 
 import "./styles.css";
 
-import { CUSTOM_PLUGINS_SUPPORTED, PERMISSIONS, refreshCustomPlugins, setCustomPluginEnabled, useCustomPlugins } from "@api/CustomPlugins";
-import { Settings } from "@api/Settings";
-import { Button } from "@components/Button";
+import { CUSTOM_PLUGINS_SUPPORTED, CustomPluginEntry, PERMISSIONS, refreshCustomPlugins, setCustomPluginEnabled, useCustomPlugins } from "@api/CustomPlugins";
+import { Settings, useSettings } from "@api/Settings";
+import { Button, LinkButton, TextButton } from "@components/Button";
 import { Card } from "@components/Card";
-import ErrorBoundary from "@components/ErrorBoundary";
 import { Heading } from "@components/Heading";
 import { Link } from "@components/Link";
-import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
-import { CustomPluginCard } from "@components/settings/tabs/plugins/CustomPluginsSection";
+import { EmptyState, Notice, Pill, Section } from "@components/settings/Layout";
+import { CustomPluginStatus } from "@components/settings/tabs/plugins/CustomPluginsSection";
+import { Switch } from "@components/Switch";
 import { STORE_URL, StoreInstall, StoreKind, StoreListing } from "@shared/store";
 import { classNameFactory } from "@utils/css";
-import { classes } from "@utils/misc";
-import { Select, showToast, TextInput, useEffect, useMemo, useState } from "@webpack/common";
+import { confirmAction, copyWithToast } from "@utils/discord";
+import { pluralise } from "@utils/misc";
+import { Select, showToast, useEffect, useState } from "@webpack/common";
 
 const cl = classNameFactory("vc-store-");
 
-const SUBMIT_URL = "https://rustcord.site/store/submit";
+const SITE = "https://rustcord.site";
+const COMMUNITY_PAGES: Record<StoreKind, string> = {
+    plugin: `${SITE}/plugins/community`,
+    theme: `${SITE}/themes`
+};
 
-type Filter = "all" | StoreKind;
+type Action = "install" | "update" | "uninstall";
 type Sort = "popular" | "new" | "name";
+type Show = "all" | "installed" | "updates";
 
-const pluginFileName = (id: string) => `store/${id}.plugin.js`;
-
-async function fetchListings() {
-    const res = await fetch(STORE_URL, { cache: "no-store" });
-    if (!res.ok) throw new Error(`The store answered ${res.status}`);
-    return (await res.json() as { items: StoreListing[]; }).items;
+interface CatalogueItem {
+    id: string;
+    name: string;
+    /** Missing when it was taken down, or the list couldn't be loaded */
+    listing?: StoreListing;
+    install?: StoreInstall;
 }
 
-async function installItem(item: StoreListing) {
-    const result = await RustCordNative.store.install(item.id);
+const pluginFileName = (id: string) => `store/${id}.plugin.js`;
+export const themeFileName = (id: string) => `store-${id}.theme.css`;
 
-    if (result.kind === "theme" && result.themeFile) {
-        if (!Settings.enabledThemes.includes(result.themeFile)) Settings.enabledThemes = [...Settings.enabledThemes, result.themeFile];
+// Shown straight away when the page is opened again, while a fresh copy loads
+let cachedListings: StoreListing[] | undefined;
+
+export async function fetchListings() {
+    const res = await fetch(STORE_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error(`The server answered ${res.status}`);
+    return cachedListings = (await res.json() as { items: StoreListing[]; }).items;
+}
+
+function setThemeEnabled(id: string, enabled: boolean) {
+    const others = Settings.enabledThemes.filter(t => t !== themeFileName(id));
+    Settings.enabledThemes = enabled ? [...others, themeFileName(id)] : others;
+}
+
+export async function installItem({ id, kind }: StoreListing, isUpdate: boolean) {
+    await RustCordNative.store.install(id);
+    if (kind === "plugin") await refreshCustomPlugins();
+    // An update leaves it on or off, like it was
+    if (isUpdate) return;
+
+    if (kind === "theme") setThemeEnabled(id, true);
+    // Asks the user to approve the plugin's permissions, then starts it
+    else await setCustomPluginEnabled(pluginFileName(id), true);
+}
+
+export const installError = (e: any) => String(e?.message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, "");
+
+async function uninstallItem({ id, kind }: StoreInstall) {
+    if (kind === "theme") {
+        setThemeEnabled(id, false);
+        await RustCordNative.store.uninstall(id);
         return;
     }
 
+    await setCustomPluginEnabled(pluginFileName(id), false);
+    delete Settings.customPlugins.plugins[pluginFileName(id)];
+    await RustCordNative.store.uninstall(id);
     await refreshCustomPlugins();
-    // Asks the user to approve the plugin's permissions, then starts it
-    await setCustomPluginEnabled(pluginFileName(item.id), true);
 }
 
-async function uninstallItem(install: StoreInstall) {
-    if (install.kind === "plugin") {
-        const fileName = pluginFileName(install.id);
-        await setCustomPluginEnabled(fileName, false);
-        delete Settings.customPlugins.plugins[fileName];
-    } else {
-        const themeFile = `store-${install.id}.theme.css`;
-        Settings.enabledThemes = Settings.enabledThemes.filter(t => t !== themeFile);
-    }
-    await RustCordNative.store.uninstall(install.id);
-    if (install.kind === "plugin") await refreshCustomPlugins();
+const hasUpdate = ({ listing, install }: CatalogueItem) => !!listing && !!install && listing.version !== install.version;
+
+function matches({ name, listing }: CatalogueItem, query: string) {
+    return [name, listing?.description, listing?.author.name].some(s => s?.toLowerCase().includes(query));
 }
 
-function StoreCard({ item, installed, busy, onAction }: {
-    item: StoreListing;
-    installed?: StoreInstall;
-    busy: boolean;
-    onAction(action: "install" | "update" | "uninstall"): void;
-}) {
-    const outdated = installed && installed.version !== item.version;
+const Sorters: Record<Sort, (a: CatalogueItem, b: CatalogueItem) => number> = {
+    popular: (a, b) => (b.listing?.installs ?? 0) - (a.listing?.installs ?? 0),
+    new: (a, b) => (b.listing?.updated ?? 0) - (a.listing?.updated ?? 0),
+    name: (a, b) => a.name.localeCompare(b.name)
+};
+
+interface CommunityCardProps {
+    kind: StoreKind;
+    item: CatalogueItem;
+    enabled: boolean;
+    plugin?: CustomPluginEntry;
+    running?: Action;
+    disabled: boolean;
+    onAction(action: Action): void;
+}
+
+function CommunityCard({ kind, item, enabled, plugin, running, disabled, onAction }: CommunityCardProps) {
+    const { id, name, listing, install } = item;
+    const outdated = hasUpdate(item);
 
     return (
-        <Card className={cl("card")} defaultPadding>
+        <Card className={cl("card")}>
             <div className={cl("card-header")}>
-                <img className={cl("avatar")} src={item.author.avatar} alt="" />
+                {listing && <img className={cl("avatar")} src={listing.author.avatar} alt="" />}
                 <div className={cl("card-title")}>
-                    <Heading tag="h4">{item.name} <span className={cl("muted")}>v{item.version}</span></Heading>
-                    <Paragraph className={cl("muted")}>
-                        {item.kind === "theme" ? "Theme" : "Plugin"} by {item.author.name} · {item.installs} install{item.installs === 1 ? "" : "s"}
+                    <Heading tag="h4">{name}</Heading>
+                    <Paragraph className={cl("muted")} defaultColor={false}>
+                        {listing ? `${listing.author.name} · ${pluralise(listing.installs, "install")}` : `Version ${install!.version}`}
                     </Paragraph>
                 </div>
+                {install && (
+                    <Switch
+                        aria-label={`Use ${name}`}
+                        checked={enabled}
+                        disabled={disabled}
+                        onChange={v => kind === "theme" ? setThemeEnabled(id, v) : setCustomPluginEnabled(pluginFileName(id), v)}
+                    />
+                )}
             </div>
 
-            <Paragraph className={Margins.top8}>{item.description}</Paragraph>
-
-            {item.permissions.length > 0 && (
-                <div className={classes(cl("chips"), Margins.top8)}>
-                    {item.permissions.map(p => (
-                        <span key={p} className={classes(cl("chip"), cl(`chip-${PERMISSIONS[p]?.risk ?? "high"}`))} title={PERMISSIONS[p]?.label ?? p}>{p}</span>
-                    ))}
-                    {item.network.length > 0 && <span className={cl("chip")} title="Sites it can connect to">{item.network.join(", ")}</span>}
+            {install && (
+                <div className={cl("chips")}>
+                    <Pill variant={enabled ? "positive" : undefined}>{enabled ? "On" : "Off"}</Pill>
+                    {outdated && <Pill variant="warning">Version {listing!.version} is out</Pill>}
                 </div>
             )}
 
-            <div className={classes(cl("actions"), Margins.top16)}>
-                {!installed && <Button size="small" disabled={busy} onClick={() => onAction("install")}>{busy ? "Installing..." : "Install"}</Button>}
-                {outdated && <Button size="small" variant="positive" disabled={busy} onClick={() => onAction("update")}>{busy ? "Updating..." : `Update to v${item.version}`}</Button>}
-                {installed && <Button size="small" variant="dangerSecondary" disabled={busy} onClick={() => onAction("uninstall")}>Uninstall</Button>}
-                {installed && !outdated && <span className={cl("installed")}>✓ Installed</span>}
-                <Link className={cl("code-link")} href={`${STORE_URL}/${item.id}/code`}>View code</Link>
-                {item.website && <Link className={cl("code-link")} href={item.website}>Website</Link>}
+            <Paragraph>{listing?.description ?? "Its details aren't available right now. You can keep using it or remove it."}</Paragraph>
+
+            {!!listing?.permissions.length && (
+                <ul className={cl("permissions")} aria-label="What it can do">
+                    {listing.permissions.map(p => <li key={p}>{PERMISSIONS[p]?.label ?? p}</li>)}
+                    {listing.network.length > 0 && <li>Sites: {listing.network.join(", ")}</li>}
+                </ul>
+            )}
+
+            {plugin && <CustomPluginStatus entry={plugin} />}
+
+            <div className={cl("actions")}>
+                {!install && (
+                    <Button size="small" disabled={disabled} onClick={() => onAction("install")}>
+                        {running === "install" ? "Installing..." : "Install"}
+                    </Button>
+                )}
+                {outdated && (
+                    <Button size="small" disabled={disabled} onClick={() => onAction("update")}>
+                        {running === "update" ? "Updating..." : "Update"}
+                    </Button>
+                )}
+                {install && (
+                    <Button size="small" variant="dangerSecondary" disabled={disabled} onClick={() => onAction("uninstall")}>
+                        {running === "uninstall" ? "Removing..." : "Remove"}
+                    </Button>
+                )}
+                {listing && (
+                    <div className={cl("links")}>
+                        <Link href={`${COMMUNITY_PAGES[kind]}/${id}`}>{kind === "theme" ? "Preview" : "Details"}</Link>
+                        <Link href={`${STORE_URL}/${id}/code`}>Code</Link>
+                        <TextButton variant="link" onClick={() => copyWithToast(`${COMMUNITY_PAGES[kind]}/${id}`, "Link copied. Paste it in a chat to share it")}>Share</TextButton>
+                        {listing.website && <Link href={listing.website}>Website</Link>}
+                    </div>
+                )}
             </div>
         </Card>
     );
 }
 
-/** The Community view inside the Plugins tab: reviewed, signed plugins and themes from rustcord.site. */
-export function CommunityPlugins() {
-    const [items, setItems] = useState<StoreListing[]>();
+/** Reviewed, signed plugins or themes from rustcord.site */
+export function CommunityCatalogue({ kind, query }: { kind: StoreKind; query: string; }) {
+    const [listings, setListings] = useState(cachedListings);
     const [error, setError] = useState<string>();
     const [installs, setInstalls] = useState<StoreInstall[]>([]);
-    const [busy, setBusy] = useState<string>();
-    const [query, setQuery] = useState("");
-    const [filter, setFilter] = useState<Filter>("all");
+    const [running, setRunning] = useState<{ id: string; action: Action; }>();
+    const [show, setShow] = useState<Show>("all");
     const [sort, setSort] = useState<Sort>("popular");
-    const customPlugins = useCustomPlugins();
+    const { enabledThemes, customPlugins } = useSettings(["enabledThemes", "customPlugins.plugins.*"]);
+    const pluginEntries = useCustomPlugins();
 
     const loadInstalls = () => RustCordNative.store.installed().then(setInstalls);
 
+    function loadListings() {
+        setError(undefined);
+        fetchListings().then(setListings, e => setError(String(e?.message ?? e)));
+    }
+
     useEffect(() => {
-        fetchListings().then(setItems, e => setError(String(e?.message ?? e)));
+        if (!CUSTOM_PLUGINS_SUPPORTED) return;
+        loadListings();
         loadInstalls();
     }, []);
 
-    const shown = useMemo(() => {
-        const q = query.trim().toLowerCase();
-        const list = (items ?? []).filter(i =>
-            (filter === "all" || i.kind === filter) &&
-            (!q || i.name.toLowerCase().includes(q) || i.description.toLowerCase().includes(q) || i.author.name.toLowerCase().includes(q))
+    if (!CUSTOM_PLUGINS_SUPPORTED) {
+        return (
+            <Notice
+                title={`Community ${kind}s need the desktop app`}
+                actions={<LinkButton size="small" href={COMMUNITY_PAGES[kind]}>See them on rustcord.site</LinkButton>}
+            >
+                <Paragraph>You can install them from here in the RustCord desktop app.</Paragraph>
+            </Notice>
         );
-        if (sort === "new") list.sort((a, b) => b.updated - a.updated);
-        else if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
-        else list.sort((a, b) => b.installs - a.installs);
-        return list;
-    }, [items, query, filter, sort]);
+    }
 
-    const updates = (items ?? []).filter(i => installs.some(x => x.id === i.id && x.version !== i.version));
+    const items: CatalogueItem[] = (listings ?? [])
+        .filter(l => l.kind === kind)
+        .map(l => ({ id: l.id, name: l.name, listing: l, install: installs.find(i => i.id === l.id) }));
+    for (const install of installs) {
+        if (install.kind === kind && !items.some(i => i.id === install.id)) items.push({ id: install.id, name: install.name, install });
+    }
 
-    async function run(item: StoreListing, action: "install" | "update" | "uninstall") {
-        setBusy(item.id);
+    const updates = items.filter(hasUpdate);
+    const shown = items
+        .filter(i => show === "all" || (show === "installed" ? i.install : hasUpdate(i)))
+        .filter(i => matches(i, query.trim().toLowerCase()))
+        // The ones you have come first
+        .sort((a, b) => Number(!!b.install) - Number(!!a.install) || Sorters[sort](a, b));
+
+    const isEnabled = (id: string) => kind === "theme"
+        ? enabledThemes.includes(themeFileName(id))
+        : !!customPlugins.plugins[pluginFileName(id)]?.enabled;
+
+    async function run(item: CatalogueItem, action: Action) {
+        if (action === "uninstall" && !await confirmAction({
+            title: `Remove ${item.name}?`,
+            subtitle: kind === "plugin" ? "This also deletes the settings you chose for it." : "You can install it again later.",
+            confirmText: "Remove",
+            cancelText: "Cancel"
+        })) return;
+
+        setRunning({ id: item.id, action });
         try {
-            if (action === "uninstall") {
-                const install = installs.find(i => i.id === item.id);
-                if (install) await uninstallItem(install);
-                showToast({ text: `Removed ${item.name}`, variant: "success" });
-            } else {
-                await installItem(item);
-                showToast({ text: action === "update" ? `Updated ${item.name}` : `Installed ${item.name}`, variant: "success" });
-            }
+            if (action === "uninstall") await uninstallItem(item.install!);
+            else await installItem(item.listing!, action === "update");
+
+            const done = { install: "Installed", update: "Updated", uninstall: "Removed" }[action];
+            showToast({ text: `${done} ${item.name}`, variant: "success" });
         } catch (e: any) {
-            showToast({ text: String(e?.message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, ""), variant: "critical" });
+            showToast({ text: installError(e), variant: "critical" });
         } finally {
-            setBusy(undefined);
+            setRunning(undefined);
             await loadInstalls();
         }
     }
@@ -160,47 +258,72 @@ export function CommunityPlugins() {
         for (const item of updates) await run(item, "update");
     }
 
-    if (!CUSTOM_PLUGINS_SUPPORTED) {
-        return (
-            <Card className={cl("banner")} defaultPadding>
-                <Heading tag="h3">Community plugins need the desktop app</Heading>
-                <Paragraph>Community plugins run in the RustCord desktop app. Install it from rustcord.site/download to use them.</Paragraph>
-            </Card>
-        );
+    function renderList() {
+        if (shown.length) {
+            return (
+                <div className="vc-settings-grid">
+                    {shown.map(item => (
+                        <CommunityCard
+                            key={item.id}
+                            kind={kind}
+                            item={item}
+                            enabled={isEnabled(item.id)}
+                            plugin={item.install && pluginEntries.find(e => e.fileName === pluginFileName(item.id))}
+                            running={running?.id === item.id ? running.action : undefined}
+                            disabled={!!running}
+                            onAction={action => run(item, action)}
+                        />
+                    ))}
+                </div>
+            );
+        }
+
+        if (!listings) return error ? null : <EmptyState title={`Loading community ${kind}s...`} />;
+        if (!items.length) return <EmptyState title="Nothing here yet"><Paragraph>Be the first to share a {kind}!</Paragraph></EmptyState>;
+        if (show === "updates" && !updates.length) return <EmptyState title="Everything is up to date" />;
+        if (show === "installed" && !query) return <EmptyState title={`You haven't installed any community ${kind}s`} />;
+        return <EmptyState title={`No community ${kind}s match`}><Paragraph>Try another search or filter.</Paragraph></EmptyState>;
     }
 
-    const installedPlugins = customPlugins.filter(e => e.store);
-
     return (
-        <>
-            <Card className={classes(cl("banner"), Margins.bottom16)} defaultPadding>
-                <Heading tag="h3">Plugins and themes from the community</Heading>
-                <Paragraph>
-                    Everything here was reviewed and signed before it went in, and plugins run in a sandbox that can only do what you allow.
-                    Made something? <Link href={SUBMIT_URL}>Submit it on rustcord.site</Link>.
-                </Paragraph>
-            </Card>
-
+        <Section
+            title={`From rustcord.site${listings ? ` (${items.length})` : ""}`}
+            description={<>
+                {kind === "theme"
+                    ? "Each theme is reviewed and signed before it's listed. "
+                    : "Each plugin is reviewed and signed before it's listed, and runs in a sandbox that can only do what you allow. "}
+                <Link href={`${SITE}/store/submit?kind=${kind}`}>Share your own</Link>
+            </>}
+        >
             {updates.length > 0 && (
-                <Card className={classes(cl("updates"), Margins.bottom16)} defaultPadding>
-                    <Paragraph>{updates.length} update{updates.length === 1 ? "" : "s"} available: {updates.map(u => u.name).join(", ")}</Paragraph>
-                    <Button size="small" variant="positive" disabled={!!busy} onClick={updateAll}>Update all</Button>
-                </Card>
+                <Notice
+                    title={`${pluralise(updates.length, "update")} available`}
+                    actions={<Button size="small" disabled={!!running} onClick={updateAll}>Update all</Button>}
+                >
+                    <Paragraph>{updates.map(u => u.name).join(", ")}</Paragraph>
+                </Notice>
             )}
 
-            <ErrorBoundary noop>
-                <TextInput style={{ height: 40 }} placeholder="Search plugins and themes..." value={query} onChange={setQuery} />
-            </ErrorBoundary>
-            <div className={classes(cl("filters"), Margins.top8, Margins.bottom16)}>
+            {error && (
+                <Notice
+                    variant="danger"
+                    title={`Couldn't load community ${kind}s`}
+                    actions={<Button size="small" variant="secondary" onClick={loadListings}>Try again</Button>}
+                >
+                    <Paragraph>{error}. The ones you installed still work.</Paragraph>
+                </Notice>
+            )}
+
+            <div className="vc-settings-toolbar">
                 <Select
                     options={[
-                        { label: "Plugins and themes", value: "all", default: true },
-                        { label: "Plugins", value: "plugin" },
-                        { label: "Themes", value: "theme" }
+                        { label: `All community ${kind}s`, value: "all", default: true },
+                        { label: "Installed", value: "installed" },
+                        { label: "Updates available", value: "updates" }
                     ]}
                     serialize={String}
-                    select={setFilter}
-                    isSelected={v => v === filter}
+                    select={setShow}
+                    isSelected={v => v === show}
                     closeOnSelect
                 />
                 <Select
@@ -216,35 +339,7 @@ export function CommunityPlugins() {
                 />
             </div>
 
-            {error && <Paragraph className={cl("error")}>Couldn't load community plugins: {error}</Paragraph>}
-            {!items && !error && <Paragraph className={cl("muted")}>Loading community plugins...</Paragraph>}
-            {items && shown.length === 0 && (
-                <div className={cl("empty")}>
-                    {items.length === 0 ? "Nothing here yet. Be the first to share something!" : "Nothing matches that search."}
-                </div>
-            )}
-
-            <div className={cl("grid")}>
-                {shown.map(item => (
-                    <StoreCard
-                        key={item.id}
-                        item={item}
-                        installed={installs.find(i => i.id === item.id)}
-                        busy={busy === item.id}
-                        onAction={action => run(item, action)}
-                    />
-                ))}
-            </div>
-
-            {installedPlugins.length > 0 && (
-                <>
-                    <Heading tag="h3" className={classes(Margins.top20, Margins.bottom8)}>Installed from the community</Heading>
-                    <Paragraph className={classes(cl("muted"), Margins.bottom8)}>Switch them on or off, change their settings, or see what they logged.</Paragraph>
-                    <div className={cl("installed-list")}>
-                        {installedPlugins.map(entry => <CustomPluginCard key={entry.fileName} entry={entry} />)}
-                    </div>
-                </>
-            )}
-        </>
+            {renderList()}
+        </Section>
     );
 }

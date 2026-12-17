@@ -6,7 +6,6 @@
 
 import "./QuickAction.css";
 
-import { Card } from "@components/Card";
 import { classNameFactory } from "@utils/css";
 import type { ComponentType, PropsWithChildren, ReactNode } from "react";
 
@@ -24,7 +23,7 @@ export function QuickAction(props: QuickActionProps) {
     const { Icon, action, text, disabled, style } = props;
 
     return (
-        <button className={cl("pill")} onClick={action} disabled={disabled} style={style}>
+        <button type="button" className={cl("pill")} onClick={action} disabled={disabled} style={style}>
             <Icon className={cl("img")} />
             {text}
         </button>
@@ -33,8 +32,8 @@ export function QuickAction(props: QuickActionProps) {
 
 export function QuickActionCard(props: PropsWithChildren) {
     return (
-        <Card className={cl("card")}>
+        <div className={cl("card")}>
             {props.children}
-        </Card>
+        </div>
     );
 }

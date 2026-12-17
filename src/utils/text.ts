@@ -179,3 +179,13 @@ export function toInlineCode(s: string) {
 export const escapeRegExp: (s: string) => string = RegExp.escape ?? function (s: string) {
     return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 };
+
+/** Text of link previews and bot cards. Discord names the parts differently once it has stored a message */
+export function getEmbedText(embed: any): string[] {
+    return [
+        embed.author?.name,
+        embed.rawTitle ?? embed.title,
+        embed.rawDescription ?? embed.description,
+        ...(embed.fields ?? []).flatMap((f: any) => [f.rawName ?? f.name, f.rawValue ?? f.value])
+    ].filter(text => typeof text === "string");
+}

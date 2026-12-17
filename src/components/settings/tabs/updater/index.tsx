@@ -18,16 +18,10 @@
 
 import { useSettings } from "@api/Settings";
 import { Button } from "@components/Button";
-import { Card } from "@components/Card";
-import { Divider } from "@components/Divider";
-import { Flex } from "@components/Flex";
-import { FormSwitch } from "@components/FormSwitch";
-import { Heading } from "@components/Heading";
 import { Link } from "@components/Link";
-import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
+import { Group, Notice, Section, SettingRow, SwitchRow } from "@components/settings/Layout";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
-import { classes } from "@utils/misc";
 import { useAwaiter } from "@utils/react";
 import { getRepo, isNewer, UpdateLogger } from "@utils/updater";
 import { React } from "@webpack/common";
@@ -41,27 +35,23 @@ function VesktopSection() {
 
     const [isVesktopOutdated] = useAwaiter<boolean>(VesktopNative.app.isOutdated, { fallbackValue: false });
 
-    return (
-        <Flex className={Margins.bottom20} flexDirection="column" gap="1em">
-            <Card variant="info">
-                <Heading className={Margins.bottom8}>Vesktop & RustCord</Heading>
-                <Paragraph>Vesktop and RustCord are two separate things. This updater is for RustCord.</Paragraph>
-                <Paragraph className={Margins.top8}>
-                    You receive separate popups for Vesktop updates. You can also manually update by installing the <Link href="https://vesktop.dev/install">latest version</Link>.
+    return isVesktopOutdated
+        ? (
+            <Notice
+                variant="warning"
+                title="Your version of Vesktop is outdated"
+                actions={<Button size="small" variant="link" onClick={() => VesktopNative.app.openUpdater()}>Open Vesktop updater</Button>}
+            >
+                <Paragraph>Vesktop updates separately from RustCord.</Paragraph>
+            </Notice>
+        )
+        : (
+            <Notice title="This page updates RustCord, not Vesktop">
+                <Paragraph>
+                    Vesktop shows its own update popups. You can also install the <Link href="https://vesktop.dev/install">latest version</Link> yourself.
                 </Paragraph>
-            </Card>
-
-            {isVesktopOutdated && (
-                <Card variant="warning">
-                    <Heading className={Margins.bottom8}>Vesktop Outdated</Heading>
-                    <Flex flexDirection="column" gap="0.5em">
-                        <Paragraph>Your version of Vesktop is outdated!</Paragraph>
-                        <Button variant="link" onClick={() => VesktopNative.app.openUpdater()}>Open Vesktop Updater</Button>
-                    </Flex>
-                </Card>
-            )}
-        </Flex>
-    );
+            </Notice>
+        );
 }
 
 function Updater() {
@@ -69,7 +59,7 @@ function Updater() {
 
     const [repo, err, repoPending] = useAwaiter(getRepo, {
         fallbackValue: "Loading...",
-        onError: e => UpdateLogger.error("Failed to retrieve repo", err)
+        onError: e => UpdateLogger.error("Failed to retrieve repo", e)
     });
 
     const commonProps: CommonProps = {
@@ -81,49 +71,44 @@ function Updater() {
         <SettingsTab>
             <VesktopSection />
 
-            <div className="vc-settings-switches">
-                <FormSwitch
-                    title="Automatically update"
-                    description="Automatically update RustCord without confirmation prompt"
-                    value={settings.autoUpdate}
-                    onChange={(v: boolean) => settings.autoUpdate = v}
-                    hideBorder
-                />
-                <FormSwitch
-                    title="Get notified when an automatic update completes"
-                    description="Show a notification when RustCord automatically updates"
-                    value={settings.autoUpdateNotification}
-                    onChange={(v: boolean) => settings.autoUpdateNotification = v}
-                    disabled={!settings.autoUpdate}
-                    hideBorder
-                />
-            </div>
-
-            <Heading className={classes(Margins.top20, Margins.bottom8)}>Repo</Heading>
-
-            <Paragraph>
-                {repoPending
-                    ? repo
-                    : err
-                        ? "Failed to retrieve - check console"
-                        : (
-                            <Link href={repo}>
-                                {repo.split("/").slice(-2).join("/")}
-                            </Link>
-                        )
-                }
-                {" "}
-                (<HashLink hash={gitHash} repo={repo} disabled={repoPending} />)
-            </Paragraph>
-
-            <Divider className={classes(Margins.top16, Margins.bottom16)} />
-
-            <Heading className={Margins.bottom8}>Updates</Heading>
-
             {isNewer
                 ? <Newer {...commonProps} />
                 : <Updatable {...commonProps} />
             }
+
+            <Section title="Automatic updates">
+                <Group>
+                    <SwitchRow
+                        title="Update automatically"
+                        description="Installs new versions without asking first"
+                        value={settings.autoUpdate}
+                        onChange={v => settings.autoUpdate = v}
+                    />
+                    <SwitchRow
+                        title="Tell me when an update is done"
+                        description="Shows a notification after RustCord updates itself"
+                        value={settings.autoUpdateNotification}
+                        onChange={v => settings.autoUpdateNotification = v}
+                        disabled={!settings.autoUpdate}
+                    />
+                </Group>
+            </Section>
+
+            <Section title="About this version">
+                <Group>
+                    <SettingRow title="Version">
+                        <code><HashLink hash={gitHash} repo={repo} disabled={repoPending || !!err} /></code>
+                    </SettingRow>
+                    <SettingRow title="Updates come from">
+                        {repoPending
+                            ? <Paragraph>{repo}</Paragraph>
+                            : err
+                                ? <Paragraph>Couldn't find out. Check the console</Paragraph>
+                                : <Link href={repo}>{repo.split("/").slice(-2).join("/")}</Link>
+                        }
+                    </SettingRow>
+                </Group>
+            </Section>
         </SettingsTab>
     );
 }

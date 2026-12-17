@@ -5,13 +5,10 @@
  */
 
 import { Button } from "@components/Button";
-import { Card } from "@components/Card";
-import { ErrorCard } from "@components/ErrorCard";
-import { Flex } from "@components/Flex";
 import { Link } from "@components/Link";
-import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
-import { classes } from "@utils/misc";
+import { Group, Notice, Section, SettingRow } from "@components/settings/Layout";
+import { pluralise } from "@utils/misc";
 import { promptToRestart } from "@utils/promptToRestart";
 import { changes, checkForUpdates, update, updateError } from "@utils/updater";
 import { React, showToast, useState } from "@webpack/common";
@@ -33,37 +30,26 @@ export function HashLink({ repo, hash, disabled = false }: { repo: string, hash:
 
 export function Changes({ updates, repo, repoPending }: CommonProps & { updates: typeof changes; }) {
     return (
-        <Card style={{ padding: "0 0.5em" }} defaultPadding={false}>
-            {updates.map(({ hash, author, message }) => (
-                <div
-                    key={hash}
-                    style={{
-                        marginTop: "0.5em",
-                        marginBottom: "0.5em"
-                    }}
-                >
-                    <code>
-                        <HashLink {...{ repo, hash }} disabled={repoPending} />
-                    </code>
-
-                    <span style={{
-                        marginLeft: "0.5em",
-                        color: "var(--text-default)"
-                    }}>
-                        {message} - {author}
-                    </span>
-                </div>
-            ))}
-        </Card>
+        <Section title="What's new">
+            <Group>
+                {updates.map(({ hash, author, message }) => (
+                    <SettingRow key={hash} title={message} description={`by ${author}`}>
+                        <code>
+                            <HashLink {...{ repo, hash }} disabled={repoPending} />
+                        </code>
+                    </SettingRow>
+                ))}
+            </Group>
+        </Section>
     );
 }
 
 export function Newer(props: CommonProps) {
     return (
         <>
-            <Paragraph className={Margins.bottom8}>
-                Your local copy has more recent commits. Please stash or reset them.
-            </Paragraph>
+            <Notice variant="warning" title="Your copy is ahead of the latest version">
+                <Paragraph>Your local copy has more recent commits. Please stash or reset them.</Paragraph>
+            </Notice>
             <Changes {...props} updates={changes} />
         </>
     );
@@ -75,61 +61,69 @@ export function Updatable(props: CommonProps) {
     const [isUpdating, setIsUpdating] = useState(false);
 
     const isOutdated = (updates?.length ?? 0) > 0;
+    const hasFailed = !updates && !!updateError;
+
+    const checkButton = (
+        <Button
+            size="small"
+            variant="secondary"
+            disabled={isUpdating || isChecking}
+            onClick={runWithDispatch(setIsChecking, async () => {
+                const outdated = await checkForUpdates();
+
+                if (outdated) {
+                    setUpdates(changes);
+                } else {
+                    setUpdates([]);
+
+                    showToast({ text: "No updates found!", position: "bottom" });
+                }
+            })}
+        >
+            {isChecking ? "Checking..." : "Check for updates"}
+        </Button>
+    );
+
+    const updateButton = (
+        <Button
+            size="small"
+            disabled={isUpdating || isChecking}
+            onClick={runWithDispatch(setIsUpdating, async () => {
+                if (await update()) {
+                    setUpdates([]);
+
+                    promptToRestart("relaunch", {
+                        title: "Update Success!",
+                        subtitle: "Successfully updated. Restart now to apply the changes?",
+                        confirmText: "Restart",
+                        cancelText: "Not now!"
+                    });
+                }
+            })}
+        >
+            {isUpdating ? "Updating..." : "Update now"}
+        </Button>
+    );
+
+    if (hasFailed) {
+        return (
+            <Notice variant="danger" title="Couldn't check for updates" actions={checkButton}>
+                <Paragraph>{updateError.stderr || updateError.stdout || "An unknown error occurred. Check the console for more info"}</Paragraph>
+            </Notice>
+        );
+    }
 
     return (
         <>
-            {!updates && updateError ? (
-                <>
-                    <Paragraph>Failed to check updates. Check the console for more info</Paragraph>
-                    <ErrorCard style={{ padding: "1em" }}>
-                        <p>{updateError.stderr || updateError.stdout || "An unknown error occurred"}</p>
-                    </ErrorCard>
-                </>
-            ) : (
-                <Paragraph className={Margins.bottom8}>
-                    {isOutdated ? (updates.length === 1 ? "There is 1 Update" : `There are ${updates.length} Updates`) : "Up to Date!"}
-                </Paragraph>
-            )}
+            <Notice
+                variant={isOutdated ? "info" : "success"}
+                title={isOutdated ? "An update is ready" : "RustCord is up to date"}
+                actions={<>{checkButton}{isOutdated && updateButton}</>}
+            >
+                {isOutdated && <Paragraph>{pluralise(updates.length, "change")} since your version. Discord restarts to finish.</Paragraph>}
+            </Notice>
 
             {isOutdated && <Changes updates={updates} {...props} />}
-
-            <Flex className={classes(Margins.bottom8, Margins.top8)}>
-                {isOutdated && (
-                    <Button
-                        disabled={isUpdating || isChecking}
-                        onClick={runWithDispatch(setIsUpdating, async () => {
-                            if (await update()) {
-                                setUpdates([]);
-
-                                promptToRestart("relaunch", {
-                                    title: "Update Success!",
-                                    subtitle: "Successfully updated. Restart now to apply the changes?",
-                                    confirmText: "Restart",
-                                    cancelText: "Not now!"
-                                });
-                            }
-                        })}
-                    >
-                        Update Now
-                    </Button>
-                )}
-                <Button
-                    disabled={isUpdating || isChecking}
-                    onClick={runWithDispatch(setIsChecking, async () => {
-                        const outdated = await checkForUpdates();
-
-                        if (outdated) {
-                            setUpdates(changes);
-                        } else {
-                            setUpdates([]);
-
-                            showToast({ text: "No updates found!", position: "bottom" });
-                        }
-                    })}
-                >
-                    Check for Updates
-                </Button>
-            </Flex>
         </>
     );
 }

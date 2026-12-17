@@ -22,25 +22,22 @@ import * as DataStore from "@api/DataStore";
 import { isPluginEnabled } from "@api/PluginManager";
 import { useSettings } from "@api/Settings";
 import { Button } from "@components/Button";
-import { Card } from "@components/Card";
-import { Divider } from "@components/Divider";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Heading } from "@components/Heading";
-import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
+import { Disclosure, EmptyState, Group, Notice, SearchField, Section, SettingsTabs } from "@components/settings/Layout";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
-import { CommunityPlugins } from "@components/settings/tabs/store";
+import { CommunityCatalogue } from "@components/settings/tabs/store";
 import { ChangeList } from "@utils/ChangeList";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { isTruthy } from "@utils/guards";
 import { Logger } from "@utils/Logger";
-import { classes } from "@utils/misc";
 import { PluginTarget } from "@utils/pluginTargets";
 import { promptToRestart } from "@utils/promptToRestart";
 import { useAwaiter, useCleanupEffect } from "@utils/react";
 import { PluginTag, PluginTags } from "@utils/types";
-import { lodash, React, SearchableSelect, Select, TabBar, TextInput, Tooltip, useMemo, useRef, useState } from "@webpack/common";
+import { lodash, React, SearchableSelect, Select, useMemo, useRef, useState } from "@webpack/common";
 import { JSX } from "react";
 
 import Plugins, { ExcludedPlugins, PluginMeta } from "~plugins";
@@ -51,32 +48,6 @@ import { UIElementsButton } from "./UIElements";
 
 export const cl = classNameFactory("vc-plugins-");
 export const logger = new Logger("PluginSettings", "#a6d189");
-
-function ReloadRequiredCard({ required }: { required: boolean; }) {
-    return (
-        <Card variant={required ? "warning" : "normal"} className={classes(cl("info-card"), Margins.bottom16)}>
-            {required
-                ? (
-                    <>
-                        <Heading tag="h4">Restart required!</Heading>
-                        <Paragraph className={cl("dep-text")}>
-                            Restart now to apply new plugins and their settings
-                        </Paragraph>
-                        <Button onClick={() => location.reload()} className={cl("restart-button")}>
-                            Restart
-                        </Button>
-                    </>
-                )
-                : (
-                    <>
-                        <Heading tag="h4">Plugin Management</Heading>
-                        <Paragraph>Press the cog wheel or info icon to get more info on a plugin</Paragraph>
-                        <Paragraph>Plugins with a cog wheel have settings you can modify!</Paragraph>
-                    </>
-                )}
-        </Card>
-    );
-}
 
 const enum SearchStatus {
     ALL,
@@ -104,21 +75,14 @@ function ExcludedPluginsList({ search }: { search: string; }) {
     };
 
     return (
-        <Paragraph className={Margins.top16}>
+        <EmptyState title="No plugins match">
             {matchingExcludedPlugins.length
-                ? <>
-                    <Paragraph>Are you looking for:</Paragraph>
-                    <ul>
-                        {matchingExcludedPlugins.map(([name, reason]) => (
-                            <li key={name}>
-                                <b>{name}</b>: Only available on the {ExcludedReasons[reason]}
-                            </li>
-                        ))}
-                    </ul>
-                </>
-                : "No plugins meet the search criteria."
+                ? matchingExcludedPlugins.map(([name, reason]) => (
+                    <Paragraph key={name}><b>{name}</b> is only available on the {ExcludedReasons[reason]}</Paragraph>
+                ))
+                : <Paragraph>Try another search or filter.</Paragraph>
             }
-        </Paragraph>
+        </EmptyState>
     );
 }
 
@@ -140,7 +104,7 @@ function PluginSettings({ scope }: { scope: PluginsView; }) {
         if (changes.hasChanges)
             promptToRestart("reload", {
                 children: <>
-                    <Heading className={Margins.bottom8}>The following plugins require a restart:</Heading>
+                    <Heading>The following plugins require a restart:</Heading>
                     <Paragraph>{Array.from(changes, k => k.split(".")[0]).join(", ")}</Paragraph>
                 </>
             });
@@ -240,23 +204,18 @@ function PluginSettings({ scope }: { scope: PluginsView; }) {
         const isRequired = p.required || p.isDependency || depMap[p.name]?.some(d => settings.plugins[d].enabled);
 
         if (isRequired) {
-            const tooltipText = p.required || !depMap[p.name]
-                ? "This plugin is required for RustCord to function."
-                : makeDependencyList(depMap[p.name]?.filter(d => settings.plugins[d].enabled));
+            const reason = p.required || !depMap[p.name]
+                ? "RustCord needs this plugin to work."
+                : `Needed by ${depMap[p.name].filter(d => settings.plugins[d].enabled).join(", ")}.`;
 
             requiredPlugins.push(
-                <Tooltip text={tooltipText} key={p.name}>
-                    {({ onMouseLeave, onMouseEnter }) => (
-                        <PluginCard
-                            onMouseLeave={onMouseLeave}
-                            onMouseEnter={onMouseEnter}
-                            onRestartNeeded={(name, key) => changes.handleChange(`${name}.${key}`)}
-                            disabled={true}
-                            plugin={p}
-                            key={p.name}
-                        />
-                    )}
-                </Tooltip>
+                <PluginCard
+                    onRestartNeeded={(name, key) => changes.handleChange(`${name}.${key}`)}
+                    disabled={true}
+                    plugin={p}
+                    footer={<Paragraph defaultColor={false} className="vc-settings-muted" size="xs">{reason}</Paragraph>}
+                    key={p.name}
+                />
             );
         } else {
             plugins.push(
@@ -271,95 +230,91 @@ function PluginSettings({ scope }: { scope: PluginsView; }) {
         }
     }
 
+    const isBuiltIn = scope === PluginsView.BUILT_IN;
+    const isFiltering = !!search || !!searchValue.tags.length || searchValue.status !== SearchStatus.ALL;
+
     return (
         <>
-            <ReloadRequiredCard required={changes.hasChanges} />
+            {changes.hasChanges && (
+                <Notice
+                    variant="warning"
+                    title="Restart needed"
+                    actions={<Button size="small" onClick={() => location.reload()}>Restart now</Button>}
+                >
+                    <Paragraph>To finish changing {[...new Set(Array.from(changes, k => k.split(".")[0]))].join(", ")}.</Paragraph>
+                </Notice>
+            )}
 
-            {scope === PluginsView.COMMUNITY && (
+            <SearchField
+                label={isBuiltIn ? "Search built-in plugins" : "Search community plugins"}
+                value={searchValue.value}
+                onChange={onSearch}
+                autoFocus
+            />
+
+            {!isBuiltIn && (
+                <ErrorBoundary>
+                    <CommunityCatalogue kind="plugin" query={searchValue.value} />
+                </ErrorBoundary>
+            )}
+
+            {!isBuiltIn && (
                 <ErrorBoundary noop>
                     <CustomPluginsSection />
                 </ErrorBoundary>
             )}
 
-            <UIElementsButton />
+            <Group>
+                <UIElementsButton />
+            </Group>
 
-            <Heading tag="h4" className={classes(Margins.top20, Margins.bottom8)}>
-                Filters
-            </Heading>
-
-            <ErrorBoundary noop>
-                <TextInput
-                    style={{ height: 40 }}
-                    placeholder="Search for a plugin..."
-                    value={searchValue.value}
-                    onChange={onSearch}
-                    autoFocus
-                />
-            </ErrorBoundary>
-
-            <ErrorBoundary noop>
-                <div className={classes(Margins.bottom20, Margins.top8, cl("filter-controls"))}>
-                    <Select
-                        options={[
-                            { label: "Show All", value: SearchStatus.ALL, default: true },
-                            { label: "Show Favorites", value: SearchStatus.FAVORITES },
-                            { label: "Show Enabled", value: SearchStatus.ENABLED },
-                            { label: "Show Disabled", value: SearchStatus.DISABLED },
-                            { label: "Show New", value: SearchStatus.NEW },
-                            hasUserPlugins && { label: "Show UserPlugins", value: SearchStatus.USER_PLUGINS },
-                            { label: "Show API Plugins", value: SearchStatus.API_PLUGINS },
-                        ].filter(isTruthy)}
-                        serialize={String}
-                        select={status => setSearchValue(prev => ({ ...prev, status }))}
-                        isSelected={v => v === searchValue.status}
-                        closeOnSelect={true}
-                        placeholder="Filter by Type"
-                    />
-                    <SearchableSelect
-                        options={PluginTags.map(tag => ({ label: tag, value: tag }))}
-                        value={searchValue.tags}
-                        onChange={tags => setSearchValue(prev => ({ ...prev, tags }))}
-                        closeOnSelect={false}
-                        placeholder="Filter by Tags"
-                        multi
-                    />
-                </div>
-            </ErrorBoundary>
-
-            <Heading tag="h4" className={Margins.top20}>
-                {scope === PluginsView.BUILT_IN ? "Made for RustCord" : "Included with RustCord"}
-            </Heading>
-            <Paragraph className={Margins.bottom8} style={{ color: "var(--text-muted)" }}>
-                {scope === PluginsView.BUILT_IN
+            <Section
+                title={`${isBuiltIn ? "Made for RustCord" : "Included with RustCord"} (${plugins.length})`}
+                description={isBuiltIn
                     ? "Plugins made by BallisticOK for RustCord."
-                    : "Made by the community, mostly Vencord's contributors. Each card credits its authors."}
-            </Paragraph>
-
-            {plugins.length || requiredPlugins.length
-                ? (
-                    <div className={cl("grid")}>
-                        {plugins.length
-                            ? plugins
-                            : <Paragraph>No plugins meet the search criteria.</Paragraph>
-                        }
+                    : "Made by the community, mostly Vencord's contributors. Open a plugin to see who made it."}
+            >
+                <ErrorBoundary noop>
+                    <div className="vc-settings-toolbar">
+                        <Select
+                            options={[
+                                { label: "All plugins", value: SearchStatus.ALL, default: true },
+                                { label: "Favourites", value: SearchStatus.FAVORITES },
+                                { label: "Switched on", value: SearchStatus.ENABLED },
+                                { label: "Switched off", value: SearchStatus.DISABLED },
+                                { label: "New", value: SearchStatus.NEW },
+                                hasUserPlugins && { label: "UserPlugins", value: SearchStatus.USER_PLUGINS },
+                                { label: "API plugins", value: SearchStatus.API_PLUGINS },
+                            ].filter(isTruthy)}
+                            serialize={String}
+                            select={status => setSearchValue(prev => ({ ...prev, status }))}
+                            isSelected={v => v === searchValue.status}
+                            closeOnSelect={true}
+                            placeholder="Filter by Type"
+                        />
+                        <SearchableSelect
+                            options={PluginTags.map(tag => ({ label: tag, value: tag }))}
+                            value={searchValue.tags}
+                            onChange={tags => setSearchValue(prev => ({ ...prev, tags }))}
+                            closeOnSelect={false}
+                            placeholder="Any tag"
+                            multi
+                        />
                     </div>
-                )
-                : <ExcludedPluginsList search={search} />
-            }
+                </ErrorBoundary>
 
-
-            <Divider className={Margins.top20} />
-
-            <Heading tag="h4" className={classes(Margins.top20, Margins.bottom8)}>
-                Required Plugins
-            </Heading>
-
-            <div className={cl("grid")}>
-                {requiredPlugins.length
-                    ? requiredPlugins
-                    : <Paragraph>No plugins meet the search criteria.</Paragraph>
+                {plugins.length
+                    ? <div className="vc-settings-grid">{plugins}</div>
+                    : !requiredPlugins.length && <ExcludedPluginsList search={search} />
                 }
-            </div>
+            </Section>
+
+            {requiredPlugins.length > 0 && (
+                <Disclosure key={String(isFiltering)} title={`Always on (${requiredPlugins.length})`} open={isFiltering}>
+                    <Paragraph>These can't be switched off, because RustCord or another plugin needs them.</Paragraph>
+                    <div className="vc-settings-grid">{requiredPlugins}</div>
+                </Disclosure>
+            )}
         </>
     );
 }
@@ -367,45 +322,21 @@ function PluginSettings({ scope }: { scope: PluginsView; }) {
 /** Built-in plugins and community plugins, as two tabs of one page. */
 function PluginsPage() {
     const [view, setView] = useState(PluginsView.BUILT_IN);
-    // Mount the community view the first time it's opened, then keep both mounted so
-    // switching tabs doesn't fire the built-in view's "restart needed" prompt
-    const [communityOpened, setCommunityOpened] = useState(false);
 
     return (
         <SettingsTab>
-            <TabBar
-                type="top"
-                look="brand"
-                className="vc-settings-tab-bar"
-                selectedItem={view}
-                onItemSelect={(v: PluginsView) => {
-                    setView(v);
-                    if (v === PluginsView.COMMUNITY) setCommunityOpened(true);
-                }}
-            >
-                <TabBar.Item className="vc-settings-tab-bar-item" id={PluginsView.BUILT_IN}>Built-in</TabBar.Item>
-                <TabBar.Item className="vc-settings-tab-bar-item" id={PluginsView.COMMUNITY}>Community</TabBar.Item>
-            </TabBar>
+            <SettingsTabs<PluginsView>
+                tabs={[
+                    { id: PluginsView.BUILT_IN, label: "Built-in" },
+                    { id: PluginsView.COMMUNITY, label: "Community" }
+                ]}
+                selected={view}
+                onSelect={setView}
+            />
 
-            {communityOpened && (
-                <div style={{ display: view === PluginsView.COMMUNITY ? undefined : "none" }}>
-                    <ErrorBoundary>
-                        <CommunityPlugins />
-                    </ErrorBoundary>
-                </div>
-            )}
             {/* One instance for both tabs, so the "restart needed" prompt only fires when leaving the page */}
             <PluginSettings scope={view} />
         </SettingsTab>
-    );
-}
-
-function makeDependencyList(deps: string[]) {
-    return (
-        <>
-            <Paragraph>This plugin is required by:</Paragraph>
-            {deps.map((dep: string) => <Paragraph key={dep} className={cl("dep-text")}>{dep}</Paragraph>)}
-        </>
     );
 }
 

@@ -4,6 +4,10 @@
     border-bottom: 1px solid var(--border-subtle);
 }
 
+.vc-settings-tab > .vc-settings-tab-bar {
+    margin: 0;
+}
+
 .vc-settings-tab-bar-item {
     margin-right: 32px;
     padding-bottom: 16px;
@@ -32,19 +36,4 @@
 
 .vc-settings-theme-links:focus {
     background-color: var(--background-base-lowest);
-}
-
-.vc-cloud-icon-with-button {
-    display: flex;
-    gap: 0.5em;
-    padding-inline: 0.5em 1em;
-}
-
-.vc-cloud-button-icon {
-    height: 1.25em;
-}
-
-.vc-settings-switches {
-    display: grid;
-    gap: 8px;
 }

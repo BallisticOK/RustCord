@@ -10,6 +10,7 @@ import { CodeBlock } from "@components/CodeBlock";
 import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
 import { Paragraph } from "@components/Paragraph";
+import { Section } from "@components/settings/Layout";
 import { PatchTarget, previewPatchReplacement, testPatchReplacements } from "@debug/testPatch";
 import { escapeRegExp } from "@utils/text";
 import { PatchReplacement } from "@utils/types";
@@ -123,15 +124,12 @@ export function PatchPreview({ target, replacements }: PatchPreviewProps) {
     }
 
     return (
-        <Flex flexDirection="column" gap={16}>
-            <Flex alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={8}>
-                <Heading tag="h4" style={{ userSelect: "text" }}>Module {moduleId}</Heading>
-                <Button onClick={compile}>
-                    {replacements.length > 1 ? "Compile all replacements" : "Compile"}
-                </Button>
-            </Flex>
+        <Section
+            title={`Module ${moduleId}`}
+            actions={<Button size="small" onClick={compile}>{replacements.length > 1 ? "Compile all replacements" : "Compile"}</Button>}
+        >
             {compileResult?.previews === previews && (
-                <Paragraph style={{ color: compileResult.error ? "var(--text-feedback-critical)" : "var(--status-positive)" }}>
+                <Paragraph style={{ color: compileResult.error ? "var(--text-feedback-critical)" : "var(--text-feedback-positive)" }}>
                     {compileResult.error ?? "Compiled successfully"}
                 </Paragraph>
             )}
@@ -151,6 +149,6 @@ export function PatchPreview({ target, replacements }: PatchPreviewProps) {
                     </Flex>
                 </Card>
             ))}
-        </Flex>
+        </Section>
     );
 }

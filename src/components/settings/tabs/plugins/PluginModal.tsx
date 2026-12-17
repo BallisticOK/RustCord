@@ -23,14 +23,13 @@ import { hasAnyVisibleSettings, isSettingHidden } from "@api/PluginManager";
 import { useSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Heading } from "@components/Heading";
-import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
+import { Pill, Section } from "@components/settings/Layout";
 import { RenderModalProps, User } from "@rustcord/discord-types";
 import { debounce } from "@shared/debounce";
 import { gitRemote } from "@shared/rustcordUserAgent";
 import { classNameFactory } from "@utils/css";
 import { proxyLazy } from "@utils/lazy";
-import { classes } from "@utils/misc";
 import { OptionType, Plugin, PluginTag } from "@utils/types";
 import { findCssClassesLazy } from "@webpack";
 import { Clickable, FluxDispatcher, Modal, openModal, React, Tooltip, useEffect, useMemo, UserStore, UserSummaryItem, UserUtils, useState } from "@webpack/common";
@@ -73,7 +72,7 @@ function PluginTags({ tags }: { tags: PluginTag[]; }) {
     return (
         <div className={cl("tags")}>
             {tags.map(tag => (
-                <div key={tag} className={cl("tag")}>{tag}</div>
+                <Pill key={tag}>{tag}</Pill>
             ))}
         </div>
     );
@@ -194,17 +193,26 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                 </div>
             }
             subtitle={
-                <div className={cl("info")}>
-                    <div>
-                        <Paragraph>{plugin.description}</Paragraph>
-                        {!!plugin.tags?.length && <PluginTags tags={plugin.tags} />}
-                    </div>
-                </div>
+                <>
+                    <Paragraph>{plugin.description}</Paragraph>
+                    {!!plugin.tags?.length && <PluginTags tags={plugin.tags} />}
+                </>
             }
         >
-            <div className={"vc-settings-modal-content"}>
-                <section>
-                    <Heading tag="h3" className={classes(Margins.top8, Margins.bottom8)}>Authors</Heading>
+            <div className="vc-settings-tab">
+                <Section title="Settings">
+                    {renderSettings()}
+                </Section>
+
+                {!!plugin.settingsAboutComponent && (
+                    <section>
+                        <ErrorBoundary message="An error occurred while rendering this plugin's custom Info Component">
+                            <plugin.settingsAboutComponent />
+                        </ErrorBoundary>
+                    </section>
+                )}
+
+                <Section title={plugin.authors.length === 1 ? "Author" : "Authors"}>
                     <div style={{ width: "fit-content" }}>
                         <ErrorBoundary noop>
                             <UserSummaryItem
@@ -230,22 +238,7 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                             />
                         </ErrorBoundary>
                     </div>
-                </section>
-
-                {!!plugin.settingsAboutComponent && (
-                    <div className={Margins.top16}>
-                        <section>
-                            <ErrorBoundary message="An error occurred while rendering this plugin's custom Info Component">
-                                <plugin.settingsAboutComponent />
-                            </ErrorBoundary>
-                        </section>
-                    </div>
-                )}
-
-                <section>
-                    <Heading tag="h3" className={classes(Margins.top16, Margins.bottom8)}>Settings</Heading>
-                    {renderSettings()}
-                </section>
+                </Section>
             </div>
         </Modal>
     );

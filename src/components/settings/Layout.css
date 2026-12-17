@@ -1,0 +1,234 @@
+.vc-settings-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    width: 100%;
+    container: vc-settings / inline-size;
+}
+
+.vc-settings-intro,
+.vc-settings-muted {
+    color: var(--text-subtle);
+}
+
+.vc-settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.vc-settings-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 8px 16px;
+}
+
+.vc-settings-section-text {
+    display: flex;
+    flex: 1 1 260px;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.vc-settings-section-title,
+.vc-settings-row-title {
+    color: var(--text-strong);
+}
+
+.vc-settings-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 16px;
+}
+
+label.vc-settings-row:not(.vc-settings-row-disabled) {
+    cursor: pointer;
+}
+
+.vc-settings-row-disabled .vc-settings-row-text {
+    opacity: 0.6;
+}
+
+.vc-settings-row-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.vc-settings-row-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+}
+
+.vc-settings-row-control {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.vc-settings-row-stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.vc-settings-row-stacked > .vc-settings-row-text {
+    flex: none;
+}
+
+.vc-settings-row-stacked > .vc-settings-row-control {
+    display: block;
+}
+
+.vc-settings-action-row {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.vc-settings-group > * + * {
+    border-top: 1px solid var(--border-subtle);
+}
+
+.vc-settings-action-row:hover {
+    background: var(--background-mod-subtle);
+}
+
+.vc-settings-action-row:focus-visible,
+.vc-settings-disclosure > summary:focus-visible {
+    outline: 2px solid var(--border-focus, #00b0f4);
+    outline-offset: -2px;
+    border-radius: var(--radius-sm, 8px);
+}
+
+.vc-settings-row-icon,
+.vc-settings-row-arrow {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    color: var(--interactive-icon-default, var(--text-muted));
+}
+
+.vc-settings-pill {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--background-mod-strong);
+    color: var(--text-default);
+    font-family: var(--font-primary);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+}
+
+.vc-settings-pill-positive {
+    background: var(--background-feedback-mod-positive);
+    color: var(--text-feedback-positive);
+}
+
+.vc-settings-pill-warning {
+    background: var(--background-feedback-mod-warning);
+    color: var(--text-feedback-warning);
+}
+
+.vc-settings-pill-critical {
+    background: var(--background-feedback-mod-critical);
+    color: var(--text-feedback-critical);
+}
+
+.vc-settings-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 12px 16px;
+}
+
+.vc-settings-notice-text {
+    display: flex;
+    flex: 1 1 240px;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.vc-settings-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.vc-settings-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 32px 16px;
+    border: 1px dashed var(--border-normal, var(--border-subtle));
+    border-radius: var(--radius-sm, 8px);
+    text-align: center;
+}
+
+.vc-settings-toolbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.vc-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+    gap: 12px;
+}
+
+.vc-settings-disclosure > summary {
+    padding: 12px 16px;
+    color: var(--text-strong);
+    font-family: var(--font-primary);
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.vc-settings-disclosure-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 4px 16px 16px;
+}
+
+@container vc-settings (width < 480px) {
+    .vc-settings-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .vc-settings-row:not(label, button) {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .vc-settings-row:not(label, button) > .vc-settings-row-text {
+        flex: none;
+    }
+}

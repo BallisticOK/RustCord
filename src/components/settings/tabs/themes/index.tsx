@@ -18,23 +18,20 @@
 
 import "./styles.css";
 
-import { Card } from "@components/Card";
-import { Flex } from "@components/Flex";
-import { Heading } from "@components/Heading";
 import { Link } from "@components/Link";
-import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
+import { Notice, SettingsTabs } from "@components/settings/Layout";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import { getStylusWebStoreUrl } from "@utils/web";
-import { React, TabBar, useState } from "@webpack/common";
+import { React, useState } from "@webpack/common";
 
+import { CommunityThemesTab } from "./CommunityThemesTab";
 import { CspErrorCard } from "./CspErrorCard";
 import { LocalThemesTab } from "./LocalThemesTab";
-import { OnlineThemesTab } from "./OnlineThemesTab";
 
 const enum ThemeTab {
     LOCAL,
-    ONLINE
+    COMMUNITY
 }
 
 function ThemesTab() {
@@ -42,41 +39,23 @@ function ThemesTab() {
 
     return (
         <SettingsTab>
-            <TabBar
-                type="top"
-                look="brand"
-                className="vc-settings-tab-bar"
-                selectedItem={currentTab}
-                onItemSelect={setCurrentTab}
-            >
-                <TabBar.Item
-                    className="vc-settings-tab-bar-item"
-                    id={ThemeTab.LOCAL}
-                >
-                    Local Themes
-                </TabBar.Item>
-                <TabBar.Item
-                    className="vc-settings-tab-bar-item"
-                    id={ThemeTab.ONLINE}
-                >
-                    Online Themes
-                </TabBar.Item>
-            </TabBar>
+            <SettingsTabs<ThemeTab>
+                tabs={[
+                    { id: ThemeTab.LOCAL, label: "Local Themes" },
+                    { id: ThemeTab.COMMUNITY, label: "Community" }
+                ]}
+                selected={currentTab}
+                onSelect={setCurrentTab}
+            />
 
-            <Flex flexDirection="column" gap="1em">
-                <CspErrorCard />
+            <CspErrorCard />
 
-                <Card variant="warning">
-                    <Heading className={Margins.bottom8}>Theme Performance</Heading>
-                    <Paragraph>
-                        Themes and custom CSS have the potential to cause major lag! If you experience performance issues, try
-                        disabling your themes and CSS to see if they're the cause. The most common cause of lag is the <code>:has()</code> operator.
-                    </Paragraph>
-                </Card>
+            {currentTab === ThemeTab.LOCAL && <LocalThemesTab />}
+            {currentTab === ThemeTab.COMMUNITY && <CommunityThemesTab />}
 
-                {currentTab === ThemeTab.LOCAL && <LocalThemesTab />}
-                {currentTab === ThemeTab.ONLINE && <OnlineThemesTab />}
-            </Flex>
+            <Paragraph defaultColor={false} className="vc-settings-muted">
+                Discord feels slow? Try turning your themes and QuickCSS off. The most common cause of lag is the <code>:has()</code> selector.
+            </Paragraph>
         </SettingsTab>
     );
 }
@@ -84,13 +63,11 @@ function ThemesTab() {
 function UserscriptThemesTab() {
     return (
         <SettingsTab>
-            <Card variant="danger">
-                <Heading className={Margins.bottom8}>Themes are not supported on the Userscript!</Heading>
-
+            <Notice variant="danger" title="Themes are not supported on the Userscript!">
                 <Paragraph>
                     You can instead install themes with the <Link href={getStylusWebStoreUrl()}>Stylus extension</Link>!
                 </Paragraph>
-            </Card>
+            </Notice>
         </SettingsTab>
     );
 }

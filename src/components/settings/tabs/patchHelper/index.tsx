@@ -20,8 +20,7 @@ import "./styles.css";
 
 import { Button } from "@components/Button";
 import { CodeBlock } from "@components/CodeBlock";
-import { Flex } from "@components/Flex";
-import { Heading } from "@components/Heading";
+import { Section } from "@components/settings/Layout";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import { findPatchTarget, PatchTarget } from "@debug/testPatch";
 import { debounce } from "@shared/debounce";
@@ -147,59 +146,51 @@ function PatchHelper() {
     }
 
     return (
-        <SettingsTab>
-            <Flex flexDirection="column" gap={24}>
-                <Flex flexDirection="column" gap={8}>
-                    <Heading tag="h4">Full patch</Heading>
-                    <FullPatchInput onPatch={onFullPatch} />
-                </Flex>
+        <SettingsTab intro="Write and test a patch against Discord's code before you put it in a plugin.">
+            <Section title="Paste a full patch" description="Optional. Fills in the fields below. Edit replacement arrays here.">
+                <FullPatchInput onPatch={onFullPatch} />
+            </Section>
 
-                <Flex flexDirection="column" gap={8}>
-                    <Heading>Find</Heading>
-                    <TextInput
-                        type="text"
-                        aria-label="Find"
-                        value={find}
-                        onChange={v => onFindChange(v)}
-                        error={findError}
-                    />
-                </Flex>
+            <Section title="Find" description="Text or /regex/ that appears in only one of Discord's modules.">
+                <TextInput
+                    type="text"
+                    aria-label="Find"
+                    value={find}
+                    onChange={v => onFindChange(v)}
+                    error={findError}
+                />
+            </Section>
 
-                {!replacementArray && (
-                    <>
-                        <Flex flexDirection="column" gap={8}>
-                            <Heading>Match</Heading>
-                            <TextInput
-                                type="text"
-                                aria-label="Match"
-                                value={match}
-                                onChange={v => onMatchChange(v)}
-                                error={matchError}
-                            />
-                        </Flex>
-                        <ReplacementInput draft={replacement} onChange={setReplacement} />
-                    </>
-                )}
+            {!replacementArray && (
+                <>
+                    <Section title="Match" description="A regex for the code to replace inside that module.">
+                        <TextInput
+                            type="text"
+                            aria-label="Match"
+                            value={match}
+                            onChange={v => onMatchChange(v)}
+                            error={matchError}
+                        />
+                    </Section>
+                    <ReplacementInput draft={replacement} onChange={setReplacement} />
+                </>
+            )}
 
-                {target && replacements.length > 0 && (
-                    <PatchPreview target={target} replacements={replacements} />
-                )}
+            {target && replacements.length > 0 && (
+                <PatchPreview target={target} replacements={replacements} />
+            )}
 
-                {code && (
-                    <Flex flexDirection="column" gap={12}>
-                        <Heading tag="h4">Code</Heading>
-                        <CodeBlock lang="js" content={code} />
-                        <Flex flexWrap="wrap" gap={8}>
-                            <Button onClick={() => copyWithToast(code)}>
-                                Copy to Clipboard
-                            </Button>
-                            <Button onClick={() => copyWithToast("```ts\n" + code + "\n```")}>
-                                Copy as Codeblock
-                            </Button>
-                        </Flex>
-                    </Flex>
-                )}
-            </Flex>
+            {code && (
+                <Section
+                    title="Code"
+                    actions={<>
+                        <Button size="small" onClick={() => copyWithToast(code)}>Copy</Button>
+                        <Button size="small" variant="secondary" onClick={() => copyWithToast("```ts\n" + code + "\n```")}>Copy as code block</Button>
+                    </>}
+                >
+                    <CodeBlock lang="js" content={code} />
+                </Section>
+            )}
         </SettingsTab>
     );
 }

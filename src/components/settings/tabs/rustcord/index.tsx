@@ -18,12 +18,9 @@
 
 import { openNotificationLogModal } from "@api/Notifications/notificationLog";
 import { useSettings } from "@api/Settings";
-import { Divider } from "@components/Divider";
-import { FormSwitch } from "@components/FormSwitch";
-import { Heading } from "@components/Heading";
+import { Button } from "@components/Button";
 import { FolderIcon, GithubIcon, LogIcon, PaintbrushIcon, RestartIcon } from "@components/Icons";
-import { Margins } from "@components/margins";
-import { Paragraph } from "@components/Paragraph";
+import { ActionRow, Group, Section, SwitchRow } from "@components/settings/Layout";
 import { QuickAction, QuickActionCard } from "@components/settings/QuickAction";
 import { SpecialCard } from "@components/settings/SpecialCard";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
@@ -48,132 +45,75 @@ const DEFAULT_DONATE_IMAGE = "https://cdn.discordapp.com/emojis/1026533090627174
 const SHIGGY_DONATE_IMAGE = "https://media.discordapp.net/stickers/1039992459209490513.png";
 const VENNIE_DONATOR_IMAGE = "https://cdn.discordapp.com/emojis/1238120638020063377.png";
 const COZY_CONTRIB_IMAGE = "https://cdn.discordapp.com/emojis/1026533070955872337.png";
-const DONOR_BACKGROUND_IMAGE = "https://media.discordapp.net/stickers/1311070116305436712.png?size=2048";
-const CONTRIB_BACKGROUND_IMAGE = "https://media.discordapp.net/stickers/1311070166481895484.png?size=2048";
 
-type KeysOfType<Object, Type> = {
-    [K in keyof Object]: Object[K] extends Type ? K : never;
-}[keyof Object];
+type BooleanSetting = "useQuickCss" | "rustcordBadge" | "shareStats" | "disableBackgroundOptimization" | "enableReactDevtools" | "nativeTitleBar" | "transparent" | "winCtrlQ" | "disableMinSize";
 
-function Switches() {
-    const settings = useSettings(["useQuickCss", "disableBackgroundOptimization", "enableReactDevtools", "frameless", "nativeTitleBar", "transparent", "winCtrlQ", "disableMinSize"]);
-    const { disableAnalytics } = NoTrack.settings.use(["disableAnalytics"]);
+function SettingSwitch({ setting, title, description, needsRestart }: {
+    setting: BooleanSetting;
+    title: string;
+    description?: string;
+    needsRestart?: boolean;
+}) {
+    const settings = useSettings([setting]);
 
-    const Switches = [
-        {
-            key: "useQuickCss",
-            title: "Enable Custom CSS",
-            description: "Apply your configured QuickCSS"
-        },
-        {
-            key: "rustcordBadge",
-            title: "Show the RustCord badge on my profile",
-            description: "Other RustCord users see a RustCord badge on your profile (and a Switched from Vencord one if you came from Vencord). Needs you to be signed in to RustCord Cloud. Turn off to take your name off the list"
-        },
-        {
-            key: "shareStats",
-            title: "Share anonymous usage stats",
-            description: "Once a day, sends a random id (not your Discord account), your RustCord version and which plugins you have on. Used for the public stats on rustcord.site. Turning it off deletes what was sent"
-        },
-        {
-            value: disableAnalytics,
-            updateSetting(newValue) {
-                NoTrack.settings.store.disableAnalytics = newValue;
-            },
-            reactKey: "NoTrack::disableAnalytics",
-            key: null!,
-            title: "Block Discord Analytics",
-            description: NoTrack.settings.def.disableAnalytics.description,
-            restartRequired: NoTrack.settings.def.disableAnalytics.restartNeeded,
-        },
-        IS_DISCORD_DESKTOP && {
-            key: "disableBackgroundOptimization",
-            title: "Disable Background Optimization",
-            description: "Keeps the app window updating even when it is not fully focused. Solves Discord unloading / disconnecting",
-            restartRequired: true
-        },
-        IS_DISCORD_DESKTOP && {
-            key: "nativeTitleBar",
-            title: "Enable the system's title bar in addition to Discord's custom one",
-            restartRequired: true
-        },
-        !IS_WEB && {
-            key: "transparent",
-            title: "Enable window transparency",
-            description: "A theme that supports transparency is required or this will do nothing. Stops the window from being resizable as a side effect",
-            restartRequired: true
-        },
-        IS_DISCORD_DESKTOP && {
-            key: "disableMinSize",
-            title: "Disable minimum window size",
-            description: "Allows you to resize the window to any size, even smaller than Discord's minimum size",
-            restartRequired: true
-        },
-        !IS_WEB && IS_WINDOWS && {
-            key: "winCtrlQ",
-            title: "Register Ctrl+Q as shortcut to close Discord (Alternative to Alt+F4)",
-            restartRequired: true
-        },
-        !IS_WEB && {
-            key: "enableReactDevtools",
-            title: "Enable React Developer Tools",
-            description: "Mainly useful for plugin developers. Ignore this if you don't know what it is",
-            restartRequired: true
-        },
-    ] satisfies Array<false | {
-        key: KeysOfType<typeof settings, boolean>;
-        reactKey?: string;
-        title: string;
-        description?: string;
-        restartRequired?: boolean;
-        updateSetting?(newValue: boolean): void;
-        value?: boolean;
-    }>;
-
-    return Switches.map(setting => {
-        if (!setting) {
-            return null;
-        }
-
-        const { reactKey, key, value, title, description, restartRequired, updateSetting = v => (settings[key] = v) } = setting;
-
-        return (
-            <FormSwitch
-                key={reactKey ?? key}
-                title={title}
-                description={description}
-                value={value ?? settings[key]}
-                hideBorder
-                onChange={v => {
-                    updateSetting(v);
-
-                    if (restartRequired) {
-                        promptToRestart("relaunch");
-                    }
-                }}
-            />
-        );
-    });
+    return (
+        <SwitchRow
+            title={title}
+            description={description}
+            needsRestart={needsRestart}
+            value={settings[setting]}
+            onChange={v => {
+                settings[setting] = v;
+                if (needsRestart) promptToRestart("relaunch");
+            }}
+        />
+    );
 }
 
-function RustCordSettings() {
+function BlockAnalyticsSwitch() {
+    const { disableAnalytics } = NoTrack.settings.use(["disableAnalytics"]);
+    const { description, restartNeeded } = NoTrack.settings.def.disableAnalytics;
+
+    return (
+        <SwitchRow
+            title="Block Discord analytics"
+            description={description}
+            needsRestart={restartNeeded}
+            value={disableAnalytics}
+            onChange={v => {
+                NoTrack.settings.store.disableAnalytics = v;
+                if (restartNeeded) promptToRestart("relaunch");
+            }}
+        />
+    );
+}
+
+function SupportCards() {
     const donateImage = useMemo(() =>
         Math.random() > 0.5 ? DEFAULT_DONATE_IMAGE : SHIGGY_DONATE_IMAGE,
         []
     );
-
     const user = UserStore?.getCurrentUser();
 
     return (
-        <SettingsTab>
+        <>
+            {isPluginDev(user?.id) && (
+                <SpecialCard
+                    title="Thank you for contributing!"
+                    description="Since you've contributed to RustCord you now have a cool new badge!"
+                    cardImage={COZY_CONTRIB_IMAGE}
+                    backgroundColor="#EDCC87"
+                >
+                    <Button size="small" variant="secondary" onClick={() => openContributorModal(user)}>See what you've contributed to</Button>
+                </SpecialCard>
+            )}
+
             {isDonor(user?.id)
                 ? (
                     <SpecialCard
-                        title="Donations"
-                        subtitle="Thank you for donating!"
+                        title="Thank you for donating!"
                         description="You can manage your perks at any time by messaging @vending.machine."
                         cardImage={VENNIE_DONATOR_IMAGE}
-                        backgroundImage={DONOR_BACKGROUND_IMAGE}
                         backgroundColor="#ED87A9"
                     >
                         <DonateButtonComponent />
@@ -181,92 +121,110 @@ function RustCordSettings() {
                 )
                 : (
                     <SpecialCard
-                        title="Support the Project"
-                        description="Please consider supporting the development of RustCord by donating!"
+                        title="Support Vencord"
+                        description="RustCord is built on Vencord. Donations go to Vencord's developer."
                         cardImage={donateImage}
-                        backgroundImage={DONOR_BACKGROUND_IMAGE}
                         backgroundColor="#c3a3ce"
                     >
                         <DonateButtonComponent />
                     </SpecialCard>
-                )
-            }
+                )}
+        </>
+    );
+}
 
-            {isPluginDev(user?.id) && (
-                <SpecialCard
-                    title="Contributions"
-                    subtitle="Thank you for contributing!"
-                    description="Since you've contributed to RustCord you now have a cool new badge!"
-                    cardImage={COZY_CONTRIB_IMAGE}
-                    backgroundImage={CONTRIB_BACKGROUND_IMAGE}
-                    backgroundColor="#EDCC87"
-                    buttonTitle="See what you've contributed to"
-                    buttonOnClick={() => openContributorModal(user)}
+function RustCordSettings() {
+    return (
+        <SettingsTab>
+            <QuickActionCard>
+                <QuickAction Icon={LogIcon} text="Notification log" action={openNotificationLogModal} />
+                <QuickAction Icon={PaintbrushIcon} text="Edit QuickCSS" action={() => RustCordNative.quickCss.openEditor()} />
+                {!IS_WEB && (
+                    <>
+                        <QuickAction Icon={RestartIcon} text="Relaunch Discord" action={relaunch} />
+                        <QuickAction Icon={FolderIcon} text="Open settings folder" action={() => RustCordNative.settings.openFolder()} />
+                    </>
+                )}
+                <QuickAction
+                    Icon={GithubIcon}
+                    text="View source code"
+                    action={() => RustCordNative.native.openExternal("https://github.com/" + gitRemote)}
                 />
-            )}
+                {IS_DEV && <QuickAction Icon={PaintbrushIcon} text="Component playground" action={() => openPlayground()} />}
+            </QuickActionCard>
 
-            <section>
-                <Heading className={Margins.bottom8}>Quick Actions</Heading>
-
-                <QuickActionCard>
-                    <QuickAction
-                        Icon={LogIcon}
-                        text="Notification Log"
-                        action={openNotificationLogModal}
-                    />
-                    <QuickAction
-                        Icon={PaintbrushIcon}
-                        text="Edit QuickCSS"
-                        action={() => RustCordNative.quickCss.openEditor()}
-                    />
+            <Section title="Appearance" description="How Discord and its window look. Themes have their own page.">
+                <Group>
+                    <SettingSwitch setting="useQuickCss" title="Use QuickCSS" description="Apply the CSS you wrote in the QuickCSS editor" />
                     {!IS_WEB && (
-                        <>
-                            <QuickAction
-                                Icon={RestartIcon}
-                                text="Relaunch Discord"
-                                action={relaunch}
-                            />
-                            <QuickAction
-                                Icon={FolderIcon}
-                                text="Open Settings Folder"
-                                action={() => RustCordNative.settings.openFolder()}
-                            />
-                        </>
+                        <SettingSwitch
+                            setting="transparent"
+                            title="Transparent window"
+                            description="Only does something with a theme that supports transparency. The window can't be resized while this is on"
+                            needsRestart
+                        />
                     )}
-                    <QuickAction
-                        Icon={GithubIcon}
-                        text="View Source Code"
-                        action={() => RustCordNative.native.openExternal("https://github.com/" + gitRemote)}
+                    <WindowsMaterialSettings />
+                    <MacOSVibrancySettings />
+                    {IS_DISCORD_DESKTOP && (
+                        <SettingSwitch setting="nativeTitleBar" title="System title bar" description="Show your system's title bar as well as Discord's own" needsRestart />
+                    )}
+                    {IS_DISCORD_DESKTOP && (
+                        <SettingSwitch setting="disableMinSize" title="No minimum window size" description="Make the window as small as you like" needsRestart />
+                    )}
+                    <ActionRow
+                        title="Move the RustCord section"
+                        description="Choose where these pages sit in Discord's settings list"
+                        onClick={() => openPluginModal(SettingsPlugin)}
                     />
-                    {IS_DEV && <QuickAction
-                        Icon={PaintbrushIcon}
-                        text="Open Component Playground"
-                        action={() => openPlayground()}
-                    />}
-                </QuickActionCard>
-            </section>
+                </Group>
+            </Section>
 
-            <Divider />
-
-            <section className={Margins.top16}>
-                <Heading className={Margins.bottom8}>Settings</Heading>
-                <Paragraph className={Margins.bottom20} style={{ color: "var(--text-muted)" }}>
-                    Hint: You can change the position of this settings section in the{" "}
-                    <a onClick={() => openPluginModal(SettingsPlugin)}>
-                        settings of the Settings plugin
-                    </a>!
-                </Paragraph>
-
-                <div className="vc-settings-switches">
-                    <Switches />
-                </div>
-            </section>
-
-
-            <MacOSVibrancySettings />
-            <WindowsMaterialSettings />
+            <Section title="Privacy and sharing">
+                <Group>
+                    <BlockAnalyticsSwitch />
+                    <SettingSwitch
+                        setting="rustcordBadge"
+                        title="Show the RustCord badge on my profile"
+                        description="Other RustCord users see it, plus a Switched from Vencord badge if you came from Vencord. Needs you to be signed in to RustCord Cloud. Turn it off to take your name off the list"
+                    />
+                    <SettingSwitch
+                        setting="shareStats"
+                        title="Share anonymous usage stats"
+                        description="Once a day, sends a random id (not your Discord account), your RustCord version and which plugins you have on, for the public stats on rustcord.site. Turning it off deletes what was sent"
+                    />
+                </Group>
+            </Section>
 
             <NotificationSection />
+
+            {!IS_WEB && (
+                <Section title="App behaviour">
+                    <Group>
+                        {IS_DISCORD_DESKTOP && (
+                            <SettingSwitch
+                                setting="disableBackgroundOptimization"
+                                title="Keep running in the background"
+                                description="Turns off background optimisation, so Discord keeps updating when it isn't focused. Helps if it unloads or disconnects"
+                                needsRestart
+                            />
+                        )}
+                        {IS_WINDOWS && (
+                            <SettingSwitch setting="winCtrlQ" title="Close Discord with Ctrl+Q" description="Works alongside Alt+F4" needsRestart />
+                        )}
+                        <SettingSwitch
+                            setting="enableReactDevtools"
+                            title="React Developer Tools"
+                            description="For plugin developers. Leave this off if you don't know what it is"
+                            needsRestart
+                        />
+                    </Group>
+                </Section>
+            )}
+
+            <Section title="Support">
+                <SupportCards />
+            </Section>
         </SettingsTab>
     );
 }

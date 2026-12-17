@@ -5,9 +5,8 @@
  */
 
 import { Flex } from "@components/Flex";
-import { FormSwitch } from "@components/FormSwitch";
-import { Heading } from "@components/Heading";
 import { Paragraph } from "@components/Paragraph";
+import { Group, Section, SwitchRow } from "@components/settings/Layout";
 import { ReplaceFn } from "@utils/types";
 import { Parser, TextInput } from "@webpack/common";
 
@@ -60,21 +59,21 @@ export function ReplacementInput({ draft, onChange }: ReplacementInputProps) {
     }
 
     return (
-        <Flex flexDirection="column" gap={8}>
-            <Heading>Replacement</Heading>
+        <Section title="Replacement">
             <TextInput
                 aria-label="Replacement"
                 value={value.toString()}
                 onChange={text => edit(text, isFunction)}
                 error={error}
             />
-            <FormSwitch
-                value={isFunction}
-                onChange={enabled => edit(value.toString(), enabled)}
-                title={'Treat "Replacement" as a function'}
-                description='"Replacement" will be evaluated as a function if this is enabled'
-                hideBorder
-            />
+            <Group>
+                <SwitchRow
+                    value={isFunction}
+                    onChange={enabled => edit(value.toString(), enabled)}
+                    title="Treat the replacement as a function"
+                    description="Runs it as a function instead of using the text"
+                />
+            </Group>
             {!isFunction && (
                 <details className="vc-patch-helper-disclosure">
                     <summary>Replacement syntax</summary>
@@ -87,6 +86,6 @@ export function ReplacementInput({ draft, onChange }: ReplacementInputProps) {
                     </Flex>
                 </details>
             )}
-        </Flex>
+        </Section>
     );
 }

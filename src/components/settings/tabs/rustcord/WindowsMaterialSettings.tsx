@@ -6,9 +6,7 @@
 
 import { useSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { Heading } from "@components/Heading";
-import { Margins } from "@components/margins";
-import { Paragraph } from "@components/Paragraph";
+import { SettingRow } from "@components/settings/Layout";
 import { IS_WINDOWS } from "@utils/constants";
 import { Select } from "@webpack/common";
 
@@ -19,37 +17,39 @@ export function WindowsMaterialSettings() {
 
     return (
         <ErrorBoundary noop>
-            <Heading className={Margins.bottom8}>Background Material</Heading>
-            <Paragraph className={Margins.bottom8}>
-                Windows transparent background effects. You need a theme that supports transparency or this will do nothing. A restart is required after changing this setting.
-            </Paragraph>
-
-            <Select
-                placeholder="None"
-                options={[
-                    {
-                        label: "None",
-                        value: "none",
-                        default: true
-                    },
-                    {
-                        label: "Mica (incorporates system theme + desktop wallpaper to paint the background)",
-                        value: "mica"
-                    },
-                    {
-                        label: "Tabbed (variant of Mica with stronger background tinting)",
-                        value: "tabbed"
-                    },
-                    {
-                        label: "Acrylic (blurs the window behind Vesktop for a translucent background)",
-                        value: "acrylic"
-                    }
-                ]}
-                closeOnSelect={true}
-                select={v => (settings.windowsMaterial = v)}
-                isSelected={v => v === settings.windowsMaterial}
-                serialize={s => s}
-            />
+            <SettingRow
+                title="Window material"
+                description="The Windows effect behind a transparent window. Only does something with a theme that supports transparency"
+                needsRestart
+                stacked
+            >
+                <Select
+                    placeholder="None"
+                    options={[
+                        {
+                            label: "None",
+                            value: "none",
+                            default: true
+                        },
+                        {
+                            label: "Mica (incorporates system theme + desktop wallpaper to paint the background)",
+                            value: "mica"
+                        },
+                        {
+                            label: "Tabbed (variant of Mica with stronger background tinting)",
+                            value: "tabbed"
+                        },
+                        {
+                            label: "Acrylic (blurs the window behind Discord for a translucent background)",
+                            value: "acrylic"
+                        }
+                    ]}
+                    closeOnSelect={true}
+                    select={v => (settings.windowsMaterial = v)}
+                    isSelected={v => v === settings.windowsMaterial}
+                    serialize={s => s}
+                />
+            </SettingRow>
         </ErrorBoundary>
     );
 }

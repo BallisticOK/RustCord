@@ -18,11 +18,7 @@
 
 export function AddonBadge({ text, color }) {
     return (
-        <div className="vc-addon-badge" style={{
-            backgroundColor: color,
-            justifySelf: "flex-end",
-            marginLeft: "auto"
-        }}>
+        <div className="vc-addon-badge" style={{ backgroundColor: color }}>
             {text}
         </div>
     );

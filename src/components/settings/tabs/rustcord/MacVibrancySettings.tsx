@@ -6,8 +6,7 @@
 
 import { useSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { Heading } from "@components/Heading";
-import { Margins } from "@components/margins";
+import { SettingRow } from "@components/settings/Layout";
 import { IS_MAC } from "@utils/constants";
 import { identity } from "@utils/misc";
 import { Select } from "@webpack/common";
@@ -19,68 +18,68 @@ export function MacOSVibrancySettings() {
 
     return (
         <ErrorBoundary noop>
-            <Heading className={Margins.bottom8}>MacOS Window vibrancy style (requires restart)</Heading>
-            <Select
-                className={Margins.bottom20}
-                placeholder="Window vibrancy style"
-                options={[
-                    // Sorted from most opaque to most transparent
-                    {
-                        label: "No vibrancy", value: undefined
-                    },
-                    {
-                        label: "Under Page (window tinting)",
-                        value: "under-page"
-                    },
-                    {
-                        label: "Content",
-                        value: "content"
-                    },
-                    {
-                        label: "Window",
-                        value: "window"
-                    },
-                    {
-                        label: "Selection",
-                        value: "selection"
-                    },
-                    {
-                        label: "Titlebar",
-                        value: "titlebar"
-                    },
-                    {
-                        label: "Header",
-                        value: "header"
-                    },
-                    {
-                        label: "Sidebar",
-                        value: "sidebar"
-                    },
-                    {
-                        label: "Tooltip",
-                        value: "tooltip"
-                    },
-                    {
-                        label: "Menu",
-                        value: "menu"
-                    },
-                    {
-                        label: "Popover",
-                        value: "popover"
-                    },
-                    {
-                        label: "Fullscreen UI (transparent but slightly muted)",
-                        value: "fullscreen-ui"
-                    },
-                    {
-                        label: "HUD (Most transparent)",
-                        value: "hud"
-                    },
-                ]}
-                select={v => settings.macosVibrancyStyle = v}
-                isSelected={v => settings.macosVibrancyStyle === v}
-                serialize={identity}
-            />
+            <SettingRow title="Window vibrancy" description="The macOS blur effect behind a transparent window" needsRestart stacked>
+                <Select
+                    placeholder="Window vibrancy style"
+                    options={[
+                        // Sorted from most opaque to most transparent
+                        {
+                            label: "No vibrancy", value: undefined
+                        },
+                        {
+                            label: "Under Page (window tinting)",
+                            value: "under-page"
+                        },
+                        {
+                            label: "Content",
+                            value: "content"
+                        },
+                        {
+                            label: "Window",
+                            value: "window"
+                        },
+                        {
+                            label: "Selection",
+                            value: "selection"
+                        },
+                        {
+                            label: "Titlebar",
+                            value: "titlebar"
+                        },
+                        {
+                            label: "Header",
+                            value: "header"
+                        },
+                        {
+                            label: "Sidebar",
+                            value: "sidebar"
+                        },
+                        {
+                            label: "Tooltip",
+                            value: "tooltip"
+                        },
+                        {
+                            label: "Menu",
+                            value: "menu"
+                        },
+                        {
+                            label: "Popover",
+                            value: "popover"
+                        },
+                        {
+                            label: "Fullscreen UI (transparent but slightly muted)",
+                            value: "fullscreen-ui"
+                        },
+                        {
+                            label: "HUD (Most transparent)",
+                            value: "hud"
+                        },
+                    ]}
+                    select={v => settings.macosVibrancyStyle = v}
+                    isSelected={v => settings.macosVibrancyStyle === v}
+                    serialize={identity}
+                />
+            </SettingRow>
         </ErrorBoundary>
     );
 }

@@ -6,25 +6,20 @@
 
 import { isPluginEnabled } from "@api/PluginManager";
 import { Settings, useSettings } from "@api/Settings";
-import { Card } from "@components/Card";
-import { Flex } from "@components/Flex";
-import { Heading } from "@components/Heading";
 import { FolderIcon, PaintbrushIcon, PencilIcon, PlusIcon, RestartIcon } from "@components/Icons";
 import { Link } from "@components/Link";
-import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
+import { Disclosure, EmptyState, Section } from "@components/settings/Layout";
 import { QuickAction, QuickActionCard } from "@components/settings/QuickAction";
 import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
+import { themeFileName } from "@components/settings/tabs/store";
 import { UserThemeHeader } from "@main/themes";
 import ClientThemePlugin from "@plugins/clientTheme";
-import { classNameFactory } from "@utils/css";
 import { findLazy } from "@webpack";
 import { useEffect, useRef, useState } from "@webpack/common";
 import type { ComponentType, Ref, SyntheticEvent } from "react";
 
 import { ThemeCard } from "./ThemeCard";
-
-const cl = classNameFactory("vc-settings-theme-");
 
 type FileInput = ComponentType<{
     ref: Ref<HTMLInputElement>;
@@ -111,6 +106,8 @@ export function LocalThemesTab() {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [userThemes, setUserThemes] = useState<UserThemeHeader[] | null>(null);
+    // These are managed in the Community tab
+    const [communityFiles, setCommunityFiles] = useState<string[]>([]);
 
     useEffect(() => {
         refreshLocalThemes();
@@ -120,81 +117,77 @@ export function LocalThemesTab() {
     if (IS_WEB) useDropFile(refreshLocalThemes);
 
     async function refreshLocalThemes() {
-        const themes = await RustCordNative.themes.getThemesList();
+        const [themes, installs] = await Promise.all([RustCordNative.themes.getThemesList(), RustCordNative.store.installed()]);
+        setCommunityFiles(installs.filter(i => i.kind === "theme").map(i => themeFileName(i.id)));
         setUserThemes(themes);
     }
 
+    const themes = userThemes?.filter(t => !communityFiles.includes(t.fileName));
+
     return (
-        <Flex flexDirection="column" gap="1em">
-            <Card>
-                <Heading className={Margins.bottom8}>Find Themes:</Heading>
-                <Flex gap="0.4em" flexDirection="column" justifyContent="flex-start" className={Margins.bottom8}>
-                    <span>&ndash; <Link href="https://betterdiscord.app/themes">BetterDiscord theme list</Link></span>
-                    <span>&ndash; <Link href="https://github.com/search?q=discord+theme">GitHub</Link></span>
-                </Flex>
-                <Paragraph>If using the BD site, click on "Download" and place the downloaded .theme.css file into your themes folder.</Paragraph>
-            </Card>
-
-            <Card>
-                <Heading className={Margins.bottom8}>External Resources</Heading>
-                <Paragraph>For security reasons, loading resources (styles, fonts, images, ...) from most sites is blocked.</Paragraph>
-                <Paragraph>Make sure all your assets are hosted on GitHub, GitLab, Codeberg, Imgur, Discord or Google Fonts.</Paragraph>
-            </Card>
-
-            <section>
-                <Heading className={Margins.bottom8}>Local Themes</Heading>
-                <QuickActionCard>
-                    <>
-                        {IS_WEB ?
-                            (
-                                <QuickAction
-                                    text={
-                                        <span>
-                                            Upload Theme
-                                            <FileInput
-                                                ref={fileInputRef}
-                                                onChange={async e => {
-                                                    await onFileUpload(e);
-                                                    refreshLocalThemes();
-                                                }}
-                                                multiple={true}
-                                                filters={[{ extensions: ["css"] }]}
-                                            />
-                                        </span>
-                                    }
-                                    Icon={PlusIcon}
-                                    style={{ position: "relative" }}
-                                />
-                            ) : (
-                                <QuickAction
-                                    text="Open Themes Folder"
-                                    action={() => RustCordNative.themes.openFolder()}
-                                    Icon={FolderIcon}
-                                />
-                            )}
+        <>
+            <QuickActionCard>
+                {IS_WEB ?
+                    (
                         <QuickAction
-                            text="Load missing Themes"
-                            action={refreshLocalThemes}
-                            Icon={RestartIcon}
+                            text={
+                                <span>
+                                    Upload theme
+                                    <FileInput
+                                        ref={fileInputRef}
+                                        onChange={async e => {
+                                            await onFileUpload(e);
+                                            refreshLocalThemes();
+                                        }}
+                                        multiple={true}
+                                        filters={[{ extensions: ["css"] }]}
+                                    />
+                                </span>
+                            }
+                            Icon={PlusIcon}
+                            style={{ position: "relative" }}
                         />
+                    ) : (
                         <QuickAction
-                            text="Edit QuickCSS"
-                            action={() => RustCordNative.quickCss.openEditor()}
-                            Icon={PaintbrushIcon}
+                            text="Open themes folder"
+                            action={() => RustCordNative.themes.openFolder()}
+                            Icon={FolderIcon}
                         />
+                    )}
+                <QuickAction
+                    text="Load missing themes"
+                    action={refreshLocalThemes}
+                    Icon={RestartIcon}
+                />
+                <QuickAction
+                    text="Edit QuickCSS"
+                    action={() => RustCordNative.quickCss.openEditor()}
+                    Icon={PaintbrushIcon}
+                />
 
-                        {isPluginEnabled(ClientThemePlugin.name) && (
-                            <QuickAction
-                                text="Edit ClientTheme"
-                                action={() => openPluginModal(ClientThemePlugin)}
-                                Icon={PencilIcon}
-                            />
-                        )}
-                    </>
-                </QuickActionCard>
+                {isPluginEnabled(ClientThemePlugin.name) && (
+                    <QuickAction
+                        text="Edit ClientTheme"
+                        action={() => openPluginModal(ClientThemePlugin)}
+                        Icon={PencilIcon}
+                    />
+                )}
+            </QuickActionCard>
 
-                <div className={cl("grid")}>
-                    {userThemes?.map(theme => (
+            <Section
+                title={`Your themes${themes?.length ? ` (${themes.length})` : ""}`}
+                description={IS_WEB ? "Theme files you uploaded. You can also drop them on this page." : "Theme files in your themes folder."}
+            >
+                {themes?.length === 0 && (
+                    <EmptyState title="No theme files yet">
+                        <Paragraph>
+                            {IS_WEB ? "Upload a .theme.css file" : "Put a .theme.css file in your themes folder, then press Load missing themes"}.
+                            Community has themes you can install in one click.
+                        </Paragraph>
+                    </EmptyState>
+                )}
+                <div className="vc-settings-grid">
+                    {themes?.map(theme => (
                         <ThemeCard
                             key={theme.fileName}
                             enabled={settings.enabledThemes.includes(theme.fileName)}
@@ -208,7 +201,17 @@ export function LocalThemesTab() {
                         />
                     ))}
                 </div>
-            </section>
-        </Flex>
+            </Section>
+
+            <Disclosure title="Finding and making themes">
+                <Paragraph>
+                    Look for theme files in the <Link href="https://betterdiscord.app/themes">BetterDiscord theme list</Link> or
+                    on <Link href="https://github.com/search?q=discord+theme">GitHub</Link>. On BetterDiscord, click "Download" and put the .theme.css file in your themes folder.
+                </Paragraph>
+                <Paragraph>
+                    Themes can only load images, fonts and styles from GitHub, GitLab, Codeberg, Imgur, Discord and Google Fonts. Other sites are blocked for security.
+                </Paragraph>
+            </Disclosure>
+        </>
     );
 }

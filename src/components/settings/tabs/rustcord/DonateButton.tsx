@@ -15,10 +15,5 @@ export const isDonor = (userId: string) => !!(
 );
 
 export function DonateButtonComponent() {
-    return (
-        <DonateButton
-            variant="overlayPrimary"
-            style={{ marginTop: "1em" }}
-        />
-    );
+    return <DonateButton size="small" variant="secondary" />;
 }

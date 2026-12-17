@@ -78,7 +78,7 @@ async function applyKillSwitch({ plugins, store }: ClientConfig["killSwitch"]) {
         const fileName = `store/${id}.plugin.js`;
         if (!Settings.customPlugins.plugins[fileName]?.enabled) continue;
         await setCustomPluginEnabled(fileName, false);
-        tell(`store:${id}:${reason}`, "RustCord switched off a store plugin", `${id}: ${reason || "It was pulled from the store."}`);
+        tell(`store:${id}:${reason}`, "RustCord switched off a Community plugin", `${id}: ${reason || "It was taken down."}`);
     }
 
     await DataStore.set(SEEN_KILLS, seen.slice(-200));

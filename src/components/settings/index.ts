@@ -6,6 +6,7 @@
 
 export * from "./AddonCard";
 export * from "./DonateButton";
+export * from "./Layout";
 export * from "./PluginBadge";
 export * from "./QuickAction";
 export * from "./SpecialCard";

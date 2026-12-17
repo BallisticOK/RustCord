@@ -70,9 +70,6 @@ export function FullPatchInput({ onPatch }: FullPatchInputProps) {
 
     return (
         <>
-            <Paragraph>
-                Paste a full patch here. Edit replacement arrays in this field.
-            </Paragraph>
             <TextArea
                 aria-label="Full patch"
                 rows={4}

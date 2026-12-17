@@ -32,9 +32,11 @@ export interface SwitchProps {
     disabled?: boolean;
     checked: boolean;
     onChange: (checked: boolean) => void;
+    /** Needed for screen readers when the switch isn't inside a label */
+    "aria-label"?: string;
 }
 
-export function Switch({ checked, onChange, disabled }: SwitchProps) {
+export function Switch({ checked, onChange, disabled, "aria-label": ariaLabel }: SwitchProps) {
     const [focusVisible, setFocusVisible] = useState(false);
 
     // Due to how we wrap the invisible input, there is no good way to do this with css.
@@ -80,6 +82,8 @@ export function Switch({ checked, onChange, disabled }: SwitchProps) {
                     onBlur={handleFocusChange}
                     disabled={disabled}
                     type="checkbox"
+                    role="switch"
+                    aria-label={ariaLabel}
                     className={switchCls("input")}
                     tabIndex={0}
                     checked={checked}

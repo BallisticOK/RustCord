@@ -19,22 +19,14 @@
 import { useSettings } from "@api/Settings";
 import { authorizeCloud, deauthorizeCloud } from "@api/SettingsSync/cloudSetup";
 import { deleteCloudSettings, eraseAllCloudData, getCloudSettings, getCloudSyncDirection, putCloudSettings, setCloudSyncDirection } from "@api/SettingsSync/cloudSync";
-import { Button, ButtonProps } from "@components/Button";
+import { Button } from "@components/Button";
 import { CheckedTextInput } from "@components/CheckedTextInput";
-import { Divider } from "@components/Divider";
-import { Flex } from "@components/Flex";
-import { FormSwitch } from "@components/FormSwitch";
-import { Grid } from "@components/Grid";
-import { Heading } from "@components/Heading";
-import { CloudDownloadIcon, CloudUploadIcon, DeleteIcon, RestartIcon } from "@components/Icons";
 import { Link } from "@components/Link";
-import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
+import { Disclosure, Group, Pill, Section, SettingRow, SwitchRow } from "@components/settings/Layout";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import { confirmAction } from "@utils/discord";
-import { classes } from "@utils/misc";
-import { IconComponent } from "@utils/types";
-import { Select, Tooltip, useState } from "@webpack/common";
+import { Select, useState } from "@webpack/common";
 
 function validateUrl(url: string) {
     try {
@@ -45,76 +37,39 @@ function validateUrl(url: string) {
     }
 }
 
-const SectionHeading = ({ text }: { text: string; }) => (
-    <Heading tag="h3" className={Margins.bottom16}>
-        {text}
-    </Heading>
-);
-
-function ButtonWithIcon({ children, Icon, className, ...buttonProps }: ButtonProps & { Icon: IconComponent; }) {
-    return (
-        <Button {...buttonProps} className={classes("vc-cloud-icon-with-button", className)}>
-            <Icon className={"vc-cloud-button-icon"} />
-            {children}
-        </Button>
-    );
-}
-
-function CloudSetupSection() {
-    const { cloud } = useSettings(["cloud.authenticated", "cloud.url"]);
+function AccountSection() {
+    const { cloud } = useSettings(["cloud.authenticated"]);
 
     return (
-        <section>
-            <SectionHeading text="Cloud Integrations" />
-
-            <Paragraph size="md" className={Margins.bottom20}>
-                RustCord comes with a cloud integration that adds goodies like settings sync across devices.
-                It <Link href="https://github.com/BallisticOK/RustCord/tree/cloud#privacy">respects your privacy</Link>, and
-                the <Link href="https://github.com/BallisticOK/RustCord/tree/cloud">source code</Link> is AGPL 3.0 licensed so you
-                can host it yourself.
-            </Paragraph>
-            <FormSwitch
-                key="backend"
-                title="Enable Cloud Integrations"
-                description="This will request authorization if you have not yet set up cloud integrations."
-                value={cloud.authenticated}
-                onChange={v => {
-                    if (v)
-                        authorizeCloud();
-                    else
-                        cloud.authenticated = v;
-                }}
-            />
-            <Heading className={classes(Margins.top16, Margins.bottom8)}>Backend URL</Heading>
-            <Paragraph className={Margins.bottom8}>
-                Which backend to use when using cloud integrations.
-            </Paragraph>
-            <CheckedTextInput
-                key="backendUrl"
-                initialValue={cloud.url}
-                onChange={async v => {
-                    cloud.url = v;
-                    cloud.authenticated = false;
-                    deauthorizeCloud();
-                }}
-                validate={validateUrl}
-            />
-
-            <Grid columns={1} gap="1em" className={Margins.top8}>
-                <ButtonWithIcon
-                    variant="primary"
-                    disabled={!cloud.authenticated}
-                    onClick={async () => {
-                        await deauthorizeCloud();
-                        cloud.authenticated = false;
-                        await authorizeCloud();
+        <Section title="Connection">
+            <Group>
+                <SwitchRow
+                    title={<>RustCord Cloud {cloud.authenticated ? <Pill variant="positive">Signed in</Pill> : <Pill>Signed out</Pill>}</>}
+                    description="Turning this on asks you to sign in with Discord if you haven't yet"
+                    value={cloud.authenticated}
+                    onChange={v => {
+                        if (v)
+                            authorizeCloud();
+                        else
+                            cloud.authenticated = v;
                     }}
-                    Icon={RestartIcon}
-                >
-                    Reauthorise
-                </ButtonWithIcon>
-            </Grid>
-        </section>
+                />
+                <SettingRow title="Sign in again" description="Try this if syncing stops working" disabled={!cloud.authenticated}>
+                    <Button
+                        size="small"
+                        variant="secondary"
+                        disabled={!cloud.authenticated}
+                        onClick={async () => {
+                            await deauthorizeCloud();
+                            cloud.authenticated = false;
+                            await authorizeCloud();
+                        }}
+                    >
+                        Reauthorise
+                    </Button>
+                </SettingRow>
+            </Group>
+        </Section>
     );
 }
 
@@ -124,27 +79,16 @@ function SettingsSyncSection() {
     const sectionEnabled = cloud.authenticated && cloud.settingsSync;
 
     return (
-        <section>
-            <SectionHeading text="Settings Sync" />
-            <Flex flexDirection="column" gap="1em">
-                <FormSwitch
-                    key="cloud-sync"
-                    title="Enable Settings Sync"
-                    description="Save your RustCord settings to the cloud so you can easily keep them the same on all your devices"
+        <Section title="Settings sync" description="Keep your RustCord settings the same on all your devices.">
+            <Group>
+                <SwitchRow
+                    title="Sync my settings"
+                    description={cloud.authenticated ? "Saves your RustCord settings to the cloud" : "Sign in to RustCord Cloud first"}
                     value={cloud.settingsSync}
                     onChange={v => { cloud.settingsSync = v; }}
                     disabled={!cloud.authenticated}
-                    hideBorder
                 />
-
-                <div>
-                    <Heading className={Margins.bottom8}>
-                        Sync Rules for This Device
-                    </Heading>
-                    <Paragraph className={Margins.bottom8}>
-                        This setting controls how settings move between <strong>this device</strong> and the cloud.
-                        You can let changes flow both ways, or choose one place to be the main source of truth.
-                    </Paragraph>
+                <SettingRow title="On this device" description="Let changes flow both ways, or pick one place to be the source of truth" stacked>
                     <Select
                         options={[
                             {
@@ -161,7 +105,7 @@ function SettingsSyncSection() {
                                 value: "pull",
                             },
                             {
-                                label: "Do not sync automatically (manual sync via buttons below only)",
+                                label: "Don't sync automatically (use the buttons below)",
                                 value: "manual",
                             }
                         ]}
@@ -173,34 +117,41 @@ function SettingsSyncSection() {
                         }}
                         closeOnSelect={true}
                     />
-                </div>
+                </SettingRow>
+                <SettingRow title="Upload now" description="Replaces the settings in the cloud with this device's" disabled={!sectionEnabled}>
+                    <Button size="small" disabled={!sectionEnabled} onClick={() => putCloudSettings(true)}>Upload settings</Button>
+                </SettingRow>
+                <SettingRow title="Download now" description="Replaces this device's settings with the ones in the cloud. Be careful!" disabled={!sectionEnabled}>
+                    <Button size="small" variant="dangerSecondary" disabled={!sectionEnabled} onClick={() => getCloudSettings(true, true)}>Download settings</Button>
+                </SettingRow>
+            </Group>
+        </Section>
+    );
+}
 
-                <Grid columns={2} gap="1em" className={Margins.top20}>
-                    <ButtonWithIcon
-                        variant="positive"
-                        disabled={!sectionEnabled}
-                        onClick={() => putCloudSettings(true)}
-                        Icon={CloudUploadIcon}
-                    >
-                        Upload Settings
-                    </ButtonWithIcon>
-                    <Tooltip text="This will replace your current settings with the ones saved in the cloud. Be careful!">
-                        {({ onMouseLeave, onMouseEnter }) => (
-                            <ButtonWithIcon
-                                variant="dangerPrimary"
-                                onMouseLeave={onMouseLeave}
-                                onMouseEnter={onMouseEnter}
-                                disabled={!sectionEnabled}
-                                onClick={() => getCloudSettings(true, true)}
-                                Icon={CloudDownloadIcon}
-                            >
-                                Download Settings
-                            </ButtonWithIcon>
-                        )}
-                    </Tooltip>
-                </Grid>
-            </Flex>
-        </section>
+function BackendSection() {
+    const { cloud } = useSettings(["cloud.url"]);
+
+    return (
+        <Disclosure title="Use your own server">
+            <Paragraph>
+                The <Link href="https://github.com/BallisticOK/RustCord/tree/cloud">source code</Link> is AGPL 3.0 licensed, so you can host it yourself.
+                Changing the address signs you out.
+            </Paragraph>
+            <label className="vc-settings-section-text">
+                <Paragraph weight="medium">Server address</Paragraph>
+                <CheckedTextInput
+                    key="backendUrl"
+                    initialValue={cloud.url}
+                    onChange={async v => {
+                        cloud.url = v;
+                        cloud.authenticated = false;
+                        deauthorizeCloud();
+                    }}
+                    validate={validateUrl}
+                />
+            </label>
+        </Disclosure>
     );
 }
 
@@ -208,49 +159,48 @@ function ResetSection() {
     const { authenticated, settingsSync } = useSettings(["cloud.authenticated", "cloud.settingsSync"]).cloud;
 
     return (
-        <section>
-            <SectionHeading text="Reset Cloud Data" />
-
-            <Grid columns={2} gap="1em">
-                <ButtonWithIcon
-                    variant="dangerPrimary"
-                    disabled={!authenticated || !settingsSync}
-                    onClick={() => deleteCloudSettings()}
-                    Icon={DeleteIcon}
-                >
-                    Delete Settings from Cloud
-                </ButtonWithIcon>
-                <ButtonWithIcon
-                    variant="dangerPrimary"
-                    disabled={!authenticated}
-                    onClick={() =>
-                        confirmAction({
-                            title: "Are you sure?",
-                            subtitle: "Once your data is erased, we cannot recover it. There's no going back!",
-                            confirmText: "Erase it!",
-                            cancelText: "Nevermind",
-                            onConfirm: eraseAllCloudData,
-                        })
-                    }
-                    Icon={DeleteIcon}
-                >
-                    Delete your Cloud Account
-                </ButtonWithIcon>
-            </Grid>
-        </section>
+        <Section title="Delete cloud data">
+            <Group>
+                <SettingRow title="Synced settings" description="Removes your settings from the cloud. This device keeps its own" disabled={!authenticated || !settingsSync}>
+                    <Button size="small" variant="dangerSecondary" disabled={!authenticated || !settingsSync} onClick={() => deleteCloudSettings()}>
+                        Delete settings
+                    </Button>
+                </SettingRow>
+                <SettingRow title="Cloud account" description="Erases everything RustCord Cloud has about you. This can't be undone" disabled={!authenticated}>
+                    <Button
+                        size="small"
+                        variant="dangerPrimary"
+                        disabled={!authenticated}
+                        onClick={() =>
+                            confirmAction({
+                                title: "Are you sure?",
+                                subtitle: "Once your data is erased, we cannot recover it. There's no going back!",
+                                confirmText: "Erase it!",
+                                cancelText: "Nevermind",
+                                onConfirm: eraseAllCloudData,
+                            })
+                        }
+                    >
+                        Delete account
+                    </Button>
+                </SettingRow>
+            </Group>
+        </Section>
     );
 }
 
 function CloudTab() {
     return (
-        <SettingsTab>
-            <Flex flexDirection="column" gap="1em">
-                <CloudSetupSection />
-                <Divider />
-                <SettingsSyncSection />
-                <Divider />
-                <ResetSection />
-            </Flex>
+        <SettingsTab
+            intro={<>
+                RustCord Cloud keeps your settings in sync and stores your backup.
+                It <Link href="https://github.com/BallisticOK/RustCord/tree/cloud#privacy">respects your privacy</Link>.
+            </>}
+        >
+            <AccountSection />
+            <SettingsSyncSection />
+            <ResetSection />
+            <BackendSection />
         </SettingsTab>
     );
 }
