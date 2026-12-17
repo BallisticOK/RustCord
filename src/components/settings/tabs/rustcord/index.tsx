@@ -46,7 +46,7 @@ const SHIGGY_DONATE_IMAGE = "https://media.discordapp.net/stickers/1039992459209
 const VENNIE_DONATOR_IMAGE = "https://cdn.discordapp.com/emojis/1238120638020063377.png";
 const COZY_CONTRIB_IMAGE = "https://cdn.discordapp.com/emojis/1026533070955872337.png";
 
-type BooleanSetting = "useQuickCss" | "rustcordBadge" | "shareStats" | "disableBackgroundOptimization" | "enableReactDevtools" | "nativeTitleBar" | "transparent" | "winCtrlQ" | "disableMinSize";
+type BooleanSetting = "useQuickCss" | "rustcordBadge" | "shareStats" | "disableBackgroundOptimization" | "enableReactDevtools" | "nativeTitleBar" | "rustCordIcon" | "transparent" | "winCtrlQ" | "disableMinSize";
 
 function SettingSwitch({ setting, title, description, needsRestart }: {
     setting: BooleanSetting;
@@ -166,6 +166,9 @@ function RustCordSettings() {
                     )}
                     <WindowsMaterialSettings />
                     <MacOSVibrancySettings />
+                    {IS_DISCORD_DESKTOP && IS_WINDOWS && (
+                        <SettingSwitch setting="rustCordIcon" title="RustCord icon" description="Use RustCord's icon for Discord in the taskbar, the tray and your shortcuts" needsRestart />
+                    )}
                     {IS_DISCORD_DESKTOP && (
                         <SettingSwitch setting="nativeTitleBar" title="System title bar" description="Show your system's title bar as well as Discord's own" needsRestart />
                     )}

@@ -20,6 +20,7 @@ import { onceDefined } from "@shared/onceDefined";
 import electron, { app, BrowserWindowConstructorOptions, Menu } from "electron";
 import { dirname, join } from "path";
 
+import { setupAppIcon } from "./appIcon";
 import { RendererSettings } from "./settings";
 import { brandSplashWindow, isSplashWindow } from "./splash";
 import { checkForUpdates, installBeforeLoading } from "./splash/updates";
@@ -72,8 +73,12 @@ if (!IS_VANILLA) {
         };
     }
 
+    const rustCordIcon = setupAppIcon(settings.rustCordIcon !== false);
+
     class BrowserWindow extends electron.BrowserWindow {
         constructor(options: BrowserWindowConstructorOptions) {
+            if (rustCordIcon) options = { ...options, icon: rustCordIcon.windowIcon };
+
             if (isSplashWindow(options)) {
                 super(options);
                 brandSplashWindow(this);
@@ -136,7 +141,8 @@ if (!IS_VANILLA) {
     delete require.cache[electronPath]!.exports;
     require.cache[electronPath]!.exports = {
         ...electron,
-        BrowserWindow
+        BrowserWindow,
+        ...rustCordIcon && { Tray: rustCordIcon.Tray }
     };
 
     // Patch appSettings to force enable devtools
