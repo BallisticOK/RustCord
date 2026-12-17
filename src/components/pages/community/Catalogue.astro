@@ -1,0 +1,126 @@
+---
+import "@styles/store.css";
+import type { ItemKind } from "@scripts/store";
+
+interface Props {
+    kind: ItemKind;
+}
+
+const { kind } = Astro.props;
+---
+
+<div data-catalogue={kind}>
+    <div class="store-bar">
+        <input
+            class="store-input"
+            type="search"
+            placeholder={`Search shared ${kind}s…`}
+            aria-label={`Search shared ${kind}s`}
+        />
+        <span class="catalogue-count muted" aria-live="polite"></span>
+    </div>
+    <p class="catalogue-status">Loading…</p>
+    <div class="store-grid"></div>
+</div>
+
+<script>
+    import {
+        fetchListings,
+        fmtDate,
+        h,
+        itemUrl,
+        permissionChips,
+        type ItemKind,
+        type StoreListing
+    } from "@scripts/store";
+
+    const SUBMIT_URLS: Record<ItemKind, string> = {
+        plugin: "/store/submit",
+        theme: "/store/submit?kind=theme"
+    };
+
+    function card(i: StoreListing) {
+        return h(
+            "a",
+            { class: "store-card", href: itemUrl(i) },
+            h(
+                "div",
+                { class: "card-head" },
+                h("img", { src: i.author.avatar, alt: "", loading: "lazy" }),
+                h(
+                    "div",
+                    null,
+                    h("h3", null, i.name),
+                    h("span", { class: "muted" }, `by ${i.author.name} · v${i.version}`)
+                )
+            ),
+            h("p", null, i.description),
+            i.permissions.length + i.network.length > 0 && permissionChips(i.permissions, i.network),
+            h(
+                "div",
+                { class: "card-foot" },
+                h(
+                    "span",
+                    { class: "muted" },
+                    `${i.installs} install${i.installs === 1 ? "" : "s"} · ${fmtDate(i.updated)}`
+                ),
+                h("span", { class: "card-more" }, i.kind === "theme" ? "Preview →" : "Details →")
+            )
+        );
+    }
+
+    const listings = fetchListings();
+
+    document.querySelectorAll<HTMLElement>("[data-catalogue]").forEach(root => {
+        const kind = root.dataset.catalogue as ItemKind;
+        const search = root.querySelector<HTMLInputElement>("input")!;
+        const status = root.querySelector<HTMLElement>(".catalogue-status")!;
+        const count = root.querySelector<HTMLElement>(".catalogue-count")!;
+        const grid = root.querySelector<HTMLElement>(".store-grid")!;
+        let items: StoreListing[] = [];
+
+        function render() {
+            const query = search.value.trim().toLowerCase();
+            const shown = items.filter(i =>
+                [i.name, i.description, i.author.name].some(text => text.toLowerCase().includes(query))
+            );
+
+            grid.replaceChildren(...shown.map(card));
+            count.textContent = `${shown.length} shown`;
+            status.hidden = shown.length > 0;
+            if (!items.length) {
+                status.replaceChildren(
+                    h(
+                        "span",
+                        { class: "empty" },
+                        `No ${kind}s shared yet. `,
+                        h("a", { href: SUBMIT_URLS[kind] }, "Be the first!")
+                    )
+                );
+            } else if (!shown.length) {
+                status.replaceChildren(h("span", { class: "empty" }, `No ${kind}s match that search.`));
+            }
+        }
+
+        listings
+            .then(all => {
+                items = all.filter(i => i.kind === kind);
+                search.addEventListener("input", render);
+                render();
+                document.dispatchEvent(new CustomEvent("rustcord:listings", { detail: { kind, count: items.length } }));
+            })
+            .catch(() => {
+                status.textContent = `Couldn't load shared ${kind}s right now. Try again later.`;
+            });
+    });
+</script>
+
+<style>
+    .catalogue-count {
+        padding-inline: 0.4rem;
+    }
+
+    .catalogue-status :global(.empty) {
+        display: block;
+    }
+</style>

@@ -1,16 +1,16 @@
 ---
 export const prerender = true;
-// The store is now the Community tab of the Plugins page
+// The store is now split between the Plugins and Themes pages. Links to one item look like /store#item-id.
 ---
 
 <!doctype html>
 <html lang="en">
     <head>
         <meta charset="utf-8" />
-        <meta http-equiv="refresh" content="0; url=/plugins#community" />
-        <link rel="canonical" href="https://rustcord.site/plugins#community" />
-        <title>Community plugins | RustCord</title>
+        <noscript><meta http-equiv="refresh" content="0; url=/plugins#community" /></noscript>
+        <link rel="canonical" href="https://rustcord.site/plugins" />
+        <title>Community plugins and themes | RustCord</title>
         <script is:inline>location.replace("/plugins" + (location.hash || "#community"));</script>
     </head>
-    <body><a href="/plugins#community">Community plugins have moved</a></body>
+    <body><a href="/plugins#community">Community plugins</a> and <a href="/themes">themes</a> have moved</body>
 </html>

@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+
+import PageHead from "@components/PageHead.astro";
+import Catalogue from "@components/pages/community/Catalogue.astro";
+import Layout from "@layouts/Layout.astro";
+---
+
+<Layout
+    title="Themes"
+    description="Discord themes shared by the RustCord community. Try any of them in your browser first."
+    breadcrumbs={[["Themes", "/themes"]]}
+>
+    <PageHead
+        eyebrow="Themes"
+        title="Themes"
+        subtitle="Shared by the community and reviewed before they go in. Pick one to try it on a pretend Discord, then install it under Settings → RustCord → Themes → Community."
+        emoji="🎨"
+    >
+        <a class="btn btn-primary" href="/store/submit?kind=theme">
+            Share a theme
+        </a>
+    </PageHead>
+
+    <Catalogue kind="theme" />
+</Layout>

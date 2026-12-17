@@ -1,5 +1,6 @@
 import { PLUGINS_JSON_URL, PLUGIN_READMES_JSON_URL } from "./constants";
 import { fetchJson } from "./fetch";
+import { STORE_API, type ItemKind, type StoreListing } from "./store";
 import type { PluginData, Trait } from "./types";
 
 export async function fetchPlugins() {
@@ -9,6 +10,22 @@ export async function fetchPlugins() {
 
 export function fetchPluginReadmes() {
     return fetchJson<Record<string, string | undefined>>(PLUGIN_READMES_JSON_URL);
+}
+
+/**
+ * Static paths for shared items, so links to them have a title and description.
+ * "_" is the page the web server falls back to for items approved after this build.
+ */
+export async function getItemPaths(kind: ItemKind) {
+    const { items } = await fetchJson<{ items: StoreListing[] }>(STORE_API).catch(e => {
+        console.warn("Building without shared plugins and themes:", e);
+        return { items: [] as StoreListing[] };
+    });
+
+    return [
+        { params: { id: "_" }, props: { item: undefined } },
+        ...items.filter(i => i.kind === kind).map(item => ({ params: { id: item.id }, props: { item } }))
+    ];
 }
 
 export async function getPluginTraits(plugin: PluginData): Promise<Trait[]> {

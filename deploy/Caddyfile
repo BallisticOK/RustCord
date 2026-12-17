@@ -6,6 +6,8 @@
 	redir /install /download 302
 	redir /faq /support 302
 	redir /docs/plugins /docs 302
+	redir /plugins/community /plugins#community 302
+	redir /plugins/community/ /plugins#community 302
 	redir /plugins.json https://github.com/BallisticOK/RustCord/releases/download/devbuild/plugins.json 302
 	redir /plugin-readmes.json https://github.com/BallisticOK/RustCord/releases/download/devbuild/plugin-readmes.json 302
 
@@ -21,6 +23,13 @@
 
 	@installer path /install.sh
 	header @installer Content-Type "text/plain; charset=utf-8"
+
+	# Community plugins and themes approved after this build don't have their own page yet
+	@newitem {
+		path_regexp item ^/(themes|plugins/community)/[a-z0-9-]+/?$
+		not file {path} {path}/index.html
+	}
+	rewrite @newitem /{re.item.1}/_/
 
 	file_server
 

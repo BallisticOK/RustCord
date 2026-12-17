@@ -293,11 +293,11 @@ What the sandbox can't do is decide whether a plugin is _honest_. A plugin you a
 
 ## Sharing it with the community
 
-Finished plugins and themes can be shared with everyone, so anyone can install them from **Settings → RustCord → Plugins → Community** without turning on Plugin Dev Mode.
+Finished plugins and themes can be shared with everyone, so anyone can install them without turning on Plugin Dev Mode. Plugins are under **Settings → RustCord → Plugins → Community** and themes are under **Settings → RustCord → Themes → Community**.
 
 1. Go to [rustcord.site/store/submit](https://rustcord.site/store/submit) and sign in with Discord.
 2. Upload your `.plugin.js` file (or a theme's `.css` file, with the same `/** @name ... */` header) and add a note for the reviewer if it asks for any high-risk permissions.
-3. It's reviewed by hand. Once approved it's signed with RustCord's key and shows up in everyone's Community tab. If it's turned down, the reason shows on your submit page.
+3. It's reviewed by hand. Once approved it's signed with RustCord's key and shows up in everyone's Community tab and gets its own page on rustcord.site. If it's turned down, the reason shows on your submit page.
 
 To ship an update, raise `@version` and submit the file again. The old version stays up until the update is approved, and people who installed it see an **Update** button.
 

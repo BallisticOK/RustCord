@@ -18,9 +18,11 @@ export interface Props {
     full?: boolean;
     /** No site nav or footer: the page is its own app (the admin dashboard) */
     bare?: boolean;
+    /** Keeps the page out of search engines */
+    noindex?: boolean;
 }
 
-const { title, description, opengraph, breadcrumbs, component, full, bare } = Astro.props;
+const { title, description, opengraph, breadcrumbs, component, full, bare, noindex } = Astro.props;
 
 const structuredData = [
     // General website information
@@ -97,6 +99,7 @@ if (Astro.url.pathname === "/") {
 
         <meta name="description" content={description} />
         <meta name="author" content="RustCord and Vencord Contributors" />
+        {noindex && <meta name="robots" content="noindex" />}
         <meta name="theme-color" content="#120d28" />
 
         {opengraph !== false && (

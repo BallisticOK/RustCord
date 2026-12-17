@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+
+import ItemPage from "@components/pages/community/ItemPage.astro";
+import { getItemPaths } from "@scripts/data";
+
+export const getStaticPaths = () => getItemPaths("plugin");
+
+const { item } = Astro.props;
+---
+
+<ItemPage kind="plugin" item={item} />

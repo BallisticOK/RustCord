@@ -271,7 +271,10 @@ const steps = [
                 <span class="eyebrow">Fresh from the community</span>
                 <h2>Made by the community</h2>
             </div>
-            <a class="btn" href="/plugins#community">See community plugins →</a>
+            <div class="shelf-links">
+                <a class="btn" href="/plugins#community">Plugins →</a>
+                <a class="btn" href="/themes">Themes →</a>
+            </div>
         </div>
         <div id="store-preview" class="grid grid-3"></div>
     </section>
@@ -301,7 +304,7 @@ const steps = [
 
 <script>
     import { CLOUD_URL } from "@scripts/constants";
-    import { h, STORE_API, type StoreListing } from "@scripts/store";
+    import { h, itemUrl, STORE_API, type StoreListing } from "@scripts/store";
 
     const fmt = (n: number) => new Intl.NumberFormat("en", { notation: n > 9999 ? "compact" : "standard" }).format(n);
 
@@ -338,7 +341,7 @@ const steps = [
                 return;
             }
             preview.replaceChildren(...items.map(i =>
-                h("a", { class: "store-mini card card-pad card-hover", href: `/plugins#${i.id}` },
+                h("a", { class: "store-mini card card-pad card-hover", href: itemUrl(i) },
                     h("div", { class: "who" },
                         h("img", { src: i.author.avatar, alt: "", loading: "lazy" }),
                         h("div", null, h("b", null, i.name), h("small", null, `by ${i.author.name}`))
@@ -351,10 +354,16 @@ const steps = [
                 )
             ));
         })
-        .catch(() => preview.replaceChildren(h("p", { class: "muted" }, "Couldn't load community plugins right now.")));
+        .catch(() => preview.replaceChildren(h("p", { class: "muted" }, "Couldn't load these right now.")));
 </script>
 
 <style>
+    .shelf-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+    }
+
     /* ---------- hero ---------- */
     .hero {
         display: grid;

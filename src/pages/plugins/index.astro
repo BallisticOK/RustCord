@@ -1,9 +1,8 @@
 ---
 export const prerender = true;
 
-import "@styles/store.css";
-
 import PageHead from "@components/PageHead.astro";
+import Catalogue from "@components/pages/community/Catalogue.astro";
 import PluginsList from "@components/pages/plugins/Plugins.svelte";
 import Layout from "@layouts/Layout.astro";
 import { fetchPlugins } from "@scripts/data";
@@ -19,7 +18,7 @@ const included = plugins.filter(p => !isBuiltIn(p));
 
 <Layout
     title="Plugins"
-    description={`${plugins.length} plugins come with RustCord, plus community plugins and themes you can add`}
+    description={`${plugins.length} plugins come with RustCord, plus community plugins you can add`}
     breadcrumbs={[["Plugins", "/plugins"]]}
 >
     <PageHead
@@ -37,7 +36,7 @@ const included = plugins.filter(p => !isBuiltIn(p));
             <span>✨ Built-in</span><small>{builtIn.length}</small>
         </a>
         <a href="#community" data-tab="community" class="ptab">
-            <span>💜 Community</span><small id="community-count">{included.length}</small>
+            <span>💜 Community</span><small id="community-count" data-included={included.length}>{included.length}</small>
         </a>
     </nav>
 
@@ -58,16 +57,7 @@ const included = plugins.filter(p => !isBuiltIn(p));
             <a class="btn btn-primary" href="/store/submit">Share yours</a>
         </div>
 
-        <div class="store-bar">
-            <input id="search" class="store-input" type="search" placeholder="Search shared plugins and themes…" aria-label="Search" />
-            <select id="kind" class="store-select" aria-label="Type">
-                <option value="all">Plugins and themes</option>
-                <option value="plugin">Plugins</option>
-                <option value="theme">Themes</option>
-            </select>
-        </div>
-        <p id="status">Loading…</p>
-        <div id="grid" class="store-grid"></div>
+        <Catalogue kind="plugin" />
 
         <h2 class="included-head">Included with RustCord</h2>
         <p class="ptab-intro">Made by the community, mostly Vencord's contributors. Each one credits its authors.</p>
@@ -76,14 +66,13 @@ const included = plugins.filter(p => !isBuiltIn(p));
 </Layout>
 
 <script>
-    import { fmtDate, h, permissionChips, STORE_API, type StoreListing } from "@scripts/store";
+    import { fetchListings, ITEM_ID_PATTERN, itemUrl } from "@scripts/store";
 
     // Tabs
     const tabs = document.querySelectorAll<HTMLAnchorElement>("[data-tab]");
     const panels = document.querySelectorAll<HTMLElement>("[data-panel]");
     function showTab() {
-        const id = location.hash.slice(1);
-        const tab = id === "community" || document.getElementById(id)?.closest("[data-panel=community]") ? "community" : "built-in";
+        const tab = location.hash === "#community" ? "community" : "built-in";
         tabs.forEach(t => t.classList.toggle("on", t.dataset.tab === tab));
         panels.forEach(p => (p.hidden = p.dataset.panel !== tab));
     }
@@ -95,59 +84,21 @@ const included = plugins.filter(p => !isBuiltIn(p));
     addEventListener("hashchange", showTab);
     showTab();
 
-    // Shared community plugins and themes
-    const grid = document.getElementById("grid")!;
-    const status = document.getElementById("status")!;
-    const search = document.getElementById("search") as HTMLInputElement;
-    const kind = document.getElementById("kind") as HTMLSelectElement;
-    let items: StoreListing[] = [];
+    document.addEventListener("rustcord:listings", e => {
+        const count = document.getElementById("community-count")!;
+        count.textContent = String(Number(count.dataset.included) + (e as CustomEvent<{ count: number }>).detail.count);
+    });
 
-    function card(i: StoreListing) {
-        return h("article", { class: "store-card", id: i.id },
-            h("div", { class: "card-head" },
-                h("img", { src: i.author.avatar, alt: "", loading: "lazy" }),
-                h("div", null,
-                    h("h3", null, i.name),
-                    h("span", { class: "muted" }, `by ${i.author.name} · v${i.version}`)
-                )
-            ),
-            h("p", null, i.description),
-            i.permissions.length || i.network.length ? permissionChips(i.permissions, i.network) : "",
-            h("div", { class: "card-foot" },
-                h("span", { class: "kind" }, i.kind),
-                h("span", { class: "muted" }, `${i.installs} install${i.installs === 1 ? "" : "s"} · ${fmtDate(i.updated)}`),
-                h("a", { href: `${STORE_API}/${i.id}/code`, target: "_blank", rel: "noopener" }, "View code"),
-                i.website ? h("a", { href: i.website, target: "_blank", rel: "noopener nofollow" }, "Website") : ""
-            )
-        );
+    // Shared items used to live on this page as /plugins#item-id
+    const oldId = location.hash.slice(1);
+    if (ITEM_ID_PATTERN.test(oldId) && !["built-in", "community"].includes(oldId)) {
+        fetchListings()
+            .then(items => {
+                const item = items.find(i => i.id === oldId);
+                if (item) location.replace(itemUrl(item));
+            })
+            .catch(() => {});
     }
-
-    function render() {
-        const q = search.value.trim().toLowerCase();
-        const shown = items.filter(i =>
-            (kind.value === "all" || i.kind === kind.value) &&
-            (!q || i.name.toLowerCase().includes(q) || i.description.toLowerCase().includes(q) || i.author.name.toLowerCase().includes(q))
-        );
-        grid.replaceChildren(...shown.map(card));
-        status.textContent = "";
-        if (!items.length) status.replaceChildren(h("div", { class: "empty" }, "Nothing shared yet. ", h("a", { href: "/store/submit" }, "Be the first!")));
-        else if (!shown.length) status.replaceChildren(h("div", { class: "empty" }, "Nothing matches that search."));
-    }
-
-    search.addEventListener("input", render);
-    kind.addEventListener("change", render);
-
-    fetch(STORE_API)
-        .then(r => r.json())
-        .then(data => {
-            items = data.items;
-            const count = document.getElementById("community-count")!;
-            count.textContent = String(Number(count.textContent) + items.length);
-            render();
-            showTab();
-            if (location.hash.length > 1 && location.hash !== "#community") document.getElementById(location.hash.slice(1))?.scrollIntoView();
-        })
-        .catch(() => (status.textContent = "Couldn't load shared plugins right now. Try again later."));
 </script>
 
 <style>

@@ -1,0 +1,61 @@
+---
+export const prerender = true;
+
+import { createHash } from "node:crypto";
+
+import source from "../../theme-preview/frame.js?raw";
+
+import styles from "../../theme-preview/frame.css?raw";
+
+// The same sites the RustCord app lets themes load from (src/main/csp in the app)
+const FILES = [
+    "*.github.io",
+    "github.com",
+    "raw.githubusercontent.com",
+    "*.gitlab.io",
+    "gitlab.com",
+    "*.codeberg.page",
+    "codeberg.org",
+    "*.githack.com",
+    "jsdelivr.net",
+    "cdn.jsdelivr.net",
+    "cdnjs.cloudflare.com",
+    "files.catbox.moe",
+    "cdn.discordapp.com"
+].map(host => `https://${host}`);
+const IMAGES = ["i.imgur.com", "i.ibb.co", "i.pinimg.com", "media.discordapp.net", "rustcord.site"].map(
+    host => `https://${host}`
+);
+
+// Only this exact script may run, so nothing a theme contains can. Browsers hash it with plain newlines.
+const script = source.replaceAll("\r\n", "\n");
+const hash = createHash("sha256").update(script).digest("base64");
+
+const policy = [
+    "default-src 'none'",
+    `script-src 'sha256-${hash}'`,
+    `style-src 'unsafe-inline' https://fonts.googleapis.com ${FILES.join(" ")}`,
+    `font-src data: https://fonts.gstatic.com ${FILES.join(" ")}`,
+    `img-src data: ${[...FILES, ...IMAGES].join(" ")}`,
+    "connect-src 'none'",
+    "form-action 'none'",
+    "base-uri 'none'"
+].join("; ");
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta http-equiv="Content-Security-Policy" content={policy} />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="referrer" content="no-referrer" />
+        <meta name="robots" content="noindex" />
+        <title>Theme preview | RustCord</title>
+        <style is:inline set:html={styles}></style>
+    </head>
+    <body>
+        <div id="app-mount"></div>
+        <script is:inline set:html={script}></script>
+    </body>
+</html>

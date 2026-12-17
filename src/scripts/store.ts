@@ -51,6 +51,8 @@ export interface StoreItem {
     liveCode?: string;
 }
 
+export type ItemKind = "plugin" | "theme";
+
 export interface StoreListing extends Omit<StoreMeta, "website"> {
     id: string;
     kind: "plugin" | "theme";
@@ -62,11 +64,27 @@ export interface StoreListing extends Omit<StoreMeta, "website"> {
     installs: number;
 }
 
+export const ITEM_PATHS: Record<ItemKind, string> = {
+    plugin: "/plugins/community/",
+    theme: "/themes/"
+};
+
+/** The item's own page */
+export const itemUrl = (item: Pick<StoreListing, "kind" | "id">) => ITEM_PATHS[item.kind] + item.id;
+
+export const ITEM_ID_PATTERN = /^[a-z0-9-]{2,40}$/;
+
+export async function fetchListings(): Promise<StoreListing[]> {
+    const res = await fetch(STORE_API);
+    if (!res.ok) throw new Error(`The server answered ${res.status}`);
+    return (await res.json()).items;
+}
+
 // Same list and risk levels as the client
 export const PERMISSIONS: Record<string, [label: string, risk: "low" | "medium" | "high"]> = {
-    "notifications": ["Show notifications", "low"],
-    "styles": ["Change how Discord looks with CSS", "low"],
-    "commands": ["Add slash commands", "low"],
+    notifications: ["Show notifications", "low"],
+    styles: ["Change how Discord looks with CSS", "low"],
+    commands: ["Add slash commands", "low"],
     "ui.buttons": ["Add buttons to the chat bar, message hover bar and right-click menus", "low"],
     "ui.modals": ["Open pop-up windows", "low"],
     "users.read": ["See public profile info of users", "medium"],
@@ -75,7 +93,7 @@ export const PERMISSIONS: Record<string, [label: string, risk: "low" | "medium" 
     "ui.messages": ["Show extra content under messages", "high"],
     "messages.intercept": ["Read and change your messages before they're sent", "high"],
     "messages.send": ["Send messages as you", "high"],
-    "network": ["Connect to the internet, only to listed sites", "high"]
+    network: ["Connect to the internet, only to listed sites", "high"]
 };
 
 export function getSession(): Session | null {
@@ -92,10 +110,11 @@ export function setSession(s: Session | null) {
 }
 
 /** Calls the store API, e.g. api("/me") for /v1/store/me */
-export const api = <T = any>(path: string, init: RequestInit & { json?: unknown; } = {}) => cloudApi<T>(`/v1/store${path}`, init);
+export const api = <T = any>(path: string, init: RequestInit & { json?: unknown } = {}) =>
+    cloudApi<T>(`/v1/store${path}`, init);
 
 /** Calls any Cloud endpoint with the signed-in store session, e.g. cloudApi("/v1/admin/overview") */
-export async function cloudApi<T = any>(path: string, init: RequestInit & { json?: unknown; } = {}): Promise<T> {
+export async function cloudApi<T = any>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
     const session = getSession();
     const headers: Record<string, string> = { ...(init.headers as Record<string, string>) };
     if (session) headers.Authorization = `Bearer ${session.token}`;
@@ -117,7 +136,7 @@ export async function signIn() {
     const { clientId } = await fetch(`${CLOUD_URL}/v1/oauth/settings`).then(r => r.json());
     const state = crypto.randomUUID();
     sessionStorage.setItem("rustcord-store-state", state);
-    sessionStorage.setItem("rustcord-store-return", location.pathname + location.hash);
+    sessionStorage.setItem("rustcord-store-return", location.pathname + location.search + location.hash);
 
     const url = new URL("https://discord.com/oauth2/authorize");
     url.search = new URLSearchParams({
@@ -132,7 +151,7 @@ export async function signIn() {
 }
 
 export async function signOut() {
-    await api("/logout", { method: "POST" }).catch(() => { });
+    await api("/logout", { method: "POST" }).catch(() => {});
     setSession(null);
     location.reload();
 }
@@ -150,7 +169,8 @@ export function h<K extends keyof HTMLElementTagNameMap>(
         else if (k === "class") el.className = String(v);
         else if (k === "href" || k === "src") {
             // Only allow web links
-            if (/^https?:\/\//.test(String(v)) || String(v).startsWith("/") || String(v).startsWith("#")) el.setAttribute(k, String(v));
+            if (/^https?:\/\//.test(String(v)) || String(v).startsWith("/") || String(v).startsWith("#"))
+                el.setAttribute(k, String(v));
         } else el.setAttribute(k, v === true ? "" : String(v));
     }
     for (const c of children) if (c != null && c !== false) el.append(c);
@@ -163,11 +183,13 @@ export function permissionChips(permissions: string[], network: string[] = []) {
         const [label, risk] = PERMISSIONS[p] ?? [p, "high"];
         wrap.append(h("span", { class: `chip chip-${risk}`, title: label }, p));
     }
-    if (network.length) wrap.append(h("span", { class: "chip", title: "Sites it can connect to" }, `🌐 ${network.join(", ")}`));
+    if (network.length)
+        wrap.append(h("span", { class: "chip", title: "Sites it can connect to" }, `🌐 ${network.join(", ")}`));
     return wrap;
 }
 
-export const fmtDate = (ms: number) => new Date(ms).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+export const fmtDate = (ms: number) =>
+    new Date(ms).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 export const fmtSize = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
 
 /** Reads the /** @name ... *\/ header the same way the store does, for a live preview */
@@ -176,7 +198,11 @@ export function parseHeader(code: string) {
     if (header == null) return { error: "The file has to start with a /** @name ... */ header" };
     const tags: Record<string, string> = {};
     for (const [, key, value] of header.matchAll(/^\s*\*?\s*@(\w+)[ \t]+(.+?)\s*$/gm)) tags[key.toLowerCase()] = value;
-    const list = (s = "") => s.split(/[\s,]+/).map(x => x.trim()).filter(Boolean);
+    const list = (s = "") =>
+        s
+            .split(/[\s,]+/)
+            .map(x => x.trim())
+            .filter(Boolean);
     const meta = {
         name: tags.name ?? "",
         description: tags.description ?? "",
@@ -184,7 +210,8 @@ export function parseHeader(code: string) {
         permissions: list(tags.permissions),
         network: list(tags.network)
     };
-    if (!meta.name || !meta.description || !meta.version) return { meta, error: "The header needs @name, @description and @version" };
+    if (!meta.name || !meta.description || !meta.version)
+        return { meta, error: "The header needs @name, @description and @version" };
     const unknown = meta.permissions.find(p => !(p in PERMISSIONS));
     if (unknown) return { meta, error: `Unknown permission "${unknown}"` };
     return { meta };

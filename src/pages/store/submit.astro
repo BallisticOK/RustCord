@@ -8,11 +8,11 @@ import Layout from "@layouts/Layout.astro";
 ---
 
 <Layout
-    title="Share a plugin"
+    title="Share a plugin or theme"
     description="Share a RustCord plugin or theme with the community"
-    breadcrumbs={[["Store", "/store"], ["Submit", "/store/submit"]]}
+    breadcrumbs={[["Share", "/store/submit"]]}
 >
-    <PageHead eyebrow="Community" title="Share a plugin" subtitle="Share your plugin or theme with everyone. It shows up in the Community tab once it's approved." emoji="✨" />
+    <PageHead eyebrow="Community" title="Share a plugin or theme" subtitle="Once it's approved, plugins show up under Plugins → Community and themes under Themes → Community, here and in Discord." emoji="✨" />
 
     <div id="signed-out" class="card card-pad signed-out" hidden>
         <div class="notice">
@@ -74,10 +74,12 @@ import Layout from "@layouts/Layout.astro";
 </Layout>
 
 <script>
-    import { api, fmtDate, getSession, h, parseHeader, permissionChips, signIn, signOut, type StoreItem } from "@scripts/store";
+    import { api, fmtDate, getSession, h, itemUrl, parseHeader, permissionChips, signIn, signOut, type StoreItem } from "@scripts/store";
 
     const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
     const session = getSession();
+
+    if (new URLSearchParams(location.search).get("kind") === "theme") document.querySelector<HTMLInputElement>("input[value=theme]")!.checked = true;
 
     $("sign-in").addEventListener("click", () => signIn());
     $("sign-out").addEventListener("click", () => signOut());
@@ -106,11 +108,11 @@ import Layout from "@layouts/Layout.astro";
             ),
             item.reviewNote ? h("p", { class: "notice" }, h("strong", null, "Reviewer: "), item.reviewNote) : null,
             h("div", { class: "card-foot" },
-                item.live ? h("a", { href: `/plugins#${item.id}` }, "View it") : null,
+                item.live ? h("a", { href: itemUrl(item) }, "View it") : null,
                 h("button", {
                     class: "btn btn-bad",
                     onclick: async () => {
-                        if (!confirm(`Remove ${meta?.name ?? item.id} from Community plugins? People who installed it keep their copy.`)) return;
+                        if (!confirm(`Remove ${meta?.name ?? item.id} from the community ${item.kind}s? People who installed it keep their copy.`)) return;
                         await api(`/mine/${item.id}`, { method: "DELETE" }).catch(e => alert(e.message));
                         loadMine();
                     }

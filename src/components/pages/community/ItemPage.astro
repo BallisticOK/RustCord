@@ -1,0 +1,340 @@
+---
+import "@styles/store.css";
+import Layout from "@layouts/Layout.astro";
+import { ITEM_PATHS, PERMISSIONS, STORE_API, type ItemKind, type StoreListing } from "@scripts/store";
+
+interface Props {
+    kind: ItemKind;
+    /** Missing on the page for items that are newer than this build. The script below fills it in. */
+    item?: StoreListing;
+}
+
+const { kind, item } = Astro.props;
+const label = kind === "theme" ? "Theme" : "Plugin";
+const listUrl = kind === "theme" ? "/themes" : "/plugins#community";
+const website = item?.website && /^https?:\/\//.test(item.website) ? item.website : undefined;
+---
+
+<Layout
+    title={item?.name ?? `Community ${kind}`}
+    description={
+        item
+            ? `${item.description} A RustCord ${kind} by ${item.author.name}.`
+            : `A RustCord ${kind} shared by the community`
+    }
+    breadcrumbs={[
+        [`${label}s`, kind === "theme" ? "/themes" : "/plugins"],
+        ...(item ? [[item.name, ITEM_PATHS[kind] + item.id] as [string, string]] : [])
+    ]}
+    noindex={!item}
+>
+    <article class="item" data-kind={kind} data-id={item?.id} aria-busy={item ? undefined : "true"}>
+        <a class="back" href={listUrl}>
+            ← All {kind}s
+        </a>
+        <header>
+            <span class="eyebrow">Community {kind}</span>
+            <h1 data-field="name">{item?.name ?? "Loading…"}</h1>
+            <p class="lead" data-field="description">
+                {item?.description}
+            </p>
+            <div class="who">
+                <img data-field="avatar" src={item?.author.avatar} alt="" hidden={!item} />
+                <span>
+                    <span data-field="author">{item ? `by ${item.author.name}` : ""}</span>
+                </span>
+            </div>
+            <div class="actions">
+                {kind === "theme" && (
+                    <button type="button" class="btn btn-primary" id="open-preview" hidden>
+                        Live preview
+                    </button>
+                )}
+                <a
+                    class="btn"
+                    data-field="code"
+                    href={item && `${STORE_API}/${item.id}/code`}
+                    target="_blank"
+                    rel="noopener"
+                    hidden={!item}
+                >
+                    View source
+                </a>
+                <a
+                    class="btn"
+                    data-field="website"
+                    href={website}
+                    target="_blank"
+                    rel="noopener nofollow"
+                    hidden={!website}
+                >
+                    Website
+                </a>
+                <button type="button" class="btn" id="copy-link">
+                    Copy link
+                </button>
+            </div>
+        </header>
+
+        <div class="parts" data-parts hidden={!item}>
+            <section class="card card-pad">
+                <h2>Install it</h2>
+                <ol>
+                    <li>
+                        <a href="/download">Get RustCord</a> if you don't have it yet
+                    </li>
+                    <li>
+                        In Discord, open <b>Settings → RustCord → {label}s → Community</b>
+                    </li>
+                    <li>
+                        Find <b data-field="name">{item?.name}</b> and press <b>Install</b>
+                    </li>
+                </ol>
+                {kind === "plugin" && (
+                    <p class="muted">RustCord shows what the plugin wants to do and asks before it runs.</p>
+                )}
+            </section>
+
+            {kind === "plugin" && (
+                <section class="card card-pad">
+                    <h2>What it can do</h2>
+                    <ul class="permissions" data-field="permissions">
+                        {item?.permissions.map(p => {
+                            const [text, risk] = PERMISSIONS[p] ?? [p, "high"];
+                            return (
+                                <li>
+                                    <span class={`chip chip-${risk}`}>{risk}</span> {text}
+                                </li>
+                            );
+                        })}
+                        {item && !item.permissions.length && <li>Nothing that needs your permission</li>}
+                        {item && item.network.length > 0 && <li>Connects to {item.network.join(", ")}</li>}
+                    </ul>
+                </section>
+            )}
+
+            <section class="card card-pad">
+                <h2>Details</h2>
+                <dl>
+                    <div>
+                        <dt>Version</dt>
+                        <dd data-field="version">{item?.version}</dd>
+                    </div>
+                    <div>
+                        <dt>Updated</dt>
+                        <dd data-field="updated"></dd>
+                    </div>
+                    <div>
+                        <dt>Installs</dt>
+                        <dd data-field="installs"></dd>
+                    </div>
+                    <div>
+                        <dt>Size</dt>
+                        <dd data-field="size"></dd>
+                    </div>
+                </dl>
+                <p class="muted">Reviewed by hand and signed. RustCord checks the signature every time it starts.</p>
+            </section>
+        </div>
+    </article>
+</Layout>
+
+<script>
+    import {
+        fetchListings,
+        fmtDate,
+        fmtSize,
+        h,
+        itemUrl,
+        PERMISSIONS,
+        STORE_API,
+        type StoreListing
+    } from "@scripts/store";
+    import { mount } from "svelte";
+
+    import ThemePreview from "./ThemePreview.svelte";
+
+    const page = document.querySelector<HTMLElement>(".item")!;
+    const kind = page.dataset.kind!;
+    const id = page.dataset.id ?? location.pathname.split("/").filter(Boolean).at(-1)!;
+    const fields = (name: string) => page.querySelectorAll<HTMLElement>(`[data-field=${name}]`);
+
+    function setText(name: string, text: string) {
+        fields(name).forEach(el => (el.textContent = text));
+    }
+
+    function setLink(name: string, url: string | undefined) {
+        fields(name).forEach(el => {
+            el.hidden = !url || !/^https?:\/\//.test(url);
+            if (!el.hidden) el.setAttribute(name === "avatar" ? "src" : "href", url!);
+        });
+    }
+
+    function fill(item: StoreListing) {
+        document.title = `${item.name} | RustCord`;
+        setText("name", item.name);
+        setText("description", item.description);
+        setText("author", `by ${item.author.name}`);
+        setText("version", item.version);
+        setText("updated", fmtDate(item.updated));
+        setText("installs", String(item.installs));
+        setText("size", fmtSize(item.size));
+        setLink("avatar", item.author.avatar);
+        setLink("code", `${STORE_API}/${item.id}/code`);
+        setLink("website", item.website);
+        fields("permissions").forEach(list =>
+            list.replaceChildren(
+                ...item.permissions.map(p => {
+                    const [text, risk] = PERMISSIONS[p] ?? [p, "high"];
+                    return h("li", null, h("span", { class: `chip chip-${risk}` }, risk), ` ${text}`);
+                }),
+                ...(item.permissions.length ? [] : [h("li", null, "Nothing that needs your permission")]),
+                ...(item.network.length ? [h("li", null, `Connects to ${item.network.join(", ")}`)] : [])
+            )
+        );
+        page.querySelector<HTMLElement>("[data-parts]")!.hidden = false;
+        page.removeAttribute("aria-busy");
+    }
+
+    function showProblem(title: string, text: string) {
+        page.removeAttribute("aria-busy");
+        setText("name", title);
+        setText("description", text);
+        setText("author", "");
+        for (const name of ["avatar", "code", "website"]) setLink(name, undefined);
+        page.querySelector<HTMLElement>("[data-parts]")!.hidden = true;
+        document.getElementById("copy-link")!.hidden = true;
+    }
+
+    let previewing = false;
+    function startPreview(name: string) {
+        const button = document.getElementById("open-preview");
+        if (!button || previewing) return;
+        previewing = true;
+        button.hidden = false;
+        const preview = mount(ThemePreview, { target: document.body, props: { id, name, opener: button } });
+        button.addEventListener("click", () => preview.show());
+    }
+
+    fetchListings()
+        .then(items => {
+            const item = items.find(i => i.id === id);
+            if (!item) {
+                showProblem(`That ${kind} isn't here`, "It may have been taken down, or the link might have a typo.");
+            } else if (item.kind !== kind) {
+                location.replace(itemUrl(item));
+            } else {
+                fill(item);
+                startPreview(item.name);
+            }
+        })
+        .catch(() => {
+            // The page still has its details from when the site was built
+            if (page.dataset.id) startPreview(page.querySelector("h1")!.textContent!);
+            else showProblem(`Couldn't load this ${kind}`, "Try again in a moment.");
+        });
+
+    const copy = document.getElementById("copy-link")!;
+    copy.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(location.origin + location.pathname);
+            copy.textContent = "Copied";
+        } catch {
+            copy.textContent = "Copy it from the address bar";
+        }
+        setTimeout(() => (copy.textContent = "Copy link"), 2000);
+    });
+</script>
+
+<style>
+    .item {
+        display: grid;
+        gap: 1.5rem;
+        max-width: 780px;
+    }
+
+    /* Leaves room for the preview, which opens on the right */
+    .item[data-kind="theme"] {
+        max-width: min(780px, 48vw);
+    }
+
+    .back {
+        justify-self: start;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    h1 {
+        margin: 0.6rem 0 0.5rem;
+        font-size: clamp(2.2rem, 4vw, 3.4rem);
+        overflow-wrap: anywhere;
+    }
+
+    h2 {
+        margin: 0 0 0.7rem;
+        font-size: 1.25rem;
+    }
+
+    .lead {
+        margin: 0 0 1rem;
+        font-size: 1.1rem;
+        color: var(--grey2);
+    }
+
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+        margin-top: 1.3rem;
+    }
+
+    .parts {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .parts[hidden] {
+        display: none;
+    }
+
+    ol,
+    .permissions {
+        display: grid;
+        gap: 0.5rem;
+        margin: 0;
+        padding-left: 1.2rem;
+        color: var(--grey2);
+    }
+
+    .permissions {
+        list-style: none;
+        padding: 0;
+    }
+
+    .parts .muted {
+        margin: 0.9rem 0 0;
+    }
+
+    dl {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+        gap: 1rem;
+        margin: 0;
+    }
+
+    dt {
+        font-size: 0.85rem;
+        color: var(--grey1);
+    }
+
+    dd {
+        margin: 0;
+        font-weight: 700;
+    }
+
+    @media (max-width: 1000px) {
+        .item[data-kind="theme"] {
+            max-width: 780px;
+        }
+    }
+</style>

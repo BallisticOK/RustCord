@@ -64,6 +64,17 @@
     outline-offset: 4px;
 }
 
+a.store-card {
+    color: inherit;
+    text-decoration: none;
+}
+
+.card-more {
+    margin-left: auto;
+    font-weight: 700;
+    color: var(--accentPurple);
+}
+
 .store-card h3 {
     margin: 0;
     font-size: 1.18em;

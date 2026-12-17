@@ -14,7 +14,7 @@ export default defineConfig({
             theme: "css-variables"
         }
     },
-    integrations: [mdx(), sitemap(), svelte()],
+    integrations: [mdx(), sitemap({ filter: page => !/\/(_|theme-preview)\/$/.test(page) }), svelte()],
     output: "static",
     build: {
         format: "directory"
