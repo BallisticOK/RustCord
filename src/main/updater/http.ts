@@ -18,7 +18,7 @@
 
 import { fetchBuffer, fetchJson } from "@main/utils/http";
 import { RUSTCORD_USER_AGENT } from "@shared/rustcordUserAgent";
-import { writeFile } from "fs/promises";
+import { rename, writeFile } from "fs/promises";
 import { join } from "path";
 
 import gitHash from "~git-hash";
@@ -28,10 +28,18 @@ import { Updater } from ".";
 import { RUSTCORD_FILES } from "./common";
 
 const API_BASE = `https://api.github.com/repos/${gitRemote}`;
-let PendingUpdates = [] as [string, string][];
+// Discord can't open until the splash screen's update is done, so that one gives up early
+const SPLASH_CHECK_TIMEOUT = 5_000;
+const SPLASH_DOWNLOAD_TIMEOUT = 30_000;
 
-async function githubGet<T = any>(endpoint: string) {
+type UpdateFile = readonly [path: string, contents: Buffer];
+
+let PendingUpdates = [] as [string, string][];
+let pendingHash = "";
+
+async function githubGet<T = any>(endpoint: string, signal?: AbortSignal) {
     return fetchJson<T>(API_BASE + endpoint, {
+        signal,
         headers: {
             Accept: "application/vnd.github+json",
             // "All API requests MUST include a valid User-Agent header.
@@ -55,33 +63,56 @@ async function listUpdates() {
     }));
 }
 
-async function fetchUpdate() {
-    const data = await githubGet("/releases/tags/devbuild");
+async function findUpdate(signal?: AbortSignal) {
+    const data = await githubGet("/releases/tags/devbuild", signal);
 
     const hash = data.name.slice(data.name.lastIndexOf(" ") + 1);
     if (hash === gitHash)
         return false;
 
-    data.assets.forEach(({ name, browser_download_url }) => {
-        if (RUSTCORD_FILES.some(s => name.startsWith(s))) {
-            PendingUpdates.push([name, browser_download_url]);
-        }
-    });
+    pendingHash = hash;
+    PendingUpdates = data.assets
+        .filter(({ name }) => RUSTCORD_FILES.some(s => name.startsWith(s)))
+        .map(({ name, browser_download_url }) => [name, browser_download_url]);
 
     return true;
 }
 
-async function applyUpdate() {
-    const fileContents = await Promise.all(PendingUpdates.map(async ([name, url]) => {
-        const contents = await fetchBuffer(url);
-        return [join(__dirname, name), contents] as const;
-    }));
+async function downloadPending(signal?: AbortSignal): Promise<UpdateFile[]> {
+    const files = await Promise.all(PendingUpdates.map(async ([name, url]) =>
+        [name, await fetchBuffer(url, { signal })] as const
+    ));
 
-    await Promise.all(fileContents.map(async ([filename, contents]) =>
-        writeFile(filename, contents))
-    );
+    // A release is briefly a mix of two versions while its files are being uploaded
+    for (const name of RUSTCORD_FILES) {
+        const contents = files.find(([fileName]) => fileName === name)?.[1];
+        if (!contents?.length) throw new Error(`The update is missing ${name}`);
+        if (name.endsWith(".js") && !contents.subarray(0, 100).toString().startsWith(`// RustCord ${pendingHash}`))
+            throw new Error(`${name} belongs to another version, try again in a few minutes`);
+    }
+
+    return files.map(([name, contents]) => [join(__dirname, name), contents]);
+}
+
+/** Puts the new files next to the old ones first, so a failed write can't leave RustCord half updated */
+export async function installUpdate(files: UpdateFile[]) {
+    await Promise.all(files.map(([path, contents]) => writeFile(`${path}.new`, contents)));
+    await Promise.all(files.map(([path]) => rename(`${path}.new`, path)));
 
     PendingUpdates = [];
+}
+
+/** Returns the files of a newer version, or null if there isn't one */
+export async function downloadUpdate(onFound: () => void) {
+    if (!await findUpdate(AbortSignal.timeout(SPLASH_CHECK_TIMEOUT))) return null;
+    onFound();
+    return downloadPending(AbortSignal.timeout(SPLASH_DOWNLOAD_TIMEOUT));
+}
+
+const fetchUpdate = () => findUpdate();
+
+async function applyUpdate() {
+    await installUpdate(await downloadPending());
     return true;
 }
 

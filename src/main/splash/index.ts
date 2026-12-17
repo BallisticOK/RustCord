@@ -57,3 +57,27 @@ export function brandSplashWindow(win: BrowserWindow) {
         win.webContents.insertCSS(css).catch(() => { });
     });
 }
+
+let statusStyle: Promise<string | void> = Promise.resolve();
+
+/** Shows a message in place of Discord's own status. `null` brings Discord's back */
+export function setSplashStatus(win: BrowserWindow, status: string | null) {
+    const { webContents } = win;
+    const show = async (previous: string | void) => {
+        if (win.isDestroyed()) return;
+        if (previous) await webContents.removeInsertedCSS(previous);
+        if (!status) return;
+
+        return webContents.insertCSS(`
+            #splash .splash-text > span.splash-status { font-size: 0 !important; }
+            #splash .splash-status::after { content: ${JSON.stringify(status)}; font-size: 16px; }
+        `);
+    };
+    // Styles added before the page has loaded are lost
+    const ready = !webContents.getURL() || webContents.isLoading()
+        ? new Promise<void>(resolve => webContents.once("dom-ready", () => resolve()))
+        : undefined;
+
+    const previousStyle = statusStyle;
+    statusStyle = Promise.all([previousStyle, ready]).then(([previous]) => show(previous)).catch(() => { });
+}

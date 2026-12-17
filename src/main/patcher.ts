@@ -22,6 +22,7 @@ import { dirname, join } from "path";
 
 import { RendererSettings } from "./settings";
 import { brandSplashWindow, isSplashWindow } from "./splash";
+import { checkForUpdates, installBeforeLoading } from "./splash/updates";
 import { patchTrayMenu } from "./trayMenu";
 import { IS_VANILLA } from "./utils/constants";
 
@@ -76,6 +77,7 @@ if (!IS_VANILLA) {
             if (isSplashWindow(options)) {
                 super(options);
                 brandSplashWindow(this);
+                checkForUpdates(this);
                 return;
             }
 
@@ -115,6 +117,7 @@ if (!IS_VANILLA) {
             process.env.DISCORD_PRELOAD = original;
 
             super(options);
+            installBeforeLoading(this);
 
             if (disableMinSize) {
                 // Disable the Electron call entirely so that Discord can't dynamically change the size

@@ -80,13 +80,13 @@ function Updater() {
                 <Group>
                     <SwitchRow
                         title="Update automatically"
-                        description="Installs new versions without asking first"
+                        description="Installs new versions while Discord starts, without asking first"
                         value={settings.autoUpdate}
                         onChange={v => settings.autoUpdate = v}
                     />
                     <SwitchRow
                         title="Tell me when an update is done"
-                        description="Shows a notification after RustCord updates itself"
+                        description="Shows a notification when RustCord updates itself while Discord is open"
                         value={settings.autoUpdateNotification}
                         onChange={v => settings.autoUpdateNotification = v}
                         disabled={!settings.autoUpdate}
