@@ -845,14 +845,17 @@ func notifyApproved(item storeItem, first bool) {
 		}
 	}
 
-	where := "Settings → RustCord → Store"
+	where, page := "Settings → RustCord → Plugins → Community", "/plugins/community/"
+	if item.Kind == "theme" {
+		where, page = "Settings → RustCord → Themes → Community", "/themes/"
+	}
 	err := discordAPI("POST", "/channels/"+forum+"/threads", fiber.Map{
 		"name":         clip(l.Meta.Name, 90),
 		"applied_tags": tags,
 		"message": fiber.Map{
 			"embeds": []fiber.Map{{
-				"title":       l.Meta.Name + " is in the store",
-				"url":         storeSiteUrl + "/store#" + item.Id,
+				"title":       l.Meta.Name + " is out",
+				"url":         storeSiteUrl + page + item.Id,
 				"description": l.Meta.Description + "\n\nInstall it from **" + where + "**.",
 				"color":       0x8b5cf6,
 				"author":      fiber.Map{"name": item.Author.Name, "icon_url": item.Author.Avatar},
