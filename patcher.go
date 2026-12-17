@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	path "path/filepath"
+	"runtime"
 	"strings"
 )
 
@@ -215,9 +216,30 @@ func (di *DiscordInstall) unpatch() error {
 		return err
 	}
 
+	if err := restoreDiscordIcon(di.resourcesPath); err != nil {
+		// Not worth failing the uninstall over
+		Log.Warn("Couldn't put Discord's icon back on its shortcuts:", err)
+	}
+
 	Log.Info("Successfully unpatched", di.path)
 	di.isPatched = false
 	return nil
+}
+
+// RustCord points Discord's shortcuts on Windows at its own icon file.
+// Replacing that file's contents gives them Discord's icon back without touching the shortcuts.
+func restoreDiscordIcon(resourcesPath string) error {
+	rustCordIcon := path.Join(BaseDir, "icons", "app.ico")
+	if runtime.GOOS != "windows" || !ExistsFile(rustCordIcon) {
+		return nil
+	}
+
+	// resourcesPath is Discord/app-1.0.0/resources
+	discordIcon, err := os.ReadFile(path.Join(resourcesPath, "..", "..", "app.ico"))
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(rustCordIcon, discordIcon, 0644)
 }
 
 //endregion
