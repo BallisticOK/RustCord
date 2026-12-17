@@ -4,6 +4,10 @@ All notable changes to the project ([Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+## [1.3.6] - 2026-12-17
+
+StickerPaste: a picked sticker goes with your next message; StreamerModeOnStream, NoOnboardingDelay and BetterSettings work again on Windows 2.0.x; AlwaysAnimate plays the DM profile panel's banner (thanks FedericoDalessandro); Canary 2.0.101917 opens without early access again; Linux and macOS fixes.
+
 ### Added
 
 - macOS (Apple Silicon): BetterSettings' `disableFade` works: the settings layer opens and closes at once, and its sidebar does not fade in. The three branches are found on the arm64 code and written as `nop` and `b`; `loader.log` says `better_settings: disableFade on`. Found on Stable 2.0.101321; the look is not checked on screen yet.
