@@ -1,0 +1,17 @@
+.vc-addon-links-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 432px;
+}
+
+.vc-addon-links-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px;
+}
+
+.vc-addon-links-muted {
+    color: var(--text-muted);
+}

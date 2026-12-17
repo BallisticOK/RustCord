@@ -1,0 +1,37 @@
+.vc-catch-me-up-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 16px;
+}
+
+.vc-catch-me-up-summary {
+    color: var(--text-default);
+    font-size: 16px;
+    line-height: 1.5;
+    white-space: break-spaces;
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+
+.vc-catch-me-up-summary ul {
+    padding-left: 20px;
+    margin: 4px 0;
+    list-style: disc;
+    white-space: normal;
+}
+
+.vc-catch-me-up-coverage {
+    color: var(--text-muted);
+}
+
+.vc-catch-me-up-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.vc-catch-me-up-key > :first-child {
+    flex: 1 1 220px;
+}

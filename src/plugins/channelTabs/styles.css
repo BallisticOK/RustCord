@@ -1,0 +1,112 @@
+.vc-channel-tabs-strip {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    height: 100%;
+    padding-inline: 8px;
+}
+
+.vc-channel-tabs-list {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    overflow: auto hidden;
+    scrollbar-width: none;
+}
+
+.vc-channel-tabs-tab {
+    display: flex;
+    flex: 0 1 auto;
+    width: 180px;
+    align-items: center;
+    min-width: 72px;
+    height: 24px;
+    padding-right: 4px;
+    border-radius: 6px;
+    color: var(--text-muted);
+    -webkit-app-region: no-drag;
+}
+
+.vc-channel-tabs-tab:hover {
+    background: var(--background-mod-subtle);
+}
+
+.vc-channel-tabs-active {
+    background: var(--background-mod-normal);
+    color: var(--text-default);
+}
+
+.vc-channel-tabs-unread {
+    color: var(--text-strong);
+    font-weight: 600;
+}
+
+.vc-channel-tabs-label {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    height: 100%;
+    padding: 0 4px 0 8px;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+}
+
+.vc-channel-tabs-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+.vc-channel-tabs-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vc-channel-tabs-mentions {
+    flex: none;
+    padding: 0 5px;
+    border-radius: 8px;
+    background: var(--status-danger, #d83c3e);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+}
+
+.vc-channel-tabs-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    -webkit-app-region: no-drag;
+}
+
+.vc-channel-tabs-strip > .vc-channel-tabs-button {
+    width: 24px;
+    height: 24px;
+    color: var(--text-muted);
+}
+
+.vc-channel-tabs-button:hover {
+    background: var(--background-mod-strong);
+    color: var(--text-strong);
+}
+
+.vc-channel-tabs-strip button:focus-visible {
+    outline: 2px solid var(--text-link);
+    outline-offset: -2px;
+}
