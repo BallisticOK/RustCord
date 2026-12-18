@@ -544,18 +544,23 @@ css = '''
 #sidebar-nav #channels, #channel-list-box, #dm-list-box, #dm-list, #guild-header-row, #dm-header { background-tint: #00000000; }
 
 /* User panel (--small-user-panel: on): a card in the channel list island's foot, 8px from its
-   sides and bottom. Phoenix places the panel's host (#user-panels-host) itself: absolute, 8px
-   (logical) from the window's left and the bottom, as wide as the server list and the channel
-   list less 19px (theme pixels), following the channel list's width when that is dragged. Left
-   11px and 101px of padding put the card's left edge at 112px (12 + 80 + 12 + 8), and the same
-   width ends it 8px inside the island's right edge; bottom 20px is the window gap and the 8px.
-   (Until the list took its own gap the island began at 92px: the card sat 20px in on the left
-   and 4px out past the island's right border.) */
+   sides and bottom. Phoenix places the panel's host (#user-panels-host) itself: absolute, 8
+   logical pixels from the window's left and the bottom, the channel list's width (W) and 48.8
+   logical pixels wide, following the list's width when that is dragged. Phoenix's sizes (the
+   rail's 64, W, the 48.8) are logical pixels at any zoom (dpx), the theme's gaps follow the zoom
+   (px), so the card's edges are set as a sum of both:
+     the island's left: the rail's 64dpx, the 6px gap, the island's 12px inset;
+       the card's: 64dpx + 26px = left 15.2dpx + margin 26px + padding 48.8dpx;
+     the island's right: 64dpx + W + 6px - 18px (the list's margin, the island's inset);
+       the card's: 64dpx + W - 20px = 15.2dpx + 26px + (W + 48.8dpx) - padding 46px.
+   (A single px value fit one zoom only: at 100% the card sat 24px in on the left and 1px out
+   past the island's right border; its right side had also kept the 12px rail gap's place.)
+   Bottom 23px is the window gap and the card's 8px, as tuned live. */
 #user-panels-host {
-    left: 11px;
+    left: 15.2dpx;
     bottom: 23px;
-    margin: 0;
-    padding: 0 0 0 95px;
+    margin: 0 0 0 26px;
+    padding: 0 46px 0 48.8dpx;
     background-tint: #00000000;
     border-width: 0;
 }
