@@ -395,8 +395,10 @@ css = '''
 #app-body > div:not([id]) > div:not([id]) { border-width: 0; }
 /* That line is not those containers' border: it is drawn by the frame's surface fill (a
    component's div, from 0.8px above the column to the window's bottom, at 80px: inside the
-   server list island once the channel list took its own gap, and through the gap under it). */
-#app-body > div:not([id]) > div:nth-child(1) > SurfaceFill > div { display: none; }
+   server list island once the channel list took its own gap, and through the gap under it).
+   At any place among its siblings: on 2.0.101652 a user still saw the line, at the rail's 64
+   logical pixels and the whole height of the window, with the rule held to the first child. */
+#app-body > div:not([id]) > div:not([id]) > SurfaceFill > div { display: none; }
 
 /* Top bar: 32px, Phoenix's own title bar height, not Midnight's 12px (--top-bar-height:
    var(--gap)): Phoenix's window controls must stay where Phoenix puts them, in the window's top
