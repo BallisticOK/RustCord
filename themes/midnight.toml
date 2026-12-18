@@ -455,7 +455,9 @@ css = '''
    width; only the 12px gap moves it (the channel list takes its own gap, below). Phoenix also ends the rail
    above its user panel, at the panel's height, which a rule cannot follow, so the island is drawn
    by #app-body::before, from the top bar to a gap above the window's bottom, and the rail is
-   see-through on it. */
+   see-through on it. Phoenix's rail is 64 logical pixels at any zoom, while a theme's px follow
+   Discord's zoom (80px was 64 logical only at the zoom it was tuned on; at 100% the island ran
+   16px past the rail, under the channel list's island), so the island is 64dpx wide. */
 #rail-nav { margin: 0 0 0 12px; background-tint: #00000000; border-width: 0; }
 #rail, #rail-list { background-tint: #00000000; }
 #rail-list { padding-bottom: 12px; }
@@ -477,7 +479,7 @@ css = '''
     top: 0;
     left: 12px;
     bottom: 12px;
-    width: 80px;
+    width: 64dpx;
     background: var(--panel);
     border: var(--border-thickness) solid var(--border-subtle);
     border-radius: 16px;
