@@ -175,13 +175,17 @@ func killRunningInstance(_ *DiscordInstall, info *RunningDiscord) error {
 }
 
 func launchDetached(_ *DiscordInstall, info *RunningDiscord) error {
-	Log.Info("Relaunching", info.exe, "with args", info.args)
-
-	cmd := exec.Command(info.exe, info.args...)
-	cmd.Dir = path.Dir(info.exe)
-	cmd.SysProcAttr = &syscall.SysProcAttr{
-		CreationFlags: windows.DETACHED_PROCESS | windows.CREATE_NEW_PROCESS_GROUP,
+	exe, args := info.exe, info.args
+	flags := uint32(windows.DETACHED_PROCESS | windows.CREATE_NEW_PROCESS_GROUP)
+	if launcher, launcherArgs, ok := phoenixLauncher(exe); ok {
+		exe, args = launcher, launcherArgs
+		flags = windows.CREATE_NO_WINDOW | windows.CREATE_NEW_PROCESS_GROUP
 	}
+	Log.Info("Relaunching", exe, "with args", args)
+
+	cmd := exec.Command(exe, args...)
+	cmd.Dir = path.Dir(exe)
+	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: flags}
 
 	if err := cmd.Start(); err != nil {
 		return err

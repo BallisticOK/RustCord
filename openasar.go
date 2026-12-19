@@ -43,6 +43,10 @@ func (di *DiscordInstall) IsOpenAsar() (retBool bool) {
 		di.isOpenAsar = &retBool
 	}()
 
+	if !di.hasElectron() {
+		return false
+	}
+
 	asarFile, err := FindAsarFile(di.resourcesPath)
 	if err != nil {
 		Log.Error(err.Error())

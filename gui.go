@@ -369,9 +369,51 @@ func InstallLatestBuilds() (err error) {
 
 func handlePatch() {
 	choice := getChosenInstall()
-	if choice != nil {
-		choice.Patch()
+	if choice == nil {
+		return
 	}
+	if choice.needsPhoenixConsent() {
+		phoenixChoice = choice
+		g.OpenPopup("#phoenix-confirm")
+		return
+	}
+	choice.Patch()
+}
+
+// Set by the question about Discord's new app; the install starts once its window has closed.
+var phoenixChoice *DiscordInstall
+var phoenixAnswered bool
+
+func answerPhoenix(accepted bool) {
+	phoenixChoice.phoenixAccepted = accepted
+	phoenixChoice.phoenixSkipped = !accepted
+	phoenixAnswered = true
+	g.CloseCurrentPopup()
+}
+
+func PhoenixModal() g.Widget {
+	return styledModal(
+		"#phoenix-confirm",
+		fontSemiBold(30).style().
+			SetColor(g.StyleColorText, ThemeAccentPurple).
+			To(g.Label("You Have the New Discord")),
+		g.Dummy(0, scaled(8)),
+		fontRegular(20).style().
+			SetColor(g.StyleColorText, ThemeFg0).
+			To(g.Label(PhoenixTerms+"\n\nThis window can look frozen for a minute while RustCord installs.")),
+		g.Dummy(0, scaled(18)),
+		g.Custom(func() {
+			buttons := []g.Widget{
+				accentButton("Agree and Install", ThemeAccentPurple, scaled(200), scaled(40), false, "", func() { answerPhoenix(true) }),
+			}
+			if phoenixChoice != nil && phoenixChoice.hasElectron() {
+				buttons = append(buttons, secondaryButton("Only the Old App", scaled(190), scaled(40), false,
+					"Install RustCord in the old Discord app and leave the new one alone", func() { answerPhoenix(false) }))
+			}
+			buttons = append(buttons, secondaryButton("Cancel", scaled(125), scaled(40), false, "", g.CloseCurrentPopup))
+			fontSemiBold(20).style().To(g.Row(buttons...)).Build()
+		}),
+	)
 }
 
 func handleUnpatch() {
@@ -1221,7 +1263,7 @@ func renderActionButtons(currentDiscord *DiscordInstall, isOpenAsar bool) g.Widg
 					}
 				}),
 				secondaryButton(uninstallLabel, btnW, btnH, actionDisabled, uninstallTip, handleUnpatch),
-				secondaryButton(openAsarLabel, btnW, btnH, actionDisabled, openAsarTip, handleOpenAsar),
+				secondaryButton(openAsarLabel, btnW, btnH, actionDisabled || (currentDiscord != nil && !currentDiscord.hasElectron()), openAsarTip, handleOpenAsar),
 			),
 		).Build()
 	})
@@ -1316,6 +1358,12 @@ func renderInstaller() g.Widget {
 		g.OpenPopup("#update-prompt")
 	}
 
+	if phoenixAnswered {
+		phoenixAnswered = false
+		phoenixChoice.Patch()
+		refreshDiscords()
+	}
+
 	if relaunchErr != nil {
 		err := relaunchErr
 		relaunchErr = nil
@@ -1368,6 +1416,7 @@ func renderInstaller() g.Widget {
 		InfoModalExtra("#modal"+strconv.Itoa(modalId), modalTitle, modalMessage, modalExtra),
 		ErrorModal("#error-modal"+strconv.Itoa(modalId), modalTitle, modalExtra, modalSupportLink),
 		UpdateModal(),
+		PhoenixModal(),
 	}
 }
 

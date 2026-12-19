@@ -12,6 +12,8 @@ import (
 
 const ReleaseUrl = "https://api.github.com/repos/BallisticOK/RustCord/releases/tags/devbuild"
 const ReleaseUrlFallback = ReleaseUrl // no mirror yet; equal urls disable the retry
+// Always holds the newest RustCord for Discord's new (Rust) app
+const PhoenixReleaseUrl = "https://api.github.com/repos/BallisticOK/RustCord/releases/tags/phoenix"
 const InstallerReleaseUrl = "https://api.github.com/repos/BallisticOK/RustCord/releases/latest"
 const InstallerReleaseUrlFallback = InstallerReleaseUrl
 

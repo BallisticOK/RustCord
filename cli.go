@@ -86,6 +86,7 @@ func main() {
 	var uninstallOpenAsarFlag = flag.Bool("uninstall-openasar", false, "Uninstall OpenAsar")
 	var locationFlag = flag.String("location", "", "The location of the Discord install to modify")
 	var branchFlag = flag.String("branch", "", "The branch of Discord to modify [auto|stable|ptb|canary]")
+	var acceptPhoenixFlag = flag.Bool("accept-phoenix-terms", false, "Also set up RustCord for Discord's new app without asking (certificate, starts with Windows)")
 	flag.Parse()
 
 	if *helpFlag {
@@ -190,19 +191,19 @@ func main() {
 	}
 
 	var err error
-	var errSilent error
 	if install {
 		if discord == nil {
 			discord, err = promptDiscord("patch", *locationFlag, *branchFlag, false)
 			handlePromptError(err)
 		}
-		errSilent = discord.patch()
+		askAboutPhoenix(discord, *acceptPhoenixFlag)
+		err = discord.patch()
 	} else if uninstall {
 		if discord == nil {
 			discord, err = promptDiscord("unpatch", *locationFlag, *branchFlag, false)
 			handlePromptError(err)
 		}
-		errSilent = discord.unpatch()
+		err = discord.unpatch()
 	} else if update {
 		if discord == nil {
 			discord, err = promptDiscord("repair", *locationFlag, *branchFlag, false)
@@ -212,7 +213,8 @@ func main() {
 		err = installLatestBuilds()
 		if err == nil {
 			Log.Info("Done!")
-			errSilent = discord.patch()
+			askAboutPhoenix(discord, *acceptPhoenixFlag)
+			err = discord.patch()
 		}
 	} else if installOpenAsar {
 		if discord == nil {
@@ -243,18 +245,33 @@ func main() {
 		Log.Error(err)
 		exitFailure()
 	}
-	if errSilent != nil {
-		if discord != nil {
-			discord.ClearPendingRelaunch()
-		}
-		exitFailure()
-	}
 
 	if discord != nil {
 		handleCliPostPatchRelaunch(discord, interactive || (*locationFlag == "" && *branchFlag == ""))
 	}
 
 	exitSuccess()
+}
+
+// askAboutPhoenix gets a clear yes before RustCord is added to Discord's new app.
+func askAboutPhoenix(di *DiscordInstall, accepted bool) {
+	if !di.needsPhoenixConsent() {
+		return
+	}
+	if accepted {
+		di.phoenixAccepted = true
+		return
+	}
+	if !isStdinTerminal() {
+		Log.Warn("This Discord also has the new app. Add -accept-phoenix-terms to set up RustCord for it too.")
+		di.phoenixSkipped = true
+		return
+	}
+	fmt.Printf("\n%s\n\n", PhoenixTerms)
+	_, choice, err := runSelect("Add RustCord to the new Discord app?", []string{"Yes", "No"}, false, true, false)
+	handlePromptError(err)
+	di.phoenixAccepted = choice == "Yes"
+	di.phoenixSkipped = !di.phoenixAccepted
 }
 
 func isStdinTerminal() bool {
@@ -580,6 +597,9 @@ func formatDiscordSelectItem(install *DiscordInstall, maxItemWidth, maxDetailWid
 	if install.isPatched {
 		badge = " [" + install.InstalledMod() + " Installed]"
 	}
+	if install.phoenixVersion != "" {
+		badge += Ternary(install.phoenixInstalled(), " [New app: RustCord Installed]", " [New app]")
+	}
 
 	full := branch + sep + install.path + badge
 	if len([]rune(full)) <= maxItemWidth {
@@ -603,12 +623,12 @@ func formatDiscordSelectItem(install *DiscordInstall, maxItemWidth, maxDetailWid
 		active = styleBoldCyan.Sprint(truncated)
 		inactive = truncated
 		selected = truncated
-		suffixCut = install.isPatched
+		suffixCut = badge != ""
 	}
 
 	details := wrapDetailLine("Path", install.path, maxDetailWidth, nil)
 	if suffixCut {
-		details += "\n" + wrapDetailLine("Status", install.InstalledMod()+" Installed", maxDetailWidth, styleGreen)
+		details += "\n" + wrapDetailLine("Status", strings.TrimSpace(badge), maxDetailWidth, styleGreen)
 	}
 
 	return selectItem{
