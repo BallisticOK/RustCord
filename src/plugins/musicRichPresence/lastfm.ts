@@ -25,9 +25,7 @@ const url = (path: string) => `https://www.last.fm${path}`;
 async function scrapeTrackData() {
     const html = await Native.fetchLastFmRecentTracksHtml(settings.store.username!);
 
-    const template = document.createElement("template");
-    template.innerHTML = html;
-    const dom = template.content;
+    const dom = new DOMParser().parseFromString(html, "text/html");
 
     const chartlist = dom.querySelector(".chartlist");
     if (!chartlist)

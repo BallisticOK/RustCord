@@ -28,9 +28,11 @@ import { React, useState } from "@webpack/common";
 import { CommunityThemesTab } from "./CommunityThemesTab";
 import { CspErrorCard } from "./CspErrorCard";
 import { LocalThemesTab } from "./LocalThemesTab";
+import { OfficialThemesTab } from "./OfficialThemesTab";
 
 const enum ThemeTab {
     LOCAL,
+    OFFICIAL,
     COMMUNITY
 }
 
@@ -42,6 +44,7 @@ function ThemesTab() {
             <SettingsTabs<ThemeTab>
                 tabs={[
                     { id: ThemeTab.LOCAL, label: "Local Themes" },
+                    { id: ThemeTab.OFFICIAL, label: "Official" },
                     { id: ThemeTab.COMMUNITY, label: "Community" }
                 ]}
                 selected={currentTab}
@@ -51,6 +54,7 @@ function ThemesTab() {
             <CspErrorCard />
 
             {currentTab === ThemeTab.LOCAL && <LocalThemesTab />}
+            {currentTab === ThemeTab.OFFICIAL && <OfficialThemesTab />}
             {currentTab === ThemeTab.COMMUNITY && <CommunityThemesTab />}
 
             <Paragraph defaultColor={false} className="vc-settings-muted">

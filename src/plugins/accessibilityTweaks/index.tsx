@@ -99,9 +99,15 @@ let svg: SVGSVGElement | undefined;
 function addFilters() {
     svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("style", "position:absolute;width:0;height:0");
-    svg.innerHTML = Object.entries(MATRICES)
-        .map(([name, values]) => `<filter id="${FILTER_ID}-${name}"><feColorMatrix type="matrix" values="${values}"/></filter>`)
-        .join("");
+    for (const [name, values] of Object.entries(MATRICES)) {
+        const filter = document.createElementNS("http://www.w3.org/2000/svg", "filter");
+        filter.id = `${FILTER_ID}-${name}`;
+        const matrix = document.createElementNS("http://www.w3.org/2000/svg", "feColorMatrix");
+        matrix.setAttribute("type", "matrix");
+        matrix.setAttribute("values", values);
+        filter.append(matrix);
+        svg.append(filter);
+    }
     document.body.append(svg);
 }
 
