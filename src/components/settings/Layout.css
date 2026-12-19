@@ -3,6 +3,26 @@
    gradient-outlined frosted cards, and lavender accents. Colours build on
    Discord's own variables so text stays readable in light and dark. */
 
+/* --- take over the whole settings content panel, so RustCord pages are their
+   own surface instead of cards floating inside Discord. Targets the content
+   column only when it holds a RustCord page, by its stable semantic class. --- */
+[class*="contentColumn"]:has(.vc-settings-tab) {
+    max-width: none !important;
+    min-height: 100%;
+    padding: 24px clamp(20px, 4vw, 56px) 64px !important;
+    background:
+        radial-gradient(640px 320px at 12% -6%, rgba(122, 75, 224, 0.14), transparent 60%),
+        radial-gradient(720px 340px at 96% -4%, rgba(56, 189, 248, 0.1), transparent 62%),
+        linear-gradient(180deg, #f6f3ff, #ece6ff);
+}
+
+.theme-dark [class*="contentColumn"]:has(.vc-settings-tab) {
+    background:
+        radial-gradient(640px 340px at 12% -6%, rgba(183, 157, 255, 0.2), transparent 60%),
+        radial-gradient(780px 360px at 96% -4%, rgba(127, 214, 255, 0.12), transparent 62%),
+        linear-gradient(180deg, #17132f, #100c24);
+}
+
 .vc-settings-tab {
     --rc-accent: #7a4be0;
     --rc-accent-2: #38bdf8;
@@ -10,18 +30,13 @@
     --rc-accent-2-rgb: 56, 189, 248;
     --rc-border: rgba(var(--rc-accent-rgb), 0.2);
     --rc-card: var(--card-background-default, var(--background-secondary));
+    --rc-pad: clamp(20px, 4vw, 56px);
 
     display: flex;
     flex-direction: column;
     gap: 22px;
     width: 100%;
-    padding-top: 4px;
     container: vc-settings / inline-size;
-
-    /* soft brand glow in the top corners, like the logo's starry backdrop */
-    background:
-        radial-gradient(240px 160px at 2% -4%, rgba(var(--rc-accent-rgb), 0.14), transparent 70%),
-        radial-gradient(260px 180px at 100% -6%, rgba(var(--rc-accent-2-rgb), 0.1), transparent 72%);
 }
 
 .theme-dark .vc-settings-tab {
@@ -30,6 +45,7 @@
     --rc-accent-rgb: 183, 157, 255;
     --rc-accent-2-rgb: 127, 214, 255;
     --rc-border: rgba(var(--rc-accent-rgb), 0.26);
+    --rc-card: rgba(255, 255, 255, 0.03);
 }
 
 /* --- branded header (shown on every RustCord page) --- */
@@ -37,17 +53,16 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 14px 18px;
-    border-radius: 20px;
-    border: 1px solid var(--rc-border);
+    margin: -24px calc(-1 * var(--rc-pad)) 6px;
+    padding: 18px var(--rc-pad);
+    border-bottom: 1px solid var(--rc-border);
     background:
         linear-gradient(
             135deg,
-            rgba(var(--rc-accent-rgb), 0.18),
+            rgba(var(--rc-accent-rgb), 0.22),
             rgba(var(--rc-accent-2-rgb), 0.08)
         ),
         var(--rc-card);
-    box-shadow: 0 14px 34px -20px rgba(var(--rc-accent-rgb), 0.9);
 }
 
 .vc-settings-header-mascot {
