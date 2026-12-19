@@ -1,8 +1,8 @@
-# Porting a plugin to PhoeCord
+# Porting a plugin to RustCord
 
 Checked against code: file paths and names by script on 2026-12-10 (0.9.8); the text in full at `a965f75`, 23.11.2026. Whoever re-checks this guide against the code updates this line (rule in `AGENTS.md`).
 
-A step-by-step guide to moving any plugin (a Vencord built-in, a Vencord userplugin, or your own idea) onto PhoeCord. Follow the steps in order; every step ends with something you can check.
+A step-by-step guide to moving any plugin (a Vencord built-in, a Vencord userplugin, or your own idea) onto RustCord. Follow the steps in order; every step ends with something you can check.
 
 Related: [`plugins/`](plugins/README.md) (the developer docs for third-party WASM plugins: events, rights, publishing), [`PLUGINS.md`](PLUGINS.md) (which plugin goes where), [`ARCHITECTURE.md`](ARCHITECTURE.md) "Plugin API v1", the templates [`_template/code/plugin.rs`](_template/code/plugin.rs) and [`_template/code/plugin.toml`](_template/code/plugin.toml).
 
@@ -14,7 +14,7 @@ Related: [`plugins/`](plugins/README.md) (the developer docs for third-party WAS
 
 PhoeCord is GPL-3.0-or-later, like Vencord, so Vencord code (and GPL or MIT userplugins) can be reused as is: translate it, copy its regexes, tables and constants. Keep the original copyright line in a comment at the top of the file, which GPL and MIT require.
 
-**Start from Vencord's source by default.** Before writing a plugin, read its Vencord implementation (`src/plugins/<name>/` in the Vencord repository) and take what carries over: which routes and payload fields it changes, regexes, tables and constants (for example ClearURLs' parameter lists), and setting names and defaults, kept 1:1 so `phoecord import-vencord` maps them. React components, webpack patches and CSS do not carry over to GPUI; take their behaviour, not their code. The plugin SDK and templates are MIT, so third-party plugins may use any license.
+**Start from Vencord's source by default.** Before writing a plugin, read its Vencord implementation (`src/plugins/<name>/` in the Vencord repository) and take what carries over: which routes and payload fields it changes, regexes, tables and constants (for example ClearURLs' parameter lists), and setting names and defaults, kept 1:1 so `rustcord import-vencord` maps them. React components, webpack patches and CSS do not carry over to GPUI; take their behaviour, not their code. The plugin SDK and templates are MIT, so third-party plugins may use any license.
 
 ---
 
@@ -26,7 +26,7 @@ Look the plugin up in [`PLUGINS.md`](PLUGINS.md). If it is not there, decide wit
 |:---|:---|:---|
 | changes what you send (message text, files, presence, typing, voice state) | 🌐 Network | now, in the proxy |
 | changes or hides what you receive (messages, profiles, flags, counts) | 🌐 Network | now, in the proxy |
-| adds a command | 🌐 Network | now, as a `/phoecord` command |
+| adds a command | 🌐 Network | now, as a `/rustcord` command |
 | needs an external service (translation, DeArrow, Last.fm) | 🌐 Network | now, with `Host::fetch` (list the host in `fetch = [...]`) |
 | shows data in a new place on screen (badge, button, panel, tooltip) | 🌐 + 🎨 | data part now, on-screen part in Phase 2 |
 | only changes how the client looks or behaves locally (zoom, keybinds, menus) | 🎨 UI | Phase 2 |
@@ -39,12 +39,12 @@ Ask: *"Could a program between the client and Discord do this by changing the tr
 
 ---
 
-## 2. Map Vencord concepts to PhoeCord
+## 2. Map Vencord concepts to RustCord
 
-| Vencord | PhoeCord | Notes |
+| Vencord | RustCord | Notes |
 |:---|:---|:---|
 | `definePlugin({ name, description, authors })` | `Manifest::new(id, name, version, description)`, then set `authors`, `vencord`, `fetch`, `menu` | `id` is `snake_case` of the name; set `m.vencord = Some("OriginalName".into())` |
-| `definePluginSettings({ … })` | `[plugins.<id>]` in `config.toml`, read with `host.setting("key")`; described for the settings tab in `Manifest.settings` (`SettingSpec::new(key, kind, default, ftl_key)`, `SettingSpec::choice`; `[[setting]]` in a WASM package's `plugin.toml`; built-ins in `crates/phoecord-plugins/src/settings.rs`) | the plugin still falls back to its own default for a missing key; keep the spec's `default` equal to it |
+| `definePluginSettings({ … })` | `[plugins.<id>]` in `config.toml`, read with `host.setting("key")`; described for the settings tab in `Manifest.settings` (`SettingSpec::new(key, kind, default, ftl_key)`, `SettingSpec::choice`; `[[setting]]` in a WASM package's `plugin.toml`; built-ins in `crates/rustcord-plugins/src/settings.rs`) | the plugin still falls back to its own default for a missing key; keep the spec's `default` equal to it |
 | `patches: [{ find, replacement }]` | nothing in Phase 1; a UI hook in Phase 2 *(2)* | if the patch only changes data, find the request or event that carries that data instead |
 | context menu entries (`addContextMenuPatch`): message, user, channel, server | `Manifest.menu` (`MenuEntry::new(id, ftl_key)`, `.in_menu(MenuKind::User)` for another menu; `[[menu]]` in a WASM package's `plugin.toml`), clicks arrive as `Event::Ui(UiEvent::MenuAction { entry, channel_id, message_id })` | Phoenix only, once the context menu hook (2.3.5) lands |
 | a `.desktop` plugin's script in an embedded page (YouTube, Spotify embeds: `webFrame`, `session` preloads) | `Manifest.frames`: `FrameScript::new("https://www.youtube.com", "/embed/", include_str!("..."))`, `.with_settings(["key"])`; the script reads `settings.key` | built-in plugins only; bool and number settings only, read when the embed opens; the script cannot talk back to the plugin |
@@ -58,16 +58,16 @@ Ask: *"Could a program between the client and Discord do this by changing the tr
 | `DataStore` / `Settings.plugins.X.store` | `host.kv_get` / `host.kv_set` | small JSON values, per plugin |
 | `showNotification` / `Toasts` | `host.notify(title, body)` | rate-limited by the host |
 | `fetch` / `PluginNative` HTTP to an outside host with custom headers | `host.fetch_with(method, url, &[(name, value)], body)`; list the host in `Manifest.fetch` (`*.example.com` for one subdomain label) | no `Authorization`, `Cookie`, `Host`, `Proxy-*` or hop-by-hop headers |
-| a request's URL parameters (`?q=…`, `?limit=…`) | `host.request_query()` while handling `Event::RestRequest` / `RestResponse`, decoded with `phoecord_core::route::query_pairs` (WASM: `host::request_query()`) | `route` never carries the query; do not log it, it can hold what the user typed |
+| a request's URL parameters (`?q=…`, `?limit=…`) | `host.request_query()` while handling `Event::RestRequest` / `RestResponse`, decoded with `rustcord_core::route::query_pairs` (WASM: `host::request_query()`) | `route` never carries the query; do not log it, it can hold what the user typed |
 | `setTimeout` / `await sleep(ms)` / `setInterval` | `host.schedule(ms, tag)`, then handle `Event::Dispatch { name: TIMER_EVENT }` (`d.tag`); `host.cancel_schedule(tag)` to stop | never sleep inside `on_event`; keep the loop's state in the plugin and do one step per timer |
-| `sendBotMessage` | `Host::emit_dispatch` with a local `MESSAGE_CREATE` (a message only the user sees) | `crates/phoecord-plugins/src/commands.rs` |
+| `sendBotMessage` | `Host::emit_dispatch` with a local `MESSAGE_CREATE` (a message only the user sees) | `crates/rustcord-plugins/src/commands.rs` |
 | a command that needs its channel, `rest`, `fetch` or kv as itself (`execute(args, { channel })`) | the plugin watches `POST /interactions`, reads the call with `commands::invocation`, does the work and keeps the answer; `commands::kept_answer` shows it (an empty answer shows nothing, e.g. after sending a real message) | e.g. `custom_commands.rs`, `petpet.rs` |
 | `UserStore.getCurrentUser()` | `host.self_id()` | more account facts: `host.guild_emojis`, `host.channel_guild` |
-| React components, context menus, chat bar buttons | Phase 2 UI hooks *(2)*; until then a `/phoecord` command or a setting | |
+| React components, context menus, chat bar buttons | Phase 2 UI hooks *(2)*; until then a `/rustcord` command or a setting | |
 | `start()` / `stop()` | nothing: the host calls `wants` / `on_event` only while the plugin is enabled | keep state inside the plugin struct |
 | User-facing strings | `host.t("key", &[("name", value)])` with the plugin's own `.ftl` (section 3.3) | never hard-code user-facing text in any language |
 
-**Check:** for every feature of the original you can name the PhoeCord event or `Host` call that does it, or mark it *(2)*.
+**Check:** for every feature of the original you can name the RustCord event or `Host` call that does it, or mark it *(2)*.
 
 ---
 
@@ -75,11 +75,11 @@ Ask: *"Could a program between the client and Discord do this by changing the tr
 
 ### 3.1 Native (built-in) plugin
 
-1. Copy [`_template/code/plugin.rs`](_template/code/plugin.rs) to `crates/phoecord-plugins/src/<id>.rs`.
+1. Copy [`_template/code/plugin.rs`](_template/code/plugin.rs) to `crates/rustcord-plugins/src/<id>.rs`.
 2. Fill in the `Manifest`.
 3. Put the matching rule in **one function** (`fn matches(...)`) and use it in both `wants` and `on_event`, so the cheap filter and the real handler can never disagree.
 4. In `on_event`, handle only your events; everything else returns `Verdict::Pass`.
-5. Add `pub mod <id>;` and `Box::new(<id>::Plugin::new())` to `builtin()` in `crates/phoecord-plugins/src/lib.rs`.
+5. Add `pub mod <id>;` and `Box::new(<id>::Plugin::new())` to `builtin()` in `crates/rustcord-plugins/src/lib.rs`.
 
 Which `Verdict` to return:
 
@@ -96,15 +96,15 @@ Which `Verdict` to return:
 
 A complete, tested example: [`examples/plugins/clear_urls/`](../examples/plugins/clear_urls/) (build and install steps in its README).
 
-Same logic, different packaging: a crate built for `wasm32-wasip2` against `wit/phoecord.wit` (with `phoecord-plugin-sdk`, as in [`examples/hello-plugin`](../examples/hello-plugin/), or with `wit-bindgen` directly; in TypeScript, [`examples/hello-plugin-ts`](../examples/hello-plugin-ts/) builds the component with `componentize-js`), plus a `plugin.toml` from [`_template/code/plugin.toml`](_template/code/plugin.toml) listing `events`, `rights` and `fetch` hosts. The host only delivers the events and allows the `Host` calls the manifest lists. Drop the `plugin.toml` + `plugin.wasm` into the `plugins/<id>/` data folder: a running proxy loads it within 2 seconds. Switch it on with `[plugins.<id>] enabled = true` in `config.toml` (`phoecord enable` knows built-ins only for now).
+Same logic, different packaging: a crate built for `wasm32-wasip2` against `wit/rustcord.wit` (with `rustcord-plugin-sdk`, as in [`examples/hello-plugin`](../examples/hello-plugin/), or with `wit-bindgen` directly; in TypeScript, [`examples/hello-plugin-ts`](../examples/hello-plugin-ts/) builds the component with `componentize-js`), plus a `plugin.toml` from [`_template/code/plugin.toml`](_template/code/plugin.toml) listing `events`, `rights` and `fetch` hosts. The host only delivers the events and allows the `Host` calls the manifest lists. Drop the `plugin.toml` + `plugin.wasm` into the `plugins/<id>/` data folder: a running proxy loads it within 2 seconds. Switch it on with `[plugins.<id>] enabled = true` in `config.toml` (`rustcord enable` knows built-ins only for now).
 
 **Check:** the build passes and the proxy log shows the package loaded.
 
 ### 3.3 Strings: `Host::t`
 
-Notification titles and bodies, `/phoecord` answers and anything else the user reads go through `host.t(key, args)` (WIT: `host.t`, no right needed). `args` are `(name, value)` string pairs for `{ $name }` placeholders; pass numbers as text and avoid plural forms in the message (write "Sessions: 3", not "3 sessions").
+Notification titles and bodies, `/rustcord` answers and anything else the user reads go through `host.t(key, args)` (WIT: `host.t`, no right needed). `args` are `(name, value)` string pairs for `{ $name }` placeholders; pass numbers as text and avoid plural forms in the message (write "Sessions: 3", not "3 sessions").
 
-- **Built-in plugin:** `crates/phoecord-plugins/i18n/en/<plugin_id>.ftl` and `.../ru/<plugin_id>.ftl` (one file per plugin: keys cannot clash and a plugin's strings are found in one place), plus the two lines in `I18N` in `crates/phoecord-plugins/src/lib.rs`. `scripts/check_i18n.py` fails when a `ru` key or variable is missing or a file is not listed. The text of a `/phoecord` subcommand answer is built while the `commands` plugin runs, so its keys go to `commands.ftl`, prefixed with your plugin id.
+- **Built-in plugin:** `crates/rustcord-plugins/i18n/en/<plugin_id>.ftl` and `.../ru/<plugin_id>.ftl` (one file per plugin: keys cannot clash and a plugin's strings are found in one place), plus the two lines in `I18N` in `crates/rustcord-plugins/src/lib.rs`. `scripts/check_i18n.py` fails when a `ru` key or variable is missing or a file is not listed. The text of a `/rustcord` subcommand answer is built while the `commands` plugin runs, so its keys go to `commands.ftl`, prefixed with your plugin id.
 - **WASM package:** `plugins/<id>/i18n/<lang>.ftl` (`en`, `ru`) next to `plugin.toml`; it is loaded with the package and reloaded when edited. A file over 256 KB is skipped and reported in the log. The installer window copies `i18n/<lang>.ftl` too (`<lang>` like `ru` or `pt-BR`, nothing deeper, at most 16 files of 256 KB).
 - Lookup: the user's language, then your `en` file, then the key itself. English is the source: write `en` first and keep the key names `lower-case-with-hyphens`.
 - Text the *user* writes (templates, rules) stays theirs: translate only your defaults and titles.
@@ -118,7 +118,7 @@ Tests never touch the network and never need a Discord token.
 1. **Matching rule:** unit tests on `matches(...)` with routes or event names that should and should not match.
 2. **Behaviour:** run it through a `Chain` with `NullHost` (see the template) and assert the `Outcome` and the changed payload.
 3. **Gateway plugins:** use recorded payloads from `tests/fixtures/` *(1.1.9)*, never real user data. Feed whole frames (`{"op":0,"t":..,"d":{..}}`), as the proxy does; a test that feeds a bare `d` passes while the plugin sees nothing in production.
-4. **Live check (manual, optional):** `phoecord launch`, switch the plugin on with `phoecord enable <id>`, press Ctrl+R for Gateway plugins, and try it on a test account and a test server.
+4. **Live check (manual, optional):** `rustcord launch`, switch the plugin on with `rustcord enable <id>`, press Ctrl+R for Gateway plugins, and try it on a test account and a test server.
 
 **Check:** `bash scripts/check.sh` passes.
 
@@ -137,14 +137,14 @@ Tests never touch the network and never need a Discord token.
 
 **What the original does (behaviour only):** while enabled, your typing indicator is never sent; Vencord also offers a chat bar toggle and a `/silenttype` command.
 
-**Layer:** the typing indicator is a REST call (`POST /channels/{id}/typing`), so 🌐 Network. The chat bar button is 🎨 and waits for Phase 2; the toggle works through `phoecord toggle silent_typing` or a `/phoecord` command.
+**Layer:** the typing indicator is a REST call (`POST /channels/{id}/typing`), so 🌐 Network. The chat bar button is 🎨 and waits for Phase 2; the toggle works through `rustcord toggle silent_typing` or a `/rustcord` command.
 
 **Mapping:** "block the typing call" → `Event::RestRequest` on that route → `Verdict::Reply { status: 204, body: None }` so the client thinks it succeeded and Discord never hears about it.
 
 ```rust
 //! SilentTyping: your typing indicator is never sent (Vencord: SilentTyping).
 
-use phoecord_core::{Event, EventKind, Host, Manifest, Plugin, Verdict};
+use rustcord_core::{Event, EventKind, Host, Manifest, Plugin, Verdict};
 
 pub struct SilentTyping {
     manifest: Manifest,
@@ -204,7 +204,7 @@ Tests: `matches("POST", "/channels/1/typing")` is true; `GET` on the same route 
 
 ## Common pitfalls
 
-- **Route prefixes.** Plugins see routes without `/api/v9` (`/channels/1/messages`). Use `phoecord_core::route` helpers.
+- **Route prefixes.** Plugins see routes without `/api/v9` (`/channels/1/messages`). Use `rustcord_core::route` helpers.
 - **Snowflakes.** IDs arrive as strings in JSON and as integers in ETF. Use `Val::snowflake()` / `Val::id_at()`, never `as_str()` or `as_i64()` alone.
 - **Both encodings.** Never assume JSON: `Val` covers ETF too, and `Val::str_like` keeps a rewritten string in the same shape (atom vs binary).
 - **Your own actions.** Plugins that react to removals (RelationshipNotifier) must ignore what the user did themselves.

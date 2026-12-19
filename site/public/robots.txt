@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://phoecord.dev/sitemap.xml

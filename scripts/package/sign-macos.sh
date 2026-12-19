@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Ad-hoc sign PhoeCord.app made by `cargo packager` and put the signed copy into the .dmg.
-# cargo-packager leaves the bundle without a valid signature, which macOS reports as "PhoeCord is
+# Ad-hoc sign RustCord.app made by `cargo packager` and put the signed copy into the .dmg.
+# cargo-packager leaves the bundle without a valid signature, which macOS reports as "RustCord is
 # damaged and can't be opened". An ad-hoc signature (no certificate) makes it the ordinary
 # "unidentified developer" case, with Open Anyway in Privacy & Security.
 # The .dmg is converted to read-write, its app replaced, and converted back. On CI (`CI=true`)
@@ -10,14 +10,14 @@
 # Usage: bash scripts/package/sign-macos.sh [dir]   (default: target/packages)
 set -euo pipefail
 cd "${1:-target/packages}"
-app=PhoeCord.app
+app=RustCord.app
 [ -d "$app" ] || { echo "no $app in $PWD" >&2; exit 1; }
 
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 
-art="$OLDPWD/crates/phoecord-installer-gui/assets/installer"
-[ -d "$art" ] || art="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../crates/phoecord-installer-gui/assets/installer" && pwd)"
+art="$OLDPWD/crates/rustcord-installer-gui/assets/installer"
+[ -d "$art" ] || art="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../crates/rustcord-installer-gui/assets/installer" && pwd)"
 
 shopt -s nullglob
 for dmg in *.dmg; do

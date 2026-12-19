@@ -1,0 +1,18 @@
+[package]
+name = "rustcord-plugin-sdk-macros"
+description = "The `#[rustcord::plugin]` attribute of the RustCord plugin SDK"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT"  # SDK exception, see NOTICE
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lib]
+proc-macro = true
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,18 @@
+[package]
+name = "rustcord-plugin-sdk"
+description = "RustCord plugin SDK: what third-party plugin authors depend on"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT"  # SDK exception, see NOTICE
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+rustcord-plugin-sdk-macros = { path = "../rustcord-plugin-sdk-macros" }
+wit-bindgen = "0.64"
+
+
+[lints]
+workspace = true

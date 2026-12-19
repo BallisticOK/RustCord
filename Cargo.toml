@@ -2,23 +2,23 @@
 resolver = "3"
 members = ["crates/*"]
 exclude = ["research", "examples"]
-default-members = ["crates/phoecord-cli"]
+default-members = ["crates/rustcord-cli"]
 
 [workspace.package]
 version = "1.3.8"
 edition = "2024"
 rust-version = "1.88"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/nanda070/phoecord"
+repository = "https://github.com/BallisticOK/RustCord"
 authors = ["Cheterin Group"]
 
 [workspace.dependencies]
 # Internal crates
-phoecord-core = { path = "crates/phoecord-core" }
-phoecord-proxy = { path = "crates/phoecord-proxy" }
-phoecord-transport = { path = "crates/phoecord-transport" }
-phoecord-plugin-runtime = { path = "crates/phoecord-plugin-runtime" }
-phoecord-plugins = { path = "crates/phoecord-plugins" }
+rustcord-core = { path = "crates/rustcord-core" }
+rustcord-proxy = { path = "crates/rustcord-proxy" }
+rustcord-transport = { path = "crates/rustcord-transport" }
+rustcord-plugin-runtime = { path = "crates/rustcord-plugin-runtime" }
+rustcord-plugins = { path = "crates/rustcord-plugins" }
 
 # External dependencies
 anyhow = "1"

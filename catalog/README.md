@@ -1,15 +1,15 @@
 # Plugin catalog
 
-`plugins.json` lists community WASM plugins that PhoeCord can install by id:
+`plugins.json` lists community WASM plugins that RustCord can install by id:
 
 ```
-phoecord catalog              # what is listed, what is installed
-phoecord install <id>         # shows what the plugin asks for, asks, installs
-phoecord update [id]          # newer versions of what you installed from here
-phoecord remove <id>
+rustcord catalog              # what is listed, what is installed
+rustcord install <id>         # shows what the plugin asks for, asks, installs
+rustcord update [id]          # newer versions of what you installed from here
+rustcord remove <id>
 ```
 
-The installer window's Plugins tab has the same list under "Catalog". PhoeCord reads the file from the `main` branch of this repository at run time, so a merged entry is live at once; `PHOECORD_CATALOG_URL` points a copy of PhoeCord at a mirror.
+The installer window's Plugins tab has the same list under "Catalog". RustCord reads the file from the `main` branch of this repository at run time, so a merged entry is live at once; `RUSTCORD_CATALOG_URL` points a copy of RustCord at a mirror.
 
 ## What the index guarantees
 
@@ -39,7 +39,7 @@ The index does **not** make a plugin safe by itself: it makes it the plugin that
 }
 ```
 
-`rights` are the names from `plugin.toml` (`kv`, `notify`, `emit_send`, `emit_dispatch`, `guilds`, `fetch`, `rest`, `plugins`, `data`). [`plugins.schema.json`](plugins.schema.json) describes the file for editors; the real check is the `catalog_plugins_json_is_valid` test in `crates/phoecord-catalog` (it runs with `cargo test --workspace` in CI) which also checks sorting, unique ids, versions, `https://` links and known rights.
+`rights` are the names from `plugin.toml` (`kv`, `notify`, `emit_send`, `emit_dispatch`, `guilds`, `fetch`, `rest`, `plugins`, `data`). [`plugins.schema.json`](plugins.schema.json) describes the file for editors; the real check is the `catalog_plugins_json_is_valid` test in `crates/rustcord-catalog` (it runs with `cargo test --workspace` in CI) which also checks sorting, unique ids, versions, `https://` links and known rights.
 
 ## Removing an entry
 

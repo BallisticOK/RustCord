@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build PhoeCord.app and the .dmg with cargo-packager, and still end with a working .dmg when the
+# Build RustCord.app and the .dmg with cargo-packager, and still end with a working .dmg when the
 # Finder window styling fails.
 # cargo-packager (create-dmg) lays the .dmg window out (background, icon positions) by driving
 # Finder with osascript. That needs a logged-in desktop session and the "Automation" permission; from
@@ -14,14 +14,14 @@ out="$root/target/packages"
 
 clean() {
   # Volumes left mounted by a failed run, then the unfinished image.
-  for vol in /Volumes/PhoeCord*; do
+  for vol in /Volumes/RustCord*; do
     [ -d "$vol" ] && hdiutil detach "$vol" -force -quiet || true
   done
   rm -f "$out"/rw.*.dmg
 }
 
 pack() {
-  (cd "$root/crates/phoecord-installer-gui" && cargo packager --release -f app -f dmg "$@")
+  (cd "$root/crates/rustcord-installer-gui" && cargo packager --release -f app -f dmg "$@")
 }
 
 clean

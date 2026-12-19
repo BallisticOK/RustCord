@@ -1,16 +1,16 @@
 # Events
 
-Checked against code: `1714b943`, 2026-12-16 (the WIT, the nine rights, the host functions and the UI event names were compared with `wit/phoecord.wit`, `Right::ALL` and `UiEvent`; before: `24e0362`, 26.11.2026).
+Checked against code: `1714b943`, 2026-12-16 (the WIT, the nine rights, the host functions and the UI event names were compared with `wit/rustcord.wit`, `Right::ALL` and `UiEvent`; before: `24e0362`, 26.11.2026).
 
 Everything a plugin reacts to is an **event**: REST calls, gateway frames and, on Phoenix, things the user does in the UI. This page lists each one, when it fires, what it carries, what your answer (the **verdict**) does, and how to subscribe in `plugin.toml`. Back to the [index](README.md).
 
-Sources: [`wit/phoecord.wit`](../../wit/phoecord.wit) (`event`, `event-kind`, `verdict`, `outcome`), [`crates/phoecord-core/src/plugin.rs`](../../crates/phoecord-core/src/plugin.rs) (`Event`, `UiEvent`, `Verdict`, the dispatch names), [`crates/phoecord-plugin-runtime/src/package.rs`](../../crates/phoecord-plugin-runtime/src/package.rs) (filters), [`crates/phoecord-plugin-runtime/src/lib.rs`](../../crates/phoecord-plugin-runtime/src/lib.rs) (`Chain`).
+Sources: [`wit/rustcord.wit`](../../wit/rustcord.wit) (`event`, `event-kind`, `verdict`, `outcome`), [`crates/rustcord-core/src/plugin.rs`](../../crates/rustcord-core/src/plugin.rs) (`Event`, `UiEvent`, `Verdict`, the dispatch names), [`crates/rustcord-plugin-runtime/src/package.rs`](../../crates/rustcord-plugin-runtime/src/package.rs) (filters), [`crates/rustcord-plugin-runtime/src/lib.rs`](../../crates/rustcord-plugin-runtime/src/lib.rs) (`Chain`).
 
 ## How an event reaches you
 
 For every event the host walks the plugin chain in load order (built-in plugins first, then packages in folder-name order). A WASM plugin sees it only if all of these hold:
 
-1. the plugin is **enabled** (`[plugins.<id>] enabled = true` in `config.toml`, or installed with `phoecord install`);
+1. the plugin is **enabled** (`[plugins.<id>] enabled = true` in `config.toml`, or installed with `rustcord install`);
 2. the event matches a pattern of **`events`** in `plugin.toml` (an empty `events` delivers nothing);
 3. your `wants(kind)` returns true (a cheap second filter; the SDK's default says yes);
 4. the plugin is not disabled after a fault (a trap, a memory limit, repeated overruns).
@@ -19,7 +19,7 @@ Then `on-event(event)` runs and returns an **outcome**: a verdict, an optional r
 
 Payloads are **copies** in a WIT `tree` (an arena of nodes, root at `nodes[0]`; see `tree` in the WIT, and `Tree::at`, `str_at` and `id_at` in the Rust SDK). To change an event, put the new tree in `outcome.payload` and answer `changed`. The tree is read only when the verdict is `changed`.
 
-The gateway is only decoded when some enabled plugin may want it. A plugin whose `events` has no `dispatch:` or `send:` pattern never makes PhoeCord decode gateway frames for it (and cannot send from a timer: see [`PHOECORD_TIMER`](#phoecord_timer)).
+The gateway is only decoded when some enabled plugin may want it. A plugin whose `events` has no `dispatch:` or `send:` pattern never makes RustCord decode gateway frames for it (and cannot send from a timer: see [`RUSTCORD_TIMER`](#rustcord_timer)).
 
 ## The events
 
@@ -27,13 +27,13 @@ The gateway is only decoded when some enabled plugin may want it. A plugin whose
 |:---|:---|:---|:---|:---|
 | `rest_request` | `rest-request` / `Event::RestRequest` | The client sent a REST call to Discord, before it leaves | `method`, `route`, `body: option<tree>` | no |
 | `rest_response` | `rest-response` / `Event::RestResponse` | Discord answered a REST call, before the client gets it | `method`, `route`, `status: u16`, `body: tree` | no (`Changed` rewrites the body) |
-| `dispatch` | `dispatch` / `Event::Dispatch` | A server → client gateway frame with `op 0` arrived; also the synthetic `PHOECORD_TIMER` and `PHOECORD_LOCAL_DELETE` | `name`, `payload: tree` | no |
+| `dispatch` | `dispatch` / `Event::Dispatch` | A server → client gateway frame with `op 0` arrived; also the synthetic `RUSTCORD_TIMER` and `RUSTCORD_LOCAL_DELETE` | `name`, `payload: tree` | no |
 | `send` | `send` / `Event::Send` | The client sent a gateway frame (identify, presence update, typing …), or a plugin queued one with `emit_send` | `op: s64`, `payload: tree` | no |
 | `ui` | `ui(ui-event)` / `Event::Ui(UiEvent)` | The user did something in the Phoenix UI | `name`, `payload: tree` | **yes**: every verdict counts as `Pass` |
 
 `event-kind` (what `wants` receives) is the same without the data: `rest-request(rest-kind { method, route })`, `rest-response(rest-kind)`, `dispatch(string)`, `send(s64)`, `ui(string)`.
 
-The Rust enums `Event`, `EventKind`, `UiEvent`, `Verdict` and `Layer` are `#[non_exhaustive]` in `phoecord-core`. In the WIT they are closed: the five cases above are all there will be in v1, and later UI events are new *names* under `ui`, never new cases. Ignore names you do not know.
+The Rust enums `Event`, `EventKind`, `UiEvent`, `Verdict` and `Layer` are `#[non_exhaustive]` in `rustcord-core`. In the WIT they are closed: the five cases above are all there will be in v1, and later UI events are new *names* under `ui`, never new cases. Ignore names you do not know.
 
 ### REST requests and responses
 
@@ -83,7 +83,7 @@ events = [
 | Kind | Subject | Example |
 |:---|:---|:---|
 | `rest_request`, `rest_response` | `"METHOD route"`, with **one space** | `rest_request:POST /channels/*/messages`, `rest_response:GET /users/@me` |
-| `dispatch` | the event name | `dispatch:MESSAGE_CREATE`, `dispatch:MESSAGE_*`, `dispatch:PHOECORD_TIMER` |
+| `dispatch` | the event name | `dispatch:MESSAGE_CREATE`, `dispatch:MESSAGE_*`, `dispatch:RUSTCORD_TIMER` |
 | `send` | the opcode as a decimal number | `send:3`, `send:*` |
 | `ui` | the UI event name | `ui:menu_action` |
 
@@ -94,30 +94,30 @@ events = [
 
 ## Special dispatch names
 
-Discord never sends these; PhoeCord injects them as ordinary `dispatch` events, so you subscribe with `dispatch:<name>` and `wants(dispatch(name))`.
+Discord never sends these; RustCord injects them as ordinary `dispatch` events, so you subscribe with `dispatch:<name>` and `wants(dispatch(name))`.
 
-### `PHOECORD_TIMER`
+### `RUSTCORD_TIMER`
 
-`TIMER_EVENT = "PHOECORD_TIMER"`. You ask for one with `schedule(after_ms, tag)` (always allowed); when due, **your plugin and no other** gets
+`TIMER_EVENT = "RUSTCORD_TIMER"`. You ask for one with `schedule(after_ms, tag)` (always allowed); when due, **your plugin and no other** gets
 
 ```json
-{"op": 0, "t": "PHOECORD_TIMER", "d": {"tag": "<the tag you gave>"}}
+{"op": 0, "t": "RUSTCORD_TIMER", "d": {"tag": "<the tag you gave>"}}
 ```
 
-- Delivered only while the plugin is enabled, and only if both `events` lists `dispatch:PHOECORD_TIMER` (or a glob that matches it) and `wants` says yes.
+- Delivered only while the plugin is enabled, and only if both `events` lists `dispatch:RUSTCORD_TIMER` (or a glob that matches it) and `wants` says yes.
 - A delay under 50 ms is raised to 50 ms; more than 24 h is an error; at most 64 timers may be pending per plugin (the 65th is an error). The same tag twice gives two timers. `cancel-schedule(tag)` drops your pending timers with that tag.
 - Timers live in memory: a restart forgets them. They are for delays (a pause between deletes, a heartbeat), not for schedules.
 - Anything you queue while handling a timer (`emit_send`, `emit_dispatch`) goes out at once. A plugin that sends from a timer should list a `dispatch:` pattern (the timer one counts), otherwise the gateway connection can be a plain passthrough and the send is dropped with a log line.
 
-### `PHOECORD_LOCAL_DELETE`
+### `RUSTCORD_LOCAL_DELETE`
 
-`LOCAL_DELETE_EVENT = "PHOECORD_LOCAL_DELETE"`. PhoeCord sends it when the user deletes a message, **before** Discord confirms (the client's optimistic delete, task 2.3.6): at the moment the client's `DELETE /channels/{channel}/messages/{message}` leaves, on every client and both transports (proxy and Phoenix in-process). Phoenix removes the message locally and sends that request at once, so this is the same moment. It does not fire when a plugin answered or dropped that request itself, nor for deletes plugins make with `Host::rest`. You do not need a `rest_request` filter for it, only `dispatch:PHOECORD_LOCAL_DELETE`. The payload is shaped like Discord's `MESSAGE_DELETE`:
+`LOCAL_DELETE_EVENT = "RUSTCORD_LOCAL_DELETE"`. RustCord sends it when the user deletes a message, **before** Discord confirms (the client's optimistic delete, task 2.3.6): at the moment the client's `DELETE /channels/{channel}/messages/{message}` leaves, on every client and both transports (proxy and Phoenix in-process). Phoenix removes the message locally and sends that request at once, so this is the same moment. It does not fire when a plugin answered or dropped that request itself, nor for deletes plugins make with `Host::rest`. You do not need a `rest_request` filter for it, only `dispatch:RUSTCORD_LOCAL_DELETE`. The payload is shaped like Discord's `MESSAGE_DELETE`:
 
 ```json
-{"op": 0, "t": "PHOECORD_LOCAL_DELETE", "d": {"id": "<message>", "channel_id": "<channel>", "guild_id": "<guild>"}}
+{"op": 0, "t": "RUSTCORD_LOCAL_DELETE", "d": {"id": "<message>", "channel_id": "<channel>", "guild_id": "<guild>"}}
 ```
 
-(`guild_id` only in a server whose channels PhoeCord already knows from `READY` or a later event; otherwise it is left out.) It is an **observation**: dropping it does not stop the delete, and Discord's own `MESSAGE_DELETE` still follows when the server confirms. A message logger uses it to keep the text of a message the user removed before the server told anyone.
+(`guild_id` only in a server whose channels RustCord already knows from `READY` or a later event; otherwise it is left out.) It is an **observation**: dropping it does not stop the delete, and Discord's own `MESSAGE_DELETE` still follows when the server confirms. A message logger uses it to keep the text of a message the user removed before the server told anyone.
 
 ## UI events
 
@@ -130,7 +130,7 @@ The user clicked one of **your** entries in a message's context menu on Phoenix 
 - Declare the entries in `plugin.toml` with `[[menu]]` (`id`, `label`) and list `"ui:menu_action"` in `events`, otherwise you do not get the clicks. The label is a key of your own `i18n/<lang>.ftl` (see [Localization](localization.md)).
 - Payload: `{"entry": "<your menu id>", "channel_id": "<id>", "message_id": "<id>"}`, all strings (ids as strings, as in Discord's JSON). `id_at(&["channel_id"])` parses them to `u64`.
 - **Delivered only to the plugin that declared the entry**, never broadcast: no other plugin sees your clicks, and you see no one else's.
-- **Where the entry is drawn.** By default on every message. Add `when = "..."` to the `[[menu]]` table to draw it only on messages that fit: `own_message`, `has_attachments`, `has_images`, `has_videos`, `has_text_files`, `has_custom_emoji` or `has_media` (`MenuEntry::when(MenuWhen::...)` in Rust). PhoeCord decides it from the messages it saw (the gateway and the history the client loads); a message it never saw fails every condition, so the entry is left out there. Only the message menu has conditions.
+- **Where the entry is drawn.** By default on every message. Add `when = "..."` to the `[[menu]]` table to draw it only on messages that fit: `own_message`, `has_attachments`, `has_images`, `has_videos`, `has_text_files`, `has_custom_emoji` or `has_media` (`MenuEntry::when(MenuWhen::...)` in Rust). RustCord decides it from the messages it saw (the gateway and the history the client loads); a message it never saw fails every condition, so the entry is left out there. Only the message menu has conditions.
 
 ```rust
 if let Event::Ui(u) = event
@@ -165,11 +165,11 @@ A click on a button your plugin put under Home in the server list (task 2.4.24):
 
 ### `title_bar_action`
 
-A click on a button your plugin put in the window's title bar (#541): a `[[menu]]` entry with `kind = "title_bar"` (`MenuEntry::in_menu(MenuKind::TitleBar)` in Rust). Its label is the button's text. Phoenix shows at most four plugin buttons, in run order, right of the PhoeCord toolbox; delivered only to the plugin that declared the button. Payload: `{"entry", "channel_id"?}` (the channel shown, when the loader knows it). List `"ui:title_bar_action"` in `events`. Rust: `Event::Ui(UiEvent::TitleBarAction { entry, channel_id })`. Only built-in plugins (rmcord) switch the title bar surface on for now.
+A click on a button your plugin put in the window's title bar (#541): a `[[menu]]` entry with `kind = "title_bar"` (`MenuEntry::in_menu(MenuKind::TitleBar)` in Rust). Its label is the button's text. Phoenix shows at most four plugin buttons, in run order, right of the RustCord toolbox; delivered only to the plugin that declared the button. Payload: `{"entry", "channel_id"?}` (the channel shown, when the loader knows it). List `"ui:title_bar_action"` in `events`. Rust: `Event::Ui(UiEvent::TitleBarAction { entry, channel_id })`. Only built-in plugins (rmcord) switch the title bar surface on for now.
 
 ### settings_page_action
 
-The user opened your plugin's page in PhoeCord's settings section: a `[[menu]]` entry with `kind = "settings_page"` (`MenuEntry::in_menu(MenuKind::SettingsPage)` in Rust). What you give `open_modal` is the page's content, and its buttons answer as a modal's. Payload: `{"entry"}`. Rust: `Event::Ui(UiEvent::SettingsPageAction { entry })`. Only Experiments and BetterSessions have a page for now.
+The user opened your plugin's page in RustCord's settings section: a `[[menu]]` entry with `kind = "settings_page"` (`MenuEntry::in_menu(MenuKind::SettingsPage)` in Rust). What you give `open_modal` is the page's content, and its buttons answer as a modal's. Payload: `{"entry"}`. Rust: `Event::Ui(UiEvent::SettingsPageAction { entry })`. Only Experiments and BetterSessions have a page for now.
 
 ### `shortcut_action`
 

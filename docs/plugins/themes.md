@@ -1,6 +1,6 @@
 # Themes
 
-A PhoeCord theme is a small TOML file with a name and a palette. The Phoenix loader reads it and
+A RustCord theme is a small TOML file with a name and a palette. The Phoenix loader reads it and
 paints the client with it (task 2.3.1); while you edit the file, the client follows within two
 seconds.
 
@@ -9,7 +9,7 @@ seconds.
 > palette hook runs on Windows, Linux and, since #887, macOS (Apple Silicon). The element rules
 > go in on Stable 2.0.101321 first (Windows x64); each other build or OS needs its locators.
 > Discord's own colour theme (a Nitro gradient theme such as Midnight Blurple) paints over a
-> PhoeCord theme: use Discord's Dark or Light (Settings, Appearance); PhoeCord's Themes page says
+> RustCord theme: use Discord's Dark or Light (Settings, Appearance); RustCord's Themes page says
 > so when it sees one on.
 
 ## The file
@@ -33,7 +33,7 @@ background-brand = "#8c9eff"
 - `[elements]`: CSS rules that style the client's elements, see below.
 - `[colors]`: Phoenix palette token → colour. The keys are Phoenix's own 749 design-token names
   (`background-brand`, `text-default`, `border-subtle`, …; the full list is
-  [`tokens_data.txt`](../../crates/phoecord-loader/src/theme/tokens_data.txt)). A key that is not
+  [`tokens_data.txt`](../../crates/rustcord-loader/src/theme/tokens_data.txt)). A key that is not
   one of them is skipped and reported in the loader log; the rest of the file still applies.
 - Colours: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()` / `rgba()`, `hsl()` / `hsla()`, and, as Midnight writes them, `oklch()`, `color-mix()` (in `srgb`, `hsl` or `oklch`) and `transparent` (`theme/css_color.rs`).
 - A bad entry (unknown shape, a colour that does not parse) is skipped and reported; the rest of
@@ -106,7 +106,7 @@ changes once (an open issue of 2.3.1); `[remap]` applies from the start.
 - png, jpg, webp or gif, at most 32 MB (a file; a link is checked only for `https`).
 - Drawn as it is: Phoenix cannot blur (the window is drawn opaque, see
   `docs/phase-3/ai/ledger.md`), so a blurred or dimmed background is a picture that is already
-  blurred or dimmed. The setup's "Save to PhoeCord" will write one so (3.1.4, after 3.1.3).
+  blurred or dimmed. The setup's "Save to RustCord" will write one so (3.1.4, after 3.1.3).
 - Checked live on 0.1.0.2208: the picture loads from the loopback address and shows behind the
   client with the two remaps above.
 - A new picture (an edit of `theme.toml`) shows at the next redraw of the whole window, for
@@ -129,7 +129,7 @@ css = '''
 - `var(--token)` reads a `[colors]` token; the CSS's own `:root` variables go over them.
 - A bad declaration, rule or at-rule is skipped and reported in the loader log as
   `elements: line <n>: <why>` (the line in `theme.toml`), or `elements: <file>: line <n>: <why>`.
-- `phoecord theme elements on|dump|off` records the IDs to write selectors with
+- `rustcord theme elements on|dump|off` records the IDs to write selectors with
   ([RUNBOOK](../RUNBOOK.md) §3i).
 
 ## Built-in themes
@@ -146,20 +146,20 @@ In [`themes/`](../../themes/) of the repository:
 | `system24.toml` | system24 by refact0r (MIT), from its Discord Phoenix version: its palette and, as element rules, its TUI layout (square panels with thin borders, labels in the borders, DM Mono from `themes/fonts/`); what ships and what differs: [`docs/themes/system24.md`](../themes/system24.md) |
 
 A built-in theme an update adds is written to the themes folder at start and when the Themes page
-opens, only when PhoeCord never wrote it before: one you deleted stays deleted and an edited copy
+opens, only when RustCord never wrote it before: one you deleted stays deleted and an edited copy
 is never touched. The setup's Themes tab lists them with **Apply** and **Open in the editor**.
 
 ## From a Vencord theme
 
 ```
-phoecord theme import Midnight.theme.css --out midnight.toml
+rustcord theme import Midnight.theme.css --out midnight.toml
 ```
 
 A Vencord theme is CSS for the web client. What carries over to a native palette are its colour
 variables (`--background-primary: #313338;` on `:root`, `.theme-dark` and so on); `var(--x)`
 references inside the file are followed. Everything else (selectors, layout, fonts, images,
 `@import`ed files) has no counterpart and is not read, with one exception: a theme that
-`@import`s Midnight's module gets that module's colour rules (read from an excerpt PhoeCord
+`@import`s Midnight's module gets that module's colour rules (read from an excerpt RustCord
 carries) under the theme file's own variables, and `--colors: off` turns them off. A variable
 named like a palette token (`--control-primary-background-hover`) feeds that token. A theme's `@param` settings (`@param <name> <type> <default>` in its header, read as `var(--param-<name>)`) take their defaults. The element
 rules a Vencord theme would need are written by hand in `[elements]`.
@@ -167,7 +167,7 @@ rules a Vencord theme would need are written by hand in `[elements]`.
 The command prints, on the error stream:
 
 - **No palette token for:** colour variables that map to no Phoenix token;
-- **Skipped:** mapped variables whose value is not a colour PhoeCord reads (`var()` to a variable
+- **Skipped:** mapped variables whose value is not a colour RustCord reads (`var()` to a variable
   the file does not define, a gradient, a keyword).
 
 Without `--out` the theme is printed. `--name` sets its name (default: the file name).

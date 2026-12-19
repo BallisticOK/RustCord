@@ -3652,259 +3652,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
-name = "phoecord-catalog"
-version = "1.3.8"
-dependencies = [
- "anyhow",
- "phoecord-plugin-runtime",
- "phoecord-transport",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "toml",
- "ureq",
- "zip",
-]
-
-[[package]]
-name = "phoecord-cli"
-version = "1.3.8"
-dependencies = [
- "anyhow",
- "clap",
- "dirs",
- "futures-util",
- "http-body-util",
- "hyper",
- "hyper-util",
- "object 0.41.1",
- "phoecord-catalog",
- "phoecord-core",
- "phoecord-i18n",
- "phoecord-installer",
- "phoecord-loader",
- "phoecord-plugin-runtime",
- "phoecord-plugins",
- "phoecord-proxy",
- "phoecord-sigs",
- "rustls",
- "serde_json",
- "tempfile",
- "tokio",
- "tokio-rustls",
- "tokio-tungstenite",
- "tracing",
- "tracing-subscriber",
- "windows-sys 0.101.0",
- "winresource",
-]
-
-[[package]]
-name = "phoecord-core"
-version = "1.3.8"
-dependencies = [
- "anyhow",
- "flate2",
- "serde_json",
-]
-
-[[package]]
-name = "phoecord-i18n"
-version = "1.3.8"
-dependencies = [
- "fluent-bundle",
- "sys-locale",
- "tracing",
- "unic-langid",
-]
-
-[[package]]
-name = "phoecord-installer"
-version = "1.3.8"
-dependencies = [
- "anyhow",
- "base64 0.23.1",
- "blake2",
- "brotli",
- "brotli-decompressor",
- "dirs",
- "ed25519-dalek",
- "minisign-verify",
- "phoecord-core",
- "phoecord-loader",
- "phoecord-proxy",
- "regex",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "tar",
- "tempfile",
- "time",
- "toml",
- "tracing",
- "ureq",
- "zip",
-]
-
-[[package]]
-name = "phoecord-installer-gui"
-version = "1.3.8"
-dependencies = [
- "anyhow",
- "dirs",
- "eframe",
- "egui-phosphor",
- "fastrand",
- "image",
- "phoecord-catalog",
- "phoecord-core",
- "phoecord-i18n",
- "phoecord-installer",
- "phoecord-loader",
- "phoecord-plugin-runtime",
- "phoecord-plugins",
- "phoecord-proxy",
- "rfd",
- "rodio",
- "serde",
- "serde_json",
- "tempfile",
- "winit",
- "winresource",
-]
-
-[[package]]
-name = "phoecord-loader"
-version = "1.3.8"
-dependencies = [
- "iced-x86",
- "image",
- "libc",
- "memchr",
- "phoecord-catalog",
- "phoecord-core",
- "phoecord-i18n",
- "phoecord-plugin-runtime",
- "phoecord-plugins",
- "phoecord-sigs",
- "phoecord-transport",
- "retour",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "toml",
- "ureq",
- "windows-sys 0.101.0",
-]
-
-[[package]]
-name = "phoecord-plugin-runtime"
-version = "1.3.8"
-dependencies = [
- "notify",
- "phoecord-core",
- "phoecord-i18n",
- "phoecord-plugin-sdk",
- "serde",
- "toml",
- "wasmtime",
-]
-
-[[package]]
-name = "phoecord-plugin-sdk"
-version = "1.3.8"
-dependencies = [
- "phoecord-plugin-sdk-macros",
- "wit-bindgen 0.64.0",
-]
-
-[[package]]
-name = "phoecord-plugin-sdk-macros"
-version = "1.3.8"
-
-[[package]]
-name = "phoecord-plugins"
-version = "1.3.8"
-dependencies = [
- "image",
- "opus-pure",
- "phoecord-core",
- "phoecord-i18n",
- "phoecord-plugin-runtime",
- "regex",
- "serde_json",
- "time",
-]
-
-[[package]]
-name = "phoecord-proxy"
-version = "1.3.8"
-dependencies = [
- "anyhow",
- "bytes",
- "criterion",
- "dirs",
- "flate2",
- "futures-util",
- "http-body-util",
- "hyper",
- "hyper-util",
- "notify-rust",
- "phoecord-core",
- "phoecord-i18n",
- "phoecord-loader",
- "phoecord-plugin-runtime",
- "phoecord-plugins",
- "phoecord-transport",
- "rcgen",
- "ring",
- "rustls",
- "serde",
- "serde_json",
- "time",
- "tokio",
- "tokio-rustls",
- "tokio-tungstenite",
- "toml",
- "tracing",
- "webpki-roots",
- "zstd",
-]
-
-[[package]]
-name = "phoecord-sigs"
-version = "1.3.8"
-dependencies = [
- "iced-x86",
- "memchr",
- "object 0.41.1",
- "serde",
-]
-
-[[package]]
-name = "phoecord-transport"
-version = "1.3.8"
-dependencies = [
- "anyhow",
- "dirs",
- "notify-rust",
- "phoecord-core",
- "phoecord-i18n",
- "phoecord-plugin-runtime",
- "phoecord-plugins",
- "rusqlite",
- "serde",
- "serde_json",
- "tokio",
- "toml",
- "tracing",
-]
-
-[[package]]
 name = "pin-project"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4424,6 +4171,259 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cfcb3a22ef46e85b45de6ee7e79d063319ebb6594faafcf1c225ea92ab6e9b92"
 dependencies = [
  "semver",
+]
+
+[[package]]
+name = "rustcord-catalog"
+version = "1.3.8"
+dependencies = [
+ "anyhow",
+ "rustcord-plugin-runtime",
+ "rustcord-transport",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "toml",
+ "ureq",
+ "zip",
+]
+
+[[package]]
+name = "rustcord-cli"
+version = "1.3.8"
+dependencies = [
+ "anyhow",
+ "clap",
+ "dirs",
+ "futures-util",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "object 0.41.1",
+ "rustcord-catalog",
+ "rustcord-core",
+ "rustcord-i18n",
+ "rustcord-installer",
+ "rustcord-loader",
+ "rustcord-plugin-runtime",
+ "rustcord-plugins",
+ "rustcord-proxy",
+ "rustcord-sigs",
+ "rustls",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-rustls",
+ "tokio-tungstenite",
+ "tracing",
+ "tracing-subscriber",
+ "windows-sys 0.101.0",
+ "winresource",
+]
+
+[[package]]
+name = "rustcord-core"
+version = "1.3.8"
+dependencies = [
+ "anyhow",
+ "flate2",
+ "serde_json",
+]
+
+[[package]]
+name = "rustcord-i18n"
+version = "1.3.8"
+dependencies = [
+ "fluent-bundle",
+ "sys-locale",
+ "tracing",
+ "unic-langid",
+]
+
+[[package]]
+name = "rustcord-installer"
+version = "1.3.8"
+dependencies = [
+ "anyhow",
+ "base64 0.23.1",
+ "blake2",
+ "brotli",
+ "brotli-decompressor",
+ "dirs",
+ "ed25519-dalek",
+ "minisign-verify",
+ "regex",
+ "rustcord-core",
+ "rustcord-loader",
+ "rustcord-proxy",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tar",
+ "tempfile",
+ "time",
+ "toml",
+ "tracing",
+ "ureq",
+ "zip",
+]
+
+[[package]]
+name = "rustcord-installer-gui"
+version = "1.3.8"
+dependencies = [
+ "anyhow",
+ "dirs",
+ "eframe",
+ "egui-phosphor",
+ "fastrand",
+ "image",
+ "rfd",
+ "rodio",
+ "rustcord-catalog",
+ "rustcord-core",
+ "rustcord-i18n",
+ "rustcord-installer",
+ "rustcord-loader",
+ "rustcord-plugin-runtime",
+ "rustcord-plugins",
+ "rustcord-proxy",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "winit",
+ "winresource",
+]
+
+[[package]]
+name = "rustcord-loader"
+version = "1.3.8"
+dependencies = [
+ "iced-x86",
+ "image",
+ "libc",
+ "memchr",
+ "retour",
+ "rustcord-catalog",
+ "rustcord-core",
+ "rustcord-i18n",
+ "rustcord-plugin-runtime",
+ "rustcord-plugins",
+ "rustcord-sigs",
+ "rustcord-transport",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "toml",
+ "ureq",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "rustcord-plugin-runtime"
+version = "1.3.8"
+dependencies = [
+ "notify",
+ "rustcord-core",
+ "rustcord-i18n",
+ "rustcord-plugin-sdk",
+ "serde",
+ "toml",
+ "wasmtime",
+]
+
+[[package]]
+name = "rustcord-plugin-sdk"
+version = "1.3.8"
+dependencies = [
+ "rustcord-plugin-sdk-macros",
+ "wit-bindgen 0.64.0",
+]
+
+[[package]]
+name = "rustcord-plugin-sdk-macros"
+version = "1.3.8"
+
+[[package]]
+name = "rustcord-plugins"
+version = "1.3.8"
+dependencies = [
+ "image",
+ "opus-pure",
+ "regex",
+ "rustcord-core",
+ "rustcord-i18n",
+ "rustcord-plugin-runtime",
+ "serde_json",
+ "time",
+]
+
+[[package]]
+name = "rustcord-proxy"
+version = "1.3.8"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "criterion",
+ "dirs",
+ "flate2",
+ "futures-util",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "notify-rust",
+ "rcgen",
+ "ring",
+ "rustcord-core",
+ "rustcord-i18n",
+ "rustcord-loader",
+ "rustcord-plugin-runtime",
+ "rustcord-plugins",
+ "rustcord-transport",
+ "rustls",
+ "serde",
+ "serde_json",
+ "time",
+ "tokio",
+ "tokio-rustls",
+ "tokio-tungstenite",
+ "toml",
+ "tracing",
+ "webpki-roots",
+ "zstd",
+]
+
+[[package]]
+name = "rustcord-sigs"
+version = "1.3.8"
+dependencies = [
+ "iced-x86",
+ "memchr",
+ "object 0.41.1",
+ "serde",
+]
+
+[[package]]
+name = "rustcord-transport"
+version = "1.3.8"
+dependencies = [
+ "anyhow",
+ "dirs",
+ "notify-rust",
+ "rusqlite",
+ "rustcord-core",
+ "rustcord-i18n",
+ "rustcord-plugin-runtime",
+ "rustcord-plugins",
+ "serde",
+ "serde_json",
+ "tokio",
+ "toml",
+ "tracing",
 ]
 
 [[package]]

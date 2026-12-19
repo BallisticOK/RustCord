@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=RustCord
+Comment=Install, repair and remove RustCord and its plugins
+Comment[ru]=Установка, починка и удаление RustCord и его плагинов
+Exec=rustcord-installer
+Icon=rustcord-installer
+Terminal=false
+Categories=Utility;
+StartupWMClass=dev.rustcord.installer
