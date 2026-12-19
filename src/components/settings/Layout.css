@@ -1,9 +1,29 @@
+/* RustCord settings — "cute" theme: puffy rounded cards, lavender/indigo accents
+   and soft glows, matching the RustCord mascot logo. Colours come from Discord's
+   own variables so light and dark both work; the accent is RustCord's brand
+   lavender (dark) / purple (light), with a sky-blue second accent for the little
+   gradient touches that echo the "RC" logo. */
+
 .vc-settings-tab {
+    --rc-accent: #7a4be0;
+    --rc-accent-2: #38bdf8;
+    --rc-accent-rgb: 122, 75, 224;
+    --rc-accent-2-rgb: 56, 189, 248;
+    --rc-border: rgba(var(--rc-accent-rgb), 0.18);
+
     display: flex;
     flex-direction: column;
     gap: 32px;
     width: 100%;
     container: vc-settings / inline-size;
+}
+
+.theme-dark .vc-settings-tab {
+    --rc-accent: #b79dff;
+    --rc-accent-2: #7fd6ff;
+    --rc-accent-rgb: 183, 157, 255;
+    --rc-accent-2-rgb: 127, 214, 255;
+    --rc-border: rgba(var(--rc-accent-rgb), 0.22);
 }
 
 .vc-settings-intro,
@@ -39,6 +59,50 @@
     color: var(--text-strong);
 }
 
+/* cute little lavender→sky accent bar next to each section title, like the logo */
+.vc-settings-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.vc-settings-section-title::before {
+    content: "";
+    flex: 0 0 auto;
+    align-self: stretch;
+    width: 5px;
+    min-height: 1.15em;
+    border-radius: 999px;
+    background: linear-gradient(to bottom, var(--rc-accent), var(--rc-accent-2));
+    box-shadow: 0 0 8px -2px rgba(var(--rc-accent-rgb), 0.8);
+}
+
+/* puffy rounded cards with a soft lavender glow */
+.vc-settings-group {
+    border-radius: 16px;
+    border: 1px solid var(--rc-border);
+    background: var(--card-background-default, var(--background-secondary));
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.12),
+        0 10px 24px -16px rgba(var(--rc-accent-rgb), 0.55);
+    overflow: hidden;
+    transition:
+        box-shadow 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.vc-settings-group:hover {
+    border-color: rgba(var(--rc-accent-rgb), 0.4);
+}
+
+.vc-settings-group:focus-within {
+    border-color: rgba(var(--rc-accent-rgb), 0.55);
+    box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.14),
+        0 14px 30px -16px rgba(var(--rc-accent-rgb), 0.7);
+}
+
 .vc-settings-row {
     display: flex;
     align-items: center;
@@ -47,6 +111,8 @@
     width: 100%;
     min-height: 56px;
     padding: 12px 16px;
+    border-radius: 12px;
+    transition: background-color 0.13s ease;
 }
 
 label.vc-settings-row:not(.vc-settings-row-disabled) {
@@ -108,15 +174,17 @@ label.vc-settings-row:not(.vc-settings-row-disabled) {
     border-top: 1px solid var(--border-subtle);
 }
 
+/* soft lavender hover for interactive rows */
+label.vc-settings-row:not(.vc-settings-row-disabled):hover,
 .vc-settings-action-row:hover {
-    background: var(--background-mod-subtle);
+    background: rgba(var(--rc-accent-rgb), 0.1);
 }
 
 .vc-settings-action-row:focus-visible,
 .vc-settings-disclosure > summary:focus-visible {
-    outline: 2px solid var(--border-focus, #00b0f4);
+    outline: 2px solid var(--rc-accent, #00b0f4);
     outline-offset: -2px;
-    border-radius: var(--radius-sm, 8px);
+    border-radius: 12px;
 }
 
 .vc-settings-row-icon,
@@ -127,11 +195,16 @@ label.vc-settings-row:not(.vc-settings-row-disabled) {
     color: var(--interactive-icon-default, var(--text-muted));
 }
 
+.vc-settings-action-row:hover .vc-settings-row-icon,
+.vc-settings-action-row:hover .vc-settings-row-arrow {
+    color: var(--rc-accent);
+}
+
 .vc-settings-pill {
     flex-shrink: 0;
     padding: 2px 8px;
     border-radius: 999px;
-    background: var(--background-mod-strong);
+    background: rgba(var(--rc-accent-rgb), 0.16);
     color: var(--text-default);
     font-family: var(--font-primary);
     font-size: 12px;
@@ -160,6 +233,7 @@ label.vc-settings-row:not(.vc-settings-row-disabled) {
     align-items: center;
     gap: 12px 16px;
     padding: 12px 16px;
+    border-radius: 16px;
 }
 
 .vc-settings-notice-text {
@@ -178,14 +252,16 @@ label.vc-settings-row:not(.vc-settings-row-disabled) {
     gap: 8px;
 }
 
+/* cute empty state: dashed lavender border with a soft tint */
 .vc-settings-empty {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 8px;
     padding: 32px 16px;
-    border: 1px dashed var(--border-normal, var(--border-subtle));
-    border-radius: var(--radius-sm, 8px);
+    border: 1.5px dashed rgba(var(--rc-accent-rgb), 0.5);
+    border-radius: 16px;
+    background: rgba(var(--rc-accent-rgb), 0.05);
     text-align: center;
 }
 
@@ -208,6 +284,12 @@ label.vc-settings-row:not(.vc-settings-row-disabled) {
     font-size: 1rem;
     font-weight: 500;
     cursor: pointer;
+    border-radius: 12px;
+    transition: background-color 0.13s ease;
+}
+
+.vc-settings-disclosure > summary:hover {
+    background: rgba(var(--rc-accent-rgb), 0.1);
 }
 
 .vc-settings-disclosure-body {
