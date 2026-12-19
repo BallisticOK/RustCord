@@ -64,9 +64,9 @@ let tooltipTimeout: any;
 
 export default definePlugin({
     name: "Translate",
-    description: "Translate messages with Google Translate, DeepL or Kagi.",
-    tags: ["Chat", "Utility"],
-    authors: [Devs.Ven, Devs.AshtonMemer, Devs.koish1],
+    description: "Translate messages with Google Translate, DeepL or Kagi — plus optional novelty \"fun\" languages (UwU, Morse, Minecraft's enchanting table, TrainDoor and more).",
+    tags: ["Chat", "Utility", "Fun"],
+    authors: [Devs.Ven, Devs.AshtonMemer, Devs.koish1, Devs.zerox00sec],
     settings,
     contextMenus: {
         "message": messageCtxPatch

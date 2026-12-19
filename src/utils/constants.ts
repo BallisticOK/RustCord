@@ -729,6 +729,10 @@ export const Devs = /* #__PURE__*/ Object.freeze({
         name: "BallisticOK",
         id: 1095331935787679795n,
         rustcord: true
+    },
+    zerox00sec: {
+        name: "0x00sec",
+        id: 0n
     }
 } satisfies Record<string, Dev>);
 

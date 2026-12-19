@@ -23,22 +23,27 @@ import { Margins } from "@components/margins";
 import { RenderModalProps } from "@rustcord/discord-types";
 import { Modal, openModal, SearchableSelect, useMemo } from "@webpack/common";
 
+import { FunLanguages } from "./funLanguages";
 import { settings } from "./settings";
 import { getLanguages } from "./utils";
 
 const LanguageSettingKeys = ["receivedInput", "receivedOutput", "sentInput", "sentOutput"] as const;
 
-function LanguageSelect({ settingsKey, includeAuto }: { settingsKey: typeof LanguageSettingKeys[number]; includeAuto: boolean; }) {
+function LanguageSelect({ settingsKey, includeAuto, includeFun }: { settingsKey: typeof LanguageSettingKeys[number]; includeAuto: boolean; includeFun: boolean; }) {
+    const { enableFunLanguages } = settings.use(["enableFunLanguages"]);
     const currentValue = settings.use([settingsKey])[settingsKey];
 
     const options = useMemo(
         () => {
-            const options = Object.entries(getLanguages()).map(([value, label]) => ({ value, label }));
+            const options: { value: string; label: string; }[] = Object.entries(getLanguages()).map(([value, label]) => ({ value, label }));
             if (!includeAuto)
                 options.shift();
 
+            if (includeFun && enableFunLanguages)
+                options.push(...Object.entries(FunLanguages).map(([value, label]) => ({ value, label })));
+
             return options;
-        }, []
+        }, [enableFunLanguages]
     );
 
     return (
@@ -85,6 +90,7 @@ function TranslateModal({ rootProps }: { rootProps: RenderModalProps; }) {
                     key={s}
                     settingsKey={s}
                     includeAuto={s.endsWith("Input")}
+                    includeFun={s.endsWith("Output")}
                 />
             ))}
 
