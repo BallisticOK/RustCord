@@ -3,6 +3,8 @@ name: Bot image
 on:
     push:
         branches: [bot]
+        paths-ignore:
+            - "**.md"
     workflow_dispatch:
 
 concurrency:
