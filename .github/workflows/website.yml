@@ -3,6 +3,8 @@ name: Website image
 on:
     push:
         branches: [website]
+        paths-ignore:
+            - "**.md"
     schedule:
         # Rebuild nightly so the plugin list matches the latest DevBuild
         - cron: "30 3 * * *"
