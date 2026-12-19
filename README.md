@@ -1,67 +1,94 @@
+<div align="center">
+
 # RustCord Cloud
 
-RustCord Cloud is RustCord's API for cloud settings sync!
+**RustCord's sync backend — your plugins, settings, themes and more, shared across your devices.**
 
-## Self Hosting
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-3DA639?style=flat-square)](LICENSE)
+[![Go](https://img.shields.io/badge/Go-Fiber%20%2B%20Redis-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev)
+[![Image](https://img.shields.io/badge/image-ghcr.io%2Fballisticok%2Frustcord--cloud-2496ED?style=flat-square&logo=docker&logoColor=white)](https://ghcr.io/ballisticok/rustcord-cloud)
+[![Forked from Vencloud](https://img.shields.io/badge/forked%20from-Vencloud-ED4245?style=flat-square)](https://github.com/Vencord/Vencloud)
+
+[Self-hosting](#self-hosting) · [The whole project](https://github.com/BallisticOK/RustCord/tree/main#the-rustcord-project)
+
+</div>
+
+---
+
+RustCord Cloud is the optional server behind RustCord's sync and community features. It's a small,
+fast Go service (Fiber + Redis) that authenticates you with your Discord account and stores only
+what you choose to sync. The official instance runs at **https://cloud.rustcord.site**; you can
+also self-host your own.
+
+## What it does
+
+- **Settings sync** — keep your enabled plugins and their settings in step across devices.
+- **Backups** — save and restore your whole configuration.
+- **Draft sync** — unsent message drafts follow you between devices.
+- **Badges** — the community badges that appear on profiles.
+- **Opt-in stats** — anonymous usage totals, only if you turn them on.
+- **Community plugins & themes** — submissions that the website and client show, signed by the
+  server before they're offered.
+
+Every field is documented in [`.env.example`](.env.example).
+
+## Self-hosting
 
 > [!WARNING]
-> Your instance has to be HTTPS capable due to [mixed content restrictions](https://developer.mozilla.org/en-US/docs/Web/Security/Mixed_content) in web browsers.
+> Your instance **must** be reachable over HTTPS — browsers block mixed content, so a plain-HTTP
+> backend won't work with the web client.
 
-We provide a Docker build, so you don't need anything installed besides Docker!
+A Docker image is published, so Docker is all you need.
 
-### Using Docker and GitHub Container Registry
+### With Docker (recommended)
 
-We publish a built, stable image on [GHCR](https://ghcr.io/ballisticok/rustcord-cloud). Pull the image using `ghcr.io/ballisticok/rustcord-cloud`. Use the
-`docker-compose.yml` file we have in this repository as a reference for further setup!
+A stable image is built on [GHCR](https://ghcr.io/ballisticok/rustcord-cloud). Pull
+`ghcr.io/ballisticok/rustcord-cloud` and use this repo's `docker-compose.yml` as your starting
+point.
 
-### From Git
-
-First of all, you'll have to clone the source code to a convenient location:
-```sh
-git clone -b cloud https://github.com/BallisticOK/RustCord RustCord-Cloud
-```
-
-### Setting up the Config
-
-Copy the example configuration (`.env.example`) to `.env`. Now open it with your text editor of trust and fill in the configuration values.
-All variables are documented there!
-
-### Running
-
-Don't forget to direct your terminal to the RustCord Cloud directory, e.g. via `cd RustCord-Cloud`!
-
-#### Via Docker
-
-1. Create a `docker-compose.override.yml` that maps the port from docker to your system.
-   The following example assumes you will use port `8485`
+1. Copy `.env.example` to `.env` and fill it in (every variable is documented there).
+2. Map the port — create a `docker-compose.override.yml` (this example uses `8485`):
    ```yaml
    services:
      backend:
        ports:
          - 8485:8080
    ```
-2. Start the docker container via `docker compose up -d`. The server will be available at the configured host, in the above example `8485`
-
-#### Natively
-
-Please note that only the docker setup is supported by us.
-The native instructions are only provided for advanced users and we can't provide support if you get stuck!
-When in doubt, please use the docker setup.
-
-Alongside the RustCord Cloud setup, you will also have to setup Redis. This will not be covered here, please refer to the Redis documentation.
-
-1. Install the [Go programming language](https://go.dev/dl/)
-2. Build the code: `go build -o backend`
-3. Start the server:
+3. Start it:
    ```sh
-   # Load the .env file
-   export $(grep -v '^#' .env | xargs)
-
-   ./backend
+   docker compose up -d
    ```
+   The server is then reachable on the port you mapped. Put it behind a reverse proxy that
+   terminates HTTPS.
 
-## Credits & License
+### From source
 
-RustCord Cloud is a fork of [Vencloud](https://github.com/Vencord/Vencloud) by Vendicated and contributors,
-licensed under the [GNU AGPL v3](LICENSE). If you host a modified version for others, the AGPL requires you to
-offer them its source code. It is not affiliated with or endorsed by the Vencord project.
+```sh
+git clone -b cloud https://github.com/BallisticOK/RustCord RustCord-Cloud
+cd RustCord-Cloud
+cp .env.example .env            # then edit it
+```
+
+### Natively (advanced, unsupported)
+
+Only the Docker setup is supported — the native path is for advanced users, and you'll also need to
+run Redis yourself (see the Redis docs).
+
+```sh
+go build -o backend
+export $(grep -v '^#' .env | xargs)   # load .env
+./backend
+```
+
+## Building & checks
+
+```sh
+go build ./...
+go test ./...
+```
+
+## Credits & license
+
+A fork of [Vencloud](https://github.com/Vencord/Vencloud) by Vendicated and contributors, licensed
+under the [GNU AGPL v3](LICENSE). **The AGPL matters here:** if you host a modified version for other
+people, you must offer them its source code. Not affiliated with or endorsed by the Vencord project.
