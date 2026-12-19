@@ -1,101 +1,9 @@
-/* RustCord settings — fully custom "cute" look (not Discord-flat): a branded
-   header with the mascot, a soft starry lavender glow behind the content,
-   gradient-outlined frosted cards, and lavender accents. Colours build on
-   Discord's own variables so text stays readable in light and dark. */
-
-/* --- take over the whole settings content panel, so RustCord pages are their
-   own surface instead of cards floating inside Discord. Targets the content
-   column only when it holds a RustCord page, by its stable semantic class. --- */
-[class*="contentColumn"]:has(.vc-settings-tab) {
-    max-width: none !important;
-    min-height: 100%;
-    padding: 24px clamp(20px, 4vw, 56px) 64px !important;
-    background:
-        radial-gradient(640px 320px at 12% -6%, rgba(122, 75, 224, 0.14), transparent 60%),
-        radial-gradient(720px 340px at 96% -4%, rgba(56, 189, 248, 0.1), transparent 62%),
-        linear-gradient(180deg, #f6f3ff, #ece6ff);
-}
-
-.theme-dark [class*="contentColumn"]:has(.vc-settings-tab) {
-    background:
-        radial-gradient(640px 340px at 12% -6%, rgba(183, 157, 255, 0.2), transparent 60%),
-        radial-gradient(780px 360px at 96% -4%, rgba(127, 214, 255, 0.12), transparent 62%),
-        linear-gradient(180deg, #17132f, #100c24);
-}
-
 .vc-settings-tab {
-    --rc-accent: #7a4be0;
-    --rc-accent-2: #38bdf8;
-    --rc-accent-rgb: 122, 75, 224;
-    --rc-accent-2-rgb: 56, 189, 248;
-    --rc-border: rgba(var(--rc-accent-rgb), 0.2);
-    --rc-card: var(--card-background-default, var(--background-secondary));
-    --rc-pad: clamp(20px, 4vw, 56px);
-
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 32px;
     width: 100%;
     container: vc-settings / inline-size;
-}
-
-.theme-dark .vc-settings-tab {
-    --rc-accent: #b79dff;
-    --rc-accent-2: #7fd6ff;
-    --rc-accent-rgb: 183, 157, 255;
-    --rc-accent-2-rgb: 127, 214, 255;
-    --rc-border: rgba(var(--rc-accent-rgb), 0.26);
-    --rc-card: rgba(255, 255, 255, 0.03);
-}
-
-/* --- branded header (shown on every RustCord page) --- */
-.vc-settings-header {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: -24px calc(-1 * var(--rc-pad)) 6px;
-    padding: 18px var(--rc-pad);
-    border-bottom: 1px solid var(--rc-border);
-    background:
-        linear-gradient(
-            135deg,
-            rgba(var(--rc-accent-rgb), 0.22),
-            rgba(var(--rc-accent-2-rgb), 0.08)
-        ),
-        var(--rc-card);
-}
-
-.vc-settings-header-mascot {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    object-fit: cover;
-    flex-shrink: 0;
-    filter: drop-shadow(0 2px 6px rgba(var(--rc-accent-rgb), 0.6));
-}
-
-.vc-settings-header-text {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    min-width: 0;
-}
-
-.vc-settings-header-title {
-    font-family: var(--font-display, var(--font-primary));
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: 0.01em;
-    background: linear-gradient(135deg, var(--rc-accent), var(--rc-accent-2));
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-.vc-settings-header-sub {
-    color: var(--text-muted);
-    font-size: 12.5px;
-    font-weight: 500;
 }
 
 .vc-settings-intro,
@@ -126,72 +34,12 @@
     min-width: 0;
 }
 
+.vc-settings-section-title,
 .vc-settings-row-title {
     color: var(--text-strong);
 }
 
-/* bigger, bolder section title with a lavender→sky accent bar */
-.vc-settings-section-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--text-strong);
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: 0.01em;
-}
-
-.vc-settings-section-title::before {
-    content: "";
-    flex: 0 0 auto;
-    align-self: stretch;
-    width: 5px;
-    min-height: 1.2em;
-    border-radius: 999px;
-    background: linear-gradient(to bottom, var(--rc-accent), var(--rc-accent-2));
-    box-shadow: 0 0 10px -1px rgba(var(--rc-accent-rgb), 0.9);
-}
-
-/* frosted card with a soft lavender gradient outline */
-.vc-settings-group {
-    position: relative;
-    border: 1px solid transparent;
-    border-radius: 18px;
-    background: var(--rc-card);
-    box-shadow: 0 12px 30px -20px rgba(var(--rc-accent-rgb), 0.8);
-    overflow: hidden;
-    transition:
-        box-shadow 0.2s ease,
-        transform 0.2s ease;
-}
-
-.vc-settings-group::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    padding: 1px;
-    border-radius: inherit;
-    background: linear-gradient(
-        135deg,
-        rgba(var(--rc-accent-rgb), 0.65),
-        rgba(var(--rc-accent-2-rgb), 0.3)
-    );
-    -webkit-mask:
-        linear-gradient(#000 0 0) content-box,
-        linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-}
-
-.vc-settings-group:focus-within {
-    box-shadow: 0 16px 34px -18px rgba(var(--rc-accent-rgb), 0.95);
-}
-
 .vc-settings-row {
-    position: relative;
-    z-index: 1;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -199,8 +47,6 @@
     width: 100%;
     min-height: 56px;
     padding: 12px 16px;
-    border-radius: 12px;
-    transition: background-color 0.13s ease;
 }
 
 label.vc-settings-row:not(.vc-settings-row-disabled) {
@@ -225,7 +71,6 @@ label.vc-settings-row:not(.vc-settings-row-disabled) {
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 8px;
-    font-weight: 700;
 }
 
 .vc-settings-row-control {
@@ -260,19 +105,18 @@ label.vc-settings-row:not(.vc-settings-row-disabled) {
 }
 
 .vc-settings-group > * + * {
-    border-top: 1px solid rgba(var(--rc-accent-rgb), 0.12);
+    border-top: 1px solid var(--border-subtle);
 }
 
-label.vc-settings-row:not(.vc-settings-row-disabled):hover,
 .vc-settings-action-row:hover {
-    background: rgba(var(--rc-accent-rgb), 0.12);
+    background: var(--background-mod-subtle);
 }
 
 .vc-settings-action-row:focus-visible,
 .vc-settings-disclosure > summary:focus-visible {
-    outline: 2px solid var(--rc-accent, #00b0f4);
+    outline: 2px solid var(--border-focus, #00b0f4);
     outline-offset: -2px;
-    border-radius: 12px;
+    border-radius: var(--radius-sm, 8px);
 }
 
 .vc-settings-row-icon,
@@ -283,20 +127,15 @@ label.vc-settings-row:not(.vc-settings-row-disabled):hover,
     color: var(--interactive-icon-default, var(--text-muted));
 }
 
-.vc-settings-action-row:hover .vc-settings-row-icon,
-.vc-settings-action-row:hover .vc-settings-row-arrow {
-    color: var(--rc-accent);
-}
-
 .vc-settings-pill {
     flex-shrink: 0;
     padding: 2px 8px;
     border-radius: 999px;
-    background: rgba(var(--rc-accent-rgb), 0.18);
+    background: var(--background-mod-strong);
     color: var(--text-default);
     font-family: var(--font-primary);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 16px;
 }
 
@@ -316,13 +155,11 @@ label.vc-settings-row:not(.vc-settings-row-disabled):hover,
 }
 
 .vc-settings-notice {
-    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 16px;
     padding: 12px 16px;
-    border-radius: 16px;
 }
 
 .vc-settings-notice-text {
@@ -347,9 +184,8 @@ label.vc-settings-row:not(.vc-settings-row-disabled):hover,
     align-items: center;
     gap: 8px;
     padding: 32px 16px;
-    border: 1.5px dashed rgba(var(--rc-accent-rgb), 0.5);
-    border-radius: 18px;
-    background: rgba(var(--rc-accent-rgb), 0.06);
+    border: 1px dashed var(--border-normal, var(--border-subtle));
+    border-radius: var(--radius-sm, 8px);
     text-align: center;
 }
 
@@ -370,14 +206,8 @@ label.vc-settings-row:not(.vc-settings-row-disabled):hover,
     color: var(--text-strong);
     font-family: var(--font-primary);
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 500;
     cursor: pointer;
-    border-radius: 12px;
-    transition: background-color 0.13s ease;
-}
-
-.vc-settings-disclosure > summary:hover {
-    background: rgba(var(--rc-accent-rgb), 0.12);
 }
 
 .vc-settings-disclosure-body {

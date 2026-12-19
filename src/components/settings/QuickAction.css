@@ -12,34 +12,23 @@
     box-sizing: border-box;
     min-height: 40px;
     padding: 8px 12px;
-    border: 1px solid var(--rc-border, var(--border-subtle));
-    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm, 8px);
     background: var(--card-background-default);
     color: var(--text-default);
     font-family: var(--font-primary);
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
-    transition:
-        background-color 0.13s ease,
-        border-color 0.13s ease,
-        transform 0.13s ease,
-        box-shadow 0.13s ease;
+    transition: background-color 0.1s ease-out;
 }
 
 .vc-settings-quickActions-pill:hover {
-    background: rgba(var(--rc-accent-rgb, 122, 75, 224), 0.12);
-    border-color: rgba(var(--rc-accent-rgb, 122, 75, 224), 0.45);
-    transform: translateY(-1px);
-    box-shadow: 0 8px 18px -12px rgba(var(--rc-accent-rgb, 122, 75, 224), 0.8);
-}
-
-.vc-settings-quickActions-pill:hover .vc-settings-quickActions-img {
-    color: var(--rc-accent, var(--interactive-icon-default));
+    background: var(--background-mod-normal);
 }
 
 .vc-settings-quickActions-pill:focus-visible {
-    outline: 2px solid var(--rc-accent, var(--border-focus));
+    outline: 2px solid var(--border-focus);
     outline-offset: 2px;
 }
 
