@@ -56,7 +56,8 @@ type DiscordInstall struct {
 
 	// Discord's new desktop app, see phoenix.go
 	phoenixVersion  string
-	phoenixDefault  bool // Discord itself opens the new app
+	phoenixRustCord string // version of RustCord set up for it, "" if none
+	phoenixDefault  bool   // Discord itself opens the new app
 	phoenixAccepted bool
 	phoenixSkipped  bool
 

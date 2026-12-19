@@ -161,12 +161,12 @@ func (di *DiscordInstall) canUsePhoenix() bool {
 }
 
 func (di *DiscordInstall) phoenixInstalled() bool {
-	return di.phoenixVersion != "" && InstalledPhoenixVersion() != ""
+	return di.phoenixRustCord != ""
 }
 
 func (di *DiscordInstall) phoenixOutdated() bool {
 	return di.canUsePhoenix() && di.phoenixInstalled() &&
-		compareVersions(LatestPhoenix.Version, InstalledPhoenixVersion()) > 0
+		compareVersions(LatestPhoenix.Version, di.phoenixRustCord) > 0
 }
 
 func (di *DiscordInstall) needsPhoenixConsent() bool {
@@ -188,6 +188,7 @@ func (di *DiscordInstall) patch() error {
 		if err := installPhoenix(); err != nil {
 			return fmt.Errorf("RustCord couldn't be added to the new Discord app: %w", err)
 		}
+		di.phoenixRustCord = InstalledPhoenixVersion()
 	}
 	return nil
 }
@@ -204,6 +205,7 @@ func (di *DiscordInstall) unpatch() error {
 		if err := uninstallPhoenix(); err != nil {
 			return fmt.Errorf("RustCord couldn't be removed from the new Discord app: %w", err)
 		}
+		di.phoenixRustCord = ""
 	}
 	return nil
 }

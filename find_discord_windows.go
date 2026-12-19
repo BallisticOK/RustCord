@@ -55,9 +55,11 @@ func ParseDiscord(p, branch string) *DiscordInstall {
 		branch = GetBranch(p)
 	}
 
-	phoenixVersion := ""
+	phoenixVersion, phoenixRustCord := "", ""
 	if branch == "stable" && phoenixSupported() { // RustCord for the new app only knows stable Discord
-		phoenixVersion = findPhoenix(p)
+		if phoenixVersion = findPhoenix(p); phoenixVersion != "" {
+			phoenixRustCord = InstalledPhoenixVersion()
+		}
 	}
 
 	if resourcesPath == "" && phoenixVersion == "" {
@@ -71,8 +73,9 @@ func ParseDiscord(p, branch string) *DiscordInstall {
 		isPatched:     isPatched,
 		isFlatpak:     false,
 
-		phoenixVersion: phoenixVersion,
-		phoenixDefault: phoenixVersion != "" && opensPhoenix(p),
+		phoenixVersion:  phoenixVersion,
+		phoenixRustCord: phoenixRustCord,
+		phoenixDefault:  phoenixVersion != "" && opensPhoenix(p),
 	}
 }
 

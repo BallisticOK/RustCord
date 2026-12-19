@@ -267,7 +267,7 @@ func askAboutPhoenix(di *DiscordInstall, accepted bool) {
 		di.phoenixSkipped = true
 		return
 	}
-	fmt.Println("\n" + PhoenixTerms + "\n")
+	fmt.Printf("\n%s\n\n", PhoenixTerms)
 	_, choice, err := runSelect("Add RustCord to the new Discord app?", []string{"Yes", "No"}, false, true, false)
 	handlePromptError(err)
 	di.phoenixAccepted = choice == "Yes"
