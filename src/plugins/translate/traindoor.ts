@@ -27,7 +27,6 @@
 
 import { showToast } from "@webpack/common";
 
-import { settings } from "./settings";
 import { TRAINDOOR_SUBSET } from "./traindoorData";
 
 const FULL_DICT_URL = "https://cachenetworks.github.io/TrainDoor/dictionary.json";
@@ -118,11 +117,10 @@ function encodeSentence(words: string[], dict: Record<string, string>): string {
 }
 
 export async function encodeTrainDoor(text: string): Promise<string> {
-    let dict = TRAINDOOR_SUBSET;
-    if (settings.store.fullTrainDoorDictionary) {
-        const full = await loadFullDict();
-        if (full) dict = full;
-    }
+    // Prefer the full public dictionary (downloaded once, cached) so most words
+    // actually translate; fall back to the bundled subset if it can't be fetched.
+    const full = await loadFullDict();
+    const dict = full ?? TRAINDOOR_SUBSET;
 
     // split into sentences on . ! ? then into cleaned words
     const sentences = text

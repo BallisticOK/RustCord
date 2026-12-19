@@ -80,15 +80,11 @@ export const settings = definePluginSettings({
         description: "Show a tooltip on the chat bar button when a message is auto-translated",
         default: true
     },
-    enableFunLanguages: {
-        type: OptionType.BOOLEAN,
-        description: "Add novelty \"fun\" languages (UwU, Mocking SpongeBob, Morse, Minecraft's enchanting table, TrainDoor and more) to the language list. These convert text on your device — nothing is sent anywhere.",
-        default: false
-    },
-    fullTrainDoorDictionary: {
-        type: OptionType.BOOLEAN,
-        description: "TrainDoor fun language: download the full word dictionary for complete coverage. This fetches one public file (cachenetworks.github.io/TrainDoor) once — your message text is never sent, translation happens on your device.",
-        default: false
+    funMode: {
+        type: OptionType.STRING,
+        description: "Fun mode: turn every message you send into a novelty language (UwU, Morse, enchanting table, TrainDoor…). Converts on your device before sending; set to \"off\" to stop.",
+        default: "off",
+        hidden: true
     },
     manageTranslateSettings: {
         type: OptionType.COMPONENT,
@@ -104,9 +100,6 @@ export const settings = definePluginSettings({
     },
     kagiSession: {
         hidden() { return this.store.service !== "kagi"; }
-    },
-    fullTrainDoorDictionary: {
-        hidden() { return !this.store.enableFunLanguages; }
     }
 }).withPrivateSettings<{
     dismissedAutoTranslateAlert?: boolean;

@@ -24,6 +24,7 @@ import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import { Menu } from "@webpack/common";
 
+import { transformFun } from "./funLanguages";
 import { settings } from "./settings";
 import { setShouldShowTranslateEnabledTooltip, TranslateChatBarIcon, TranslateIcon } from "./TranslateIcon";
 import { handleTranslate, TranslationAccessory } from "./TranslationAccessory";
@@ -102,8 +103,16 @@ export default definePlugin({
     },
 
     async onBeforeMessageSend(_, message) {
-        if (!settings.store.autoTranslate) return;
         if (!message.content) return;
+
+        // Fun mode: convert locally, no network, independent of Auto Translate.
+        const { funMode } = settings.store;
+        if (funMode && funMode !== "off") {
+            message.content = await transformFun(funMode, message.content);
+            return;
+        }
+
+        if (!settings.store.autoTranslate) return;
 
         setShouldShowTranslateEnabledTooltip?.(true);
         clearTimeout(tooltipTimeout);

@@ -20,41 +20,32 @@ import { FormSwitch } from "@components/FormSwitch";
 import { RenderModalProps } from "@rustcord/discord-types";
 import { Modal, openModal, SearchableSelect, TextInput, useEffect, useMemo, useState } from "@webpack/common";
 
-import { FunLanguages, isFunLanguage } from "./funLanguages";
+import { FUN_MODE_OPTIONS, funLabel, transformFun } from "./funLanguages";
 import { settings } from "./settings";
-import { cl, getLanguages, translate } from "./utils";
+import { cl, getLanguages } from "./utils";
 
 type LangKey = "receivedInput" | "receivedOutput" | "sentInput" | "sentOutput";
 
-function buildOptions(includeAuto: boolean, includeFun: boolean, funOn: boolean) {
-    const options: { value: string; label: string; }[] =
-        Object.entries(getLanguages()).map(([value, label]) => ({ value, label }));
-    if (!includeAuto) options.shift(); // drop "Detect language"
-    if (includeFun && funOn)
-        options.push(...Object.entries(FunLanguages).map(([value, label]) => ({ value, label })));
-    return options;
-}
-
-function LangPicker({ settingsKey, includeAuto, includeFun }: { settingsKey: LangKey; includeAuto: boolean; includeFun: boolean; }) {
-    const store = settings.use([settingsKey, "enableFunLanguages", "service"]);
+function LangPicker({ settingsKey, includeAuto }: { settingsKey: LangKey; includeAuto: boolean; }) {
+    const store = settings.use([settingsKey, "service"]);
     const current = store[settingsKey];
 
-    const options = useMemo(
-        () => buildOptions(includeAuto, includeFun, store.enableFunLanguages),
-        [includeAuto, includeFun, store.enableFunLanguages, store.service]
-    );
+    const options = useMemo(() => {
+        const opts: { value: string; label: string; }[] =
+            Object.entries(getLanguages()).map(([value, label]) => ({ value, label }));
+        if (!includeAuto) opts.shift(); // drop "Detect language"
+        return opts;
+    }, [includeAuto, store.service]);
 
     return (
-        <div className={cl("field")}>
-            <SearchableSelect
-                options={options}
-                value={options.find(o => o.value === current)?.value}
-                placeholder="Select…"
-                maxVisibleItems={6}
-                closeOnSelect={true}
-                onChange={(v: string) => settings.store[settingsKey] = v}
-            />
-        </div>
+        <SearchableSelect
+            options={options}
+            value={options.find(o => o.value === current)?.value}
+            placeholder="Select…"
+            maxVisibleItems={6}
+            closeOnSelect={true}
+            onChange={(v: string) => settings.store[settingsKey] = v}
+        />
     );
 }
 
@@ -64,9 +55,9 @@ function SwapButton({ kind }: { kind: "received" | "sent"; }) {
     const swap = () => {
         const input = settings.store[`${kind}Input`];
         const output = settings.store[`${kind}Output`];
-        // "Detect language" / fun codes can't be a source, so fall back sensibly
-        settings.store[`${kind}Input`] = (output === "auto" || isFunLanguage(output)) ? "auto" : output;
-        settings.store[`${kind}Output`] = (input === "auto" || isFunLanguage(input)) ? (output === "auto" ? "en" : output) : input;
+        // "Detect language" can't be a target, so keep the target real on swap
+        settings.store[`${kind}Input`] = output;
+        settings.store[`${kind}Output`] = input === "auto" ? output : input;
     };
 
     return (
@@ -88,66 +79,82 @@ function DirectionCard({ emoji, title, kind }: { emoji: string; title: string; k
             <div className={cl("langrow")}>
                 <div className={cl("field-wrap")}>
                     <span className={cl("field-label")}>From</span>
-                    <LangPicker settingsKey={`${kind}Input`} includeAuto includeFun={false} />
+                    <LangPicker settingsKey={`${kind}Input`} includeAuto />
                 </div>
                 <SwapButton kind={kind} />
                 <div className={cl("field-wrap")}>
                     <span className={cl("field-label")}>To</span>
-                    <LangPicker settingsKey={`${kind}Output`} includeAuto={false} includeFun />
+                    <LangPicker settingsKey={`${kind}Output`} includeAuto={false} />
                 </div>
             </div>
         </div>
     );
 }
 
-function LivePreview() {
-    const { sentInput, sentOutput, service, enableFunLanguages } = settings.use(["sentInput", "sentOutput", "service", "enableFunLanguages"]);
-    const [sample, setSample] = useState("Hello there! :)");
-    const [preview, setPreview] = useState("");
+function FunModeSection() {
+    const { funMode } = settings.use(["funMode"]);
+    const [sample, setSample] = useState("hello friend, how are you?");
+    const [out, setOut] = useState("");
     const [busy, setBusy] = useState(false);
+
+    const active = funMode !== "off";
 
     useEffect(() => {
         let cancelled = false;
-        if (!sample.trim()) { setPreview(""); return; }
+        if (!active || !sample.trim()) { setOut(""); return; }
         setBusy(true);
-        const timer = setTimeout(async () => {
+        (async () => {
             try {
-                const res = await translate("sent", sample);
-                if (!cancelled) setPreview(res.text);
+                const r = await transformFun(funMode, sample);
+                if (!cancelled) setOut(r);
             } catch {
-                if (!cancelled) setPreview("");
+                if (!cancelled) setOut("");
             } finally {
                 if (!cancelled) setBusy(false);
             }
-        }, 550);
-        return () => { cancelled = true; clearTimeout(timer); };
-    }, [sample, sentInput, sentOutput, service, enableFunLanguages]);
+        })();
+        return () => { cancelled = true; };
+    }, [funMode, sample, active]);
 
     return (
-        <div className={cl("card")}>
+        <div className={cl("card", { "fun-active": active })}>
             <div className={cl("card-head")}>
-                <span className={cl("card-emoji")}>✨</span>Live preview
-                <span className={cl("preview-note")}>uses your “To” language</span>
+                <span className={cl("card-emoji")}>🎉</span>Fun mode
+                {active && <span className={cl("fun-badge")}>ON · {funLabel(funMode)}</span>}
             </div>
-            <TextInput value={sample} onChange={setSample} placeholder="Type something to preview…" />
-            <div className={cl("preview-arrow")}>↓</div>
-            <div className={cl("preview-out", { "preview-busy": busy })}>
-                {busy ? "translating…" : (preview || "…")}
-            </div>
+            <span className={cl("field-label")}>Turn every message you send into…</span>
+            <SearchableSelect
+                options={FUN_MODE_OPTIONS}
+                value={FUN_MODE_OPTIONS.find(o => o.value === funMode)?.value}
+                placeholder="✨ Off (send normally)"
+                maxVisibleItems={8}
+                closeOnSelect={true}
+                onChange={(v: string) => settings.store.funMode = v}
+            />
+            {active && (
+                <>
+                    <TextInput value={sample} onChange={setSample} placeholder="Type to preview…" />
+                    <div className={cl("preview-arrow")}>↓</div>
+                    <div className={cl("preview-out", { "preview-busy": busy })}>{busy ? "…" : (out || "…")}</div>
+                    <div className={cl("fun-hint")}>Everything you send becomes this until you set Fun mode back to Off.</div>
+                </>
+            )}
         </div>
     );
 }
 
 function TranslateModal({ rootProps }: { rootProps: RenderModalProps; }) {
-    const { autoTranslate, enableFunLanguages, fullTrainDoorDictionary } = settings.use(["autoTranslate", "enableFunLanguages", "fullTrainDoorDictionary"]);
+    const { autoTranslate } = settings.use(["autoTranslate"]);
 
     return (
         <Modal {...rootProps} title="Translate">
             <div className={cl("modal")}>
+                <FunModeSection />
+
+                <div className={cl("divider-label")}>Real translation</div>
+
                 <DirectionCard emoji="✈️" title="Your messages" kind="sent" />
                 <DirectionCard emoji="📥" title="Incoming messages" kind="received" />
-
-                <LivePreview />
 
                 <div className={cl("card")}>
                     <FormSwitch
@@ -157,22 +164,6 @@ function TranslateModal({ rootProps }: { rootProps: RenderModalProps; }) {
                         onChange={v => settings.store.autoTranslate = v}
                         hideBorder
                     />
-                    <FormSwitch
-                        title="🎉 Fun languages"
-                        description="Add novelty languages (UwU, Morse, enchanting table, TrainDoor…) to the “To” lists. All on-device."
-                        value={enableFunLanguages}
-                        onChange={v => settings.store.enableFunLanguages = v}
-                        hideBorder
-                    />
-                    {enableFunLanguages && (
-                        <FormSwitch
-                            title="🚆 Full TrainDoor dictionary"
-                            description={settings.def.fullTrainDoorDictionary.description}
-                            value={fullTrainDoorDictionary}
-                            onChange={v => settings.store.fullTrainDoorDictionary = v}
-                            hideBorder
-                        />
-                    )}
                 </div>
             </div>
         </Modal>

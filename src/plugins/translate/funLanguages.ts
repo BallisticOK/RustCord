@@ -24,9 +24,6 @@
 
 import { encodeTrainDoor } from "./traindoor";
 
-/** Fun-language codes are prefixed so they can't collide with real ISO codes. */
-export const FUN_PREFIX = "fun:";
-
 export interface FunLanguage {
     /** id without the prefix */
     id: string;
@@ -209,25 +206,20 @@ export const FUN_LANGUAGES: FunLanguage[] = [
 
 const BY_ID = new Map(FUN_LANGUAGES.map(l => [l.id, l]));
 
-/** Whether a stored language code refers to a fun language. */
-export function isFunLanguage(code: string): boolean {
-    return typeof code === "string" && code.startsWith(FUN_PREFIX);
+/** Dropdown options for Fun mode: "Off" plus every fun language. */
+export const FUN_MODE_OPTIONS: { label: string; value: string; }[] = [
+    { label: "✨ Off (send normally)", value: "off" },
+    ...FUN_LANGUAGES.map(l => ({ label: `${l.emoji}  ${l.label}`, value: l.id }))
+];
+
+/** Short label for a fun id, e.g. "uwu" -> "UwU". */
+export function funLabel(id: string): string {
+    return BY_ID.get(id)?.label ?? "Fun";
 }
 
-/** code -> label map (with the fun prefix), for adding to the language list. */
-export const FunLanguages: Record<string, string> = Object.fromEntries(
-    FUN_LANGUAGES.map(l => [FUN_PREFIX + l.id, `${l.emoji}  ${l.label}`])
-);
-
-/** Human label for a fun code, e.g. "fun:uwu" -> "UwU". */
-export function funLabel(code: string): string {
-    const lang = BY_ID.get(code.slice(FUN_PREFIX.length));
-    return lang ? lang.label : "Fun";
-}
-
-/** Apply a fun language to text. `code` includes the fun prefix. */
-export async function applyFunLanguage(code: string, text: string): Promise<string> {
-    const lang = BY_ID.get(code.slice(FUN_PREFIX.length));
+/** Transform text with a fun language by its id. "off"/unknown returns text unchanged. */
+export async function transformFun(id: string, text: string): Promise<string> {
+    const lang = BY_ID.get(id);
     if (!lang) return text;
     return await lang.transform(text);
 }

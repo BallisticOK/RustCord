@@ -21,7 +21,6 @@ import { onlyOnce } from "@utils/onlyOnce";
 import { PluginNative } from "@utils/types";
 import { showToast } from "@webpack/common";
 
-import { applyFunLanguage, funLabel, isFunLanguage } from "./funLanguages";
 import { DeeplLanguages, deeplLanguageToGoogleLanguage, GoogleLanguages, KagiLanguages } from "./languages";
 import { resetLanguageDefaults, settings } from "./settings";
 
@@ -68,16 +67,6 @@ export const getLanguages = () => {
 };
 
 export async function translate(kind: "received" | "sent", text: string): Promise<TranslationValue> {
-    const outputLang = settings.store[`${kind}Output`];
-    if (settings.store.enableFunLanguages && isFunLanguage(outputLang)) {
-        try {
-            return { sourceLanguage: funLabel(outputLang), text: await applyFunLanguage(outputLang, text) };
-        } catch (e) {
-            showToast({ text: "Couldn't convert that into the fun language.", variant: "critical" });
-            throw e instanceof Error ? e : new Error(String(e));
-        }
-    }
-
     const translate = IS_WEB ? googleTranslate : (() => {
         switch (settings.store.service) {
             case "google":
