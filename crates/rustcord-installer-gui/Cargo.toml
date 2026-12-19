@@ -59,8 +59,8 @@ workspace = true
 [package.metadata.packager]
 product-name = "RustCord"
 identifier = "dev.rustcord.installer"
-publisher = "Cheterin Group"
-copyright = "Copyright (C) 2026 Cheterin Group. GPL-3.0-or-later."
+publisher = "RustCord"
+copyright = "Copyright (C) 2026 RustCord and PhoeCord contributors. GPL-3.0-or-later."
 category = "Utility"
 description = "Native mod loader for Discord: install, repair and remove RustCord and its plugins"
 homepage = "https://github.com/BallisticOK/RustCord"

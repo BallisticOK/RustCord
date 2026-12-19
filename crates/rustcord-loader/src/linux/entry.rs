@@ -237,6 +237,9 @@ fn analyze(log: &Logger, launched: Option<&Launched>) -> Option<Report> {
 
 /// Whether `[phoenix] access_gate` is on (the default when there is no readable config).
 fn access_gate_enabled() -> bool {
+    if !rustcord_transport::config::EARLY_ACCESS_BYPASS {
+        return false;
+    }
     use rustcord_transport::config::{Config, Paths};
     let paths = Paths::resolve();
     if !paths.config.is_file() {

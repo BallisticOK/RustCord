@@ -38,7 +38,7 @@ Releases are not code-signed (the binaries have no publisher certificate), so yo
 ## 7. Where to report
 
 - Any problem, bug or question: [GitHub Issues](https://github.com/BallisticOK/RustCord/issues).
-- A leak of personal data or secrets, or a vulnerability: **privately** to `nandak070` on Discord, as described in [`SECURITY.md`](SECURITY.md). Never in a public issue.
+- A leak of personal data or secrets, or a vulnerability: **privately**, with "Report a vulnerability" on the repository's Security page. Never in a public issue.
 
 ## 8. Changes
 

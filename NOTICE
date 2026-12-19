@@ -1,3 +1,13 @@
+RustCord for Discord's Rust app
+Copyright (C) 2026 BallisticOK and RustCord contributors
+
+This is a modified version of PhoeCord (https://github.com/Nanda070/phoecord), changed since
+December 2026 and not made or endorsed by its authors. It is free software under the same licence,
+the GNU General Public License, version 3 or later. PhoeCord's own notice follows unchanged; where
+it names crates/phoecord-*, the folder here is crates/rustcord-*.
+
+--------------------------------------------------------------------------------
+
 PhoeCord
 Copyright (C) 2026 Cheterin Group
 

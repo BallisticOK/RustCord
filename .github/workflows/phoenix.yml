@@ -1,0 +1,160 @@
+name: Phoenix
+
+# Checks and builds RustCord for Discord's Rust app. A push to `phoenix` also publishes it.
+on:
+  push:
+    branches: [phoenix, "phoenix-*"]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phoenix-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/phoenix' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  VERSION: 1.4.${{ github.run_number }}
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all --check
+      - run: python3 -I scripts/check_i18n.py
+
+  clippy:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: wasm32-wasip2
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          # The plugin sandbox tests build a small guest plugin.
+          targets: wasm32-wasip2
+      - uses: Swatinem/rust-cache@v2
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev
+      - run: cargo test --workspace --locked --no-fail-fast
+
+  package:
+    name: package (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, formats: nsis }
+          - { os: ubuntu-22.04, formats: deb }
+          - { os: macos-latest, formats: app dmg }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Set the version
+        run: |
+          py=$(command -v python3 || command -v python)
+          "$py" rustcord/set-version.py "$VERSION"
+      - name: Packaging tools
+        run: |
+          cargo install cargo-packager --locked --version 0.11.8
+          if [ "$RUNNER_OS" = Linux ]; then
+            cargo install cargo-generate-rpm --locked --version 0.21.1
+            sudo apt-get update && sudo apt-get install -y libasound2-dev
+          fi
+      - name: Build
+        working-directory: crates/rustcord-installer-gui
+        run: |
+          args=()
+          for f in ${{ matrix.formats }}; do args+=(-f "$f"); done
+          cargo packager --release "${args[@]}"
+      - if: runner.os == 'Linux'
+        run: cargo generate-rpm -p crates/rustcord-installer-gui -o target/packages/
+      - name: The loader is inside the setup
+        if: runner.os == 'Windows'
+        run: 7z l target/packages/*-setup.exe | grep -E 'loader[\/]version\.dll'
+      - name: Sign the Mac app (ad hoc)
+        if: runner.os == 'macOS'
+        run: bash scripts/package/sign-macos.sh target/packages
+      - run: bash scripts/package/name-files.sh target/packages
+      - name: The Linux package installs
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y ./target/packages/RustCord_*_amd64.deb
+          rustcord --version
+          test -f /usr/lib/rustcord-installer/librustcord_loader.so
+      - uses: actions/upload-artifact@v7
+        with:
+          name: phoenix-${{ matrix.os }}
+          path: |
+            target/packages/*.exe
+            target/packages/*.dmg
+            target/packages/*.deb
+            target/packages/*.rpm
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    if: github.ref == 'refs/heads/phoenix'
+    needs: [lint, clippy, test, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: phoenix-*
+          path: files
+          merge-multiple: true
+      - name: Checksums
+        run: cd files && sha256sum RustCord_* | tee ../SHA256SUMS && mv ../SHA256SUMS .
+      - name: Release
+        run: |
+          cat > notes.md <<'NOTE'
+          RustCord for Discord's new Rust app (Phoenix). This is a beta.
+
+          The easiest way to get it is the normal RustCord installer, which picks the right version for your Discord: https://rustcord.site/download
+
+          Based on [PhoeCord](https://github.com/Nanda070/phoecord).
+          NOTE
+          # Never "latest": the installer's own updater looks there.
+          gh release create "phoenix-v$VERSION" files/* --target "$GITHUB_SHA" --latest=false --prerelease \
+            --title "RustCord for the new Discord $VERSION (beta)" --notes-file notes.md
+          # One fixed address for the newest build, which the RustCord installer downloads from.
+          # Files have the version in their name, so the list is replaced last and old files go after it.
+          gh release view phoenix >/dev/null 2>&1 || gh release create phoenix --target "$GITHUB_SHA" --latest=false --prerelease \
+            --title "RustCord for the new Discord: newest build (beta)" --notes-file notes.md
+          gh release upload phoenix files/RustCord_* --clobber
+          gh release upload phoenix files/SHA256SUMS --clobber
+          gh release view phoenix --json assets --jq '.assets[].name' | while read -r f; do
+            [ -e "files/$f" ] || gh release delete-asset phoenix "$f" --yes
+          done

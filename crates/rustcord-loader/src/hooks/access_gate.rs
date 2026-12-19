@@ -143,6 +143,10 @@ mod imp {
         // live report (boggymc, 2026-12-12) showed that account blocked on exactly that build, so
         // the assumption was wrong: the gate is per-account on Discord's side, not tied to which
         // folder the exe runs from. The hook now always installs.
+        if !rustcord_transport::config::EARLY_ACCESS_BYPASS {
+            let _ = STATUS.set("left as Discord set it".into());
+            return;
+        }
         let started = Instant::now();
         let line = match std::panic::catch_unwind(try_install) {
             Ok(Ok(rva)) => {

@@ -1026,7 +1026,7 @@ overlay-more =
         [few] Jeszcze { $count } powiadomienia
        *[many] Jeszcze { $count } powiadomień
     }
-overlay-notice-title = PhoeCord
+overlay-notice-title = RustCord
 overlay-notice-features-off =
     { $count ->
         [one] Na tej kompilacji Discorda wyłączona jest { $count } funkcja.

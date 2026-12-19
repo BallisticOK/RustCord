@@ -169,6 +169,10 @@ pub enum GateOnly {
     Off,
 }
 
+/// RustCord never gets an account past Discord's early access. PhoeCord's hook for that stays in
+/// the code, so its updates keep merging, but nothing can turn it on.
+pub const EARLY_ACCESS_BYPASS: bool = false;
+
 impl Default for Phoenix {
     fn default() -> Self {
         Phoenix {

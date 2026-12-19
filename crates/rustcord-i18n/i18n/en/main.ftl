@@ -502,7 +502,7 @@ gui-logs-collect = Collect logs
 gui-logs-done = { $name } is in Downloads. Send it to whoever is fixing the problem.
 gui-logs-failed = Could not collect the logs: { $why }
 gui-settings-gate-only = Gate-only start
-gui-settings-gate-only-hint = Starts Discord Phoenix with only the access-screen bypass: no plugins, no other RustCord hooks. Automatic does this on a Discord build RustCord has not been checked on yet, so a new build always opens.
+gui-settings-gate-only-hint = Starts Discord without any plugins or other RustCord changes. Automatic does this on a Discord version RustCord has not been checked on.
 gui-settings-gate-only-auto = Automatic
 gui-settings-gate-only-on = Always
 gui-settings-gate-only-off = Never
@@ -933,12 +933,12 @@ cli-phoenix-newest-gate-only = Discord Phoenix: build { $version } did not pass 
 cli-phoenix-development = Discord Phoenix Development is not supported any more: RustCord now follows Stable. Sign in once there; the Development build and its data stay on this PC
 cli-phoenix-build = Discord Phoenix: starting build { $version }, kept beside the installed one
 cli-phoenix-build-missing = Discord Phoenix: build { $version } is not kept beside the installed one (any more); following the release
-cli-arg-gate-only = Start Discord Phoenix with the access gate's bypass only: no other hook, no plugins, no proxy (also chosen by itself on a Discord build RustCord has no signature table for)
+cli-arg-gate-only = Start Discord without any plugins or other RustCord changes (also chosen by itself on a Discord version RustCord has not been checked on)
 cli-arg-full = Start Discord Phoenix with every hook, even on a Discord build RustCord has no signature table for
 cli-phoenix-data-restored = Discord Phoenix: put back { $files } that a Discord 2.0.x build had moved to %APPDATA%\DiscordPhoenix, so this build starts signed in
 cli-phoenix-data-restore-failed = Discord Phoenix: could not put back the account files a Discord 2.0.x build moved ({ $why }); this build may start signed out
-cli-phoenix-gate-only = Discord Phoenix: gate-only, the access gate's bypass and nothing else
-cli-phoenix-gate-only-unchecked = Discord Phoenix: build { $version } has no RustCord signature table yet, so it starts gate-only (the access gate's bypass, no plugins). Run with --full to try every hook anyway
+cli-phoenix-gate-only = Discord Phoenix: starting without any RustCord changes
+cli-phoenix-gate-only-unchecked = Discord Phoenix: build { $version } has no RustCord signature table yet, so it starts without plugins. Run with --full to try every hook anyway
 cli-phoenix-in-process = Discord Phoenix: in-process, no proxy ({ $why })
 cli-phoenix-proxy = Discord Phoenix: through the RustCord proxy ({ $why })
 cli-phoenix-missing = ; not found: { $list }
@@ -1043,7 +1043,7 @@ overlay-more =
         [one] { $count } more notification
        *[other] { $count } more notifications
     }
-overlay-notice-title = PhoeCord
+overlay-notice-title = RustCord
 overlay-notice-features-off =
     { $count ->
         [one] { $count } feature is off on this Discord build.

@@ -14,7 +14,7 @@ fn main() {
         .set("FileDescription", "RustCord")
         .set(
             "LegalCopyright",
-            "Copyright (C) 2026 Cheterin Group. GPL-3.0-or-later.",
+            "Copyright (C) 2026 RustCord and PhoeCord contributors. GPL-3.0-or-later.",
         );
     res.compile().expect("embedding the Windows icon resource");
 }

@@ -8,10 +8,19 @@
 //! `docs/PLUGINS.md` to "Archived" (the site's list is read from the other tables).
 
 /// `(plugin id, why)`.
-pub const ARCHIVED: &[(&str, &str)] = &[(
-    "custom_rpc",
-    "archived by the owner, 2026-12-13: kept for later, not shipped now",
-)];
+pub const ARCHIVED: &[(&str, &str)] = &[
+    (
+        "custom_rpc",
+        "archived by the owner, 2026-12-13: kept for later, not shipped now",
+    ),
+    // RustCord doesn't unlock Discord's paid features or fake activity for rewards.
+    ("fake_nitro", "RustCord doesn't unlock Nitro features"),
+    (
+        "fake_profile_themes",
+        "RustCord doesn't unlock Nitro features",
+    ),
+    ("quest_master", "RustCord doesn't fake quest progress"),
+];
 
 /// Why the plugin `id` is archived, if it is.
 pub fn reason(id: &str) -> Option<&'static str> {

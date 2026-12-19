@@ -44,7 +44,7 @@ pub fn releases_url() -> String {
     let path = repo
         .strip_prefix("https://github.com/")
         .unwrap_or("BallisticOK/RustCord");
-    format!("https://api.github.com/repos/{path}/releases?per_page=20")
+    format!("https://api.github.com/repos/{path}/releases?per_page=100")
 }
 
 /// The repository's own pages (`https://github.com/<owner>/<repo>`), the fallback when the API
@@ -62,6 +62,12 @@ pub fn site_url() -> Option<String> {
         "https://github.com/BallisticOK/RustCord".to_string()
     })
 }
+
+/// Phoenix releases share their repository with RustCord's other parts, whose tags (`v1.0.7` is the
+/// installer, `devbuild` the Electron client) must never be taken for one of these.
+pub const TAG_PREFIX: &str = "phoenix-v";
+/// The release that always holds the newest signed files, for when the API list can't be read.
+pub const ROLLING_TAG: &str = "phoenix";
 
 /// The version of this build.
 pub fn current_version() -> Version {
@@ -136,15 +142,18 @@ struct ApiAsset {
 }
 
 /// The releases in a GitHub `releases` API answer that may be offered: no drafts, nothing marked
-/// prerelease, no tag with `-` (GOVERNANCE.md: such tags are prereleases), only `v<semver>` tags.
+/// prerelease, only `phoenix-v<semver>` tags without a prerelease part.
 pub fn parse_releases(json: &[u8]) -> Result<Vec<Release>> {
     let list: Vec<ApiRelease> =
         serde_json::from_slice(json).context("the release list is not what GitHub sends")?;
     Ok(list
         .into_iter()
-        .filter(|r| !r.draft && !r.prerelease && !r.tag_name.contains('-'))
+        .filter(|r| !r.draft && !r.prerelease)
         .filter_map(|r| {
-            let version = Version::parse(r.tag_name.strip_prefix('v')?).ok()?;
+            let version = Version::parse(r.tag_name.strip_prefix(TAG_PREFIX)?).ok()?;
+            if !version.pre.is_empty() {
+                return None;
+            }
             Some(Release {
                 version,
                 tag: r.tag_name,
@@ -675,7 +684,7 @@ impl<'a> Updater<'a> {
     /// signature (and that its comment is this version) before any file is used, as for the API.
     fn latest_from_site(&self, site: &str) -> Result<Release> {
         let sig = self.fetch.get(
-            &format!("{site}/releases/latest/download/{SUMS_SIG}"),
+            &format!("{site}/releases/download/{ROLLING_TAG}/{SUMS_SIG}"),
             SIG_LIMIT,
         )?;
         let sig = std::str::from_utf8(&sig).map_err(|_| Refused::BadSignature)?;
@@ -686,7 +695,7 @@ impl<'a> Updater<'a> {
             .filter(|v| !v.contains('-'))
             .and_then(|v| Version::parse(v).ok())
             .ok_or_else(|| Refused::WrongRelease(comment.to_string()))?;
-        let tag = format!("v{version}");
+        let tag = format!("{TAG_PREFIX}{version}");
         let file = |name: &str| Asset {
             name: name.to_string(),
             url: format!("{site}/releases/download/{tag}/{name}"),
@@ -1171,7 +1180,7 @@ mod tests {
 
     fn release(tag: &str, draft: bool, pre: bool, assets: &[&str]) -> serde_json::Value {
         serde_json::json!({
-            "tag_name": tag,
+            "tag_name": format!("phoenix-{tag}"),
             "draft": draft,
             "prerelease": pre,
             "html_url": format!("https://example.test/releases/{tag}"),
@@ -1429,10 +1438,10 @@ mod tests {
         let sig = key.sign(sums.as_bytes(), comment);
         let mut f = FakeFetch::default();
         f.bodies.insert(
-            format!("{SITE}/releases/latest/download/{SUMS_SIG}"),
+            format!("{SITE}/releases/download/{ROLLING_TAG}/{SUMS_SIG}"),
             sig.clone(),
         );
-        let dl = format!("{SITE}/releases/download/v0.6.0");
+        let dl = format!("{SITE}/releases/download/phoenix-v0.6.0");
         f.bodies.insert(format!("{dl}/{SUMS}"), sums.into_bytes());
         f.bodies.insert(format!("{dl}/{SUMS_SIG}"), sig);
         f.bodies.insert(format!("{dl}/{name}"), b"setup".to_vec());
@@ -1449,7 +1458,7 @@ mod tests {
             Checked::Ready(p) => {
                 assert_eq!(p.version, "0.6.0");
                 assert_eq!(p.file, "RustCord_0.6.0_x64-setup.exe");
-                assert_eq!(p.page, format!("{SITE}/releases/tag/v0.6.0"));
+                assert_eq!(p.page, format!("{SITE}/releases/tag/phoenix-v0.6.0"));
             }
             other => panic!("expected a download, got {other:?}"),
         }
@@ -2058,7 +2067,7 @@ mod tests {
         if std::env::var_os("RUSTCORD_UPDATE_URL").is_none() {
             assert_eq!(
                 releases_url(),
-                "https://api.github.com/repos/BallisticOK/RustCord/releases?per_page=20"
+                "https://api.github.com/repos/BallisticOK/RustCord/releases?per_page=100"
             );
         }
         assert!(is_loopback_http("http://127.0.0.1:8080/x"));
