@@ -38,7 +38,8 @@ var LatestPhoenix PhoenixRelease
 var phoenixSetupName = regexp.MustCompile(`^RustCord_(\d+\.\d+\.\d+)_x64-setup\.exe$`)
 
 // PhoenixTerms is shown before RustCord is added to the new Discord for the first time.
-const PhoenixTerms = "Your Discord has the new desktop app. RustCord for it is still a beta.\n\n" +
+const PhoenixTerms = "Your Discord has the new desktop app. RustCord for it is experimental and not recommended\n" +
+	"for everyday use \u2014 try it on a spare account.\n\n" +
 	"RustCord makes a certificate on this computer so plugins can read your own Discord traffic.\n" +
 	"It never leaves your computer and only works for Discord's addresses.\n" +
 	"Windows will ask you to allow it. Choose Yes.\n\n" +
