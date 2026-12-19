@@ -140,19 +140,29 @@ jobs:
       - name: Release
         run: |
           cat > notes.md <<'NOTE'
-          RustCord for Discord's new Rust app (Phoenix). This is a beta.
+          # RustCord for Discord's new Rust app (Phoenix) — EXPERIMENTAL
 
-          The easiest way to get it is the normal RustCord installer, which picks the right version for your Discord: https://rustcord.site/download
+          **This is experimental and not recommended for everyday use.** It is an early build for
+          Discord's new native (Rust) app, and it has rough edges: on some Discord builds parts of
+          the interface are not hooked yet, and client mods carry a risk to your account. Use a
+          spare account, and only if you know what that means.
 
-          Based on [PhoeCord](https://github.com/Nanda070/phoecord).
+          If you want it anyway, the normal RustCord installer picks the right version for your
+          Discord and sets it up as opt-in: https://rustcord.site/download
+
+          **Help is welcome.** This is community work in the open — contributions, fixes and
+          signature updates are very welcome on the `phoenix` branch:
+          https://github.com/BallisticOK/RustCord/tree/phoenix
+
+          Based on [PhoeCord](https://github.com/Nanda070/phoecord) (GPL-3.0).
           NOTE
           # Never "latest": the installer's own updater looks there.
           gh release create "phoenix-v$VERSION" files/* --target "$GITHUB_SHA" --latest=false --prerelease \
-            --title "RustCord for the new Discord $VERSION (beta)" --notes-file notes.md
+            --title "RustCord for the new Discord $VERSION (experimental)" --notes-file notes.md
           # One fixed address for the newest build, which the RustCord installer downloads from.
           # Files have the version in their name, so the list is replaced last and old files go after it.
           gh release view phoenix >/dev/null 2>&1 || gh release create phoenix --target "$GITHUB_SHA" --latest=false --prerelease \
-            --title "RustCord for the new Discord: newest build (beta)" --notes-file notes.md
+            --title "RustCord for the new Discord: newest build (experimental)" --notes-file notes.md
           gh release upload phoenix files/RustCord_* --clobber
           gh release upload phoenix files/SHA256SUMS --clobber
           gh release view phoenix --json assets --jq '.assets[].name' | while read -r f; do
