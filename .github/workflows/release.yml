@@ -151,6 +151,7 @@ jobs:
       - name: Build
         shell: msys2 {0}
         run: |
+          go test -tags "static cli" ./...
           make GUI=1 VERSION=${{ env.VERSION }}
           make ARCH=386 VERSION=${{ env.VERSION }}
 

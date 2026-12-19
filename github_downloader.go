@@ -93,6 +93,13 @@ func FetchGithubRelease() {
 			GithubDoneChan <- GithubError == nil
 		}()
 
+		phoenixDone := make(chan struct{})
+		go func() {
+			defer close(phoenixDone)
+			fetchPhoenixRelease()
+		}()
+		defer func() { <-phoenixDone }()
+
 		data, err := GetGithubRelease(ReleaseUrl, ReleaseUrlFallback)
 		if err != nil {
 			GithubError = err

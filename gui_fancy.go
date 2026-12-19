@@ -186,6 +186,23 @@ type installPill struct {
 
 func installPills(d *DiscordInstall) []installPill {
 	var pills []installPill
+	if d.phoenixVersion != "" {
+		switch {
+		case d.phoenixInstalled():
+			pills = append(pills, installPill{"New app: RustCord", ThemeAccentGreen})
+		case d.canUsePhoenix():
+			pills = append(pills, installPill{"New app: not set up", ThemeAccentYellow})
+		default:
+			pills = append(pills, installPill{"New app: not supported yet", ThemeGrey1})
+		}
+		if !d.hasElectron() {
+			return pills
+		}
+		mod := d.InstalledMod()
+		old := installPill{"Old app: " + Ternary(mod == "", "not modded", mod), Ternary(mod == ModRustCord, ThemeAccentGreen, ThemeGrey1)}
+		// The app that opens comes first
+		return Ternary(d.phoenixDefault, append(pills, old), append([]installPill{old}, pills...))
+	}
 	switch d.InstalledMod() {
 	case ModRustCord:
 		pills = append(pills, installPill{"RustCord installed", ThemeAccentGreen})
@@ -324,6 +341,14 @@ func renderInstallCards() g.Widget {
 func primaryActionLabel(d *DiscordInstall) (label, tip string) {
 	if d == nil {
 		return "Install RustCord", "Patch the selected Discord install with RustCord"
+	}
+	switch {
+	case d.canUsePhoenix() && !d.phoenixInstalled() && (!d.hasElectron() || d.InstalledMod() == ModRustCord):
+		return "Add RustCord to the new Discord", "This Discord has the new app, and RustCord isn't set up for it yet"
+	case d.phoenixOutdated():
+		return "Update RustCord", "Download the newest RustCord and reinstall it"
+	case !d.hasElectron() && d.phoenixInstalled():
+		return "Reinstall RustCord", "RustCord is already installed here. Reinstall it anyway"
 	}
 	switch d.InstalledMod() {
 	case ModRustCord:

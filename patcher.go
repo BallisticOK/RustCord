@@ -48,11 +48,17 @@ func init() {
 type DiscordInstall struct {
 	path          string // the base path
 	branch        string // canary / stable / ...
-	resourcesPath string // app-{VERSION}/resources
+	resourcesPath string // app-{VERSION}/resources, empty when only the new app is there
 	isPatched     bool
 	isFlatpak     bool
 	isOpenAsar    *bool
 	relaunchInfo  *RunningDiscord
+
+	// Discord's new desktop app, see phoenix.go
+	phoenixVersion  string
+	phoenixDefault  bool // Discord itself opens the new app
+	phoenixAccepted bool
+	phoenixSkipped  bool
 
 	// Cached result of InstalledMod, valid while modCheckedFor matches isPatched
 	mod           string
@@ -96,7 +102,7 @@ func patchAppAsar(dir string) (err error) {
 	return nil
 }
 
-func (di *DiscordInstall) patch() error {
+func (di *DiscordInstall) patchElectron() error {
 	Log.Info("Patching " + di.path + "...")
 	if LatestHash != InstalledHash {
 		if err := InstallLatestBuilds(); err != nil {
@@ -108,7 +114,7 @@ func (di *DiscordInstall) patch() error {
 
 	if di.isPatched {
 		Log.Info(di.path, "is already patched. Unpatching first...")
-		if err := di.unpatch(); err != nil {
+		if err := di.unpatchElectron(); err != nil {
 			if errors.Is(err, os.ErrPermission) {
 				return err
 			}
@@ -207,7 +213,7 @@ func unpatchAppAsar(dir string) (errOut error) {
 	return
 }
 
-func (di *DiscordInstall) unpatch() error {
+func (di *DiscordInstall) unpatchElectron() error {
 	Log.Info("Unpatching " + di.path + "...")
 
 	PreparePatch(di)
