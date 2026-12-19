@@ -1377,42 +1377,32 @@ mod tests {
     }
 
     #[test]
-    fn the_second_release_key_is_a_valid_minisign_key_and_not_the_first() {
-        let second = minisign_verify::PublicKey::decode(UPDATE_KEY_2).unwrap();
-        let first = minisign_verify::PublicKey::decode(UPDATE_KEY).unwrap();
-        assert_ne!(
-            UPDATE_KEY_2.lines().nth(1),
-            UPDATE_KEY.lines().nth(1),
-            "two different keys"
-        );
-        drop((first, second));
+    fn without_release_keys_no_signature_can_pass() {
+        // RustCord has no signing key yet, so the app never updates itself: the RustCord
+        // installer does. PhoeCord's keys must not come back with a merge.
+        for key in [UPDATE_KEY, UPDATE_KEY_2] {
+            assert!(minisign_verify::PublicKey::decode(key).is_err());
+        }
     }
 
     #[test]
     fn a_signature_made_by_the_minisign_tool_verifies() {
-        // Made with minisign 0.12 and a throwaway key (`minisign -S -t "rustcord 0.6.0"`), so the
-        // updater reads what scripts/sign-release.ps1 produces.
+        // Made by PhoeCord with minisign 0.12 and a throwaway key (`-t "phoecord 0.6.0"`). The
+        // signature is read and is genuine, and a release named for another app is still refused.
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/minisign/");
         let read = |n: &str| std::fs::read(format!("{dir}{n}")).unwrap();
         let key = minisign_verify::PublicKey::decode(&String::from_utf8(read("test.pub")).unwrap())
             .unwrap();
         let sums = read("SHA256SUMS");
         let sig = read("SHA256SUMS.minisig");
-        verify_sums(&key, &sums, &sig, &Version::new(0, 6, 0)).unwrap();
         assert_eq!(
-            verify_sums(&key, &sums, &sig, &Version::new(0, 6, 1)),
-            Err(Refused::WrongRelease("rustcord 0.6.0".into()))
+            verify_sums(&key, &sums, &sig, &Version::new(0, 6, 0)),
+            Err(Refused::WrongRelease("phoecord 0.6.0".into()))
         );
         let mut changed = sums.clone();
         changed[0] = b'b';
         assert_eq!(
             verify_sums(&key, &changed, &sig, &Version::new(0, 6, 0)),
-            Err(Refused::BadSignature)
-        );
-        // The release key does not accept the throwaway key's signature.
-        let release = minisign_verify::PublicKey::decode(UPDATE_KEY).unwrap();
-        assert_eq!(
-            verify_sums(&release, &sums, &sig, &Version::new(0, 6, 0)),
             Err(Refused::BadSignature)
         );
     }
@@ -1517,7 +1507,7 @@ mod tests {
         assert_eq!(r[0].version, Version::new(0, 6, 0));
         assert_eq!(
             newest_after(&r, &Version::new(0, 5, 0)).unwrap().tag,
-            "v0.6.0"
+            "phoenix-v0.6.0"
         );
         assert!(newest_after(&r, &Version::new(0, 6, 0)).is_none());
     }

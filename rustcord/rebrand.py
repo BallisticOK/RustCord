@@ -9,6 +9,7 @@ Left alone on purpose: licences, NOTICE, plugin authors, copyright lines and the
 "ported from" notes, because the credit belongs to the people who wrote the code.
 """
 
+import hashlib
 import os
 import re
 import shutil
@@ -37,6 +38,8 @@ REMOVED = [
 
 # Never rewritten.
 KEEP = re.compile(r"^(LICENSE$|LICENSES/|NOTICE$|rustcord/|Cargo\.lock$)")
+# Moved along with their folder, but their text stays: tests check its signature or hash.
+KEEP_TEXT = re.compile(r"/tests/fixtures/minisign/|/tests/data/light-first\.toml$")
 # Lines that credit someone or say where code came from.
 CREDIT = re.compile(r"Copyright|modified for PhoeCord|[Pp]orted from|NOTICE", re.I)
 
@@ -59,6 +62,9 @@ DATA_DIRS = [
     (re.compile(r'ends_with\("phoecord"\)'), f'ends_with("{DATA_DIR}")'),
     (re.compile(r"((?:%APPDATA%|Application Support|\.local/share|XDG_DATA_HOME|\.config)[/\\]+)"
                 r"phoecord(?![-\w])"), rf"\1{DATA_DIR}"),
+    # The same folders as plain text in tests.
+    (re.compile(r'"(R/data/|/data/xdg/|/run/user/1000/|)phoecord(?=/config\.toml"|/loader\.sock"|(?<=xdg/phoecord)")'),
+     rf'"\1{DATA_DIR}'),
 ]
 EXE_JOINS = {"crates/phoecord-installer-gui/src/backend.rs"}
 
@@ -84,6 +90,21 @@ def rewrite(path, text):
     )
 
 
+def note_theme_hashes():
+    """Renaming changes the shipped themes, and the loader lists the hash of every shipped text."""
+    path = Path("crates/rustcord-loader/src/ui/themes.rs")
+    text = path.read_bytes().decode()
+    start = text.index("const PREVIOUS:")
+    end = text.index("\n];", start)
+
+    def add(m):
+        digest = hashlib.sha256(Path(f"themes/{m[2]}.toml").read_bytes()).hexdigest()
+        return m[0] if digest in m[0] else f'{m[1]}{m[3].rstrip().rstrip(",")},\n"{digest}",\n]'
+
+    table = re.sub(r'(\(\s*"([\w-]+)",\s*&\[)([^\]]*)\]', add, text[start:end])
+    path.write_bytes((text[:start] + table + text[end:]).encode())
+
+
 def main():
     if not Path("crates/phoecord-cli").is_dir():
         sys.exit("run this on a PhoeCord tree (crates/phoecord-cli not found)")
@@ -97,7 +118,7 @@ def main():
     files = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True)
     files = [f for f in files.stdout.decode().split("\0") if f and os.path.exists(f)]
     for name in files:
-        if KEEP.match(name):
+        if KEEP.match(name) or KEEP_TEXT.search(name):
             continue
         data = Path(name).read_bytes()
         try:
@@ -119,12 +140,15 @@ def main():
         if not os.listdir(root):
             os.rmdir(root)
 
+    note_theme_hashes()
     lock = Path("Cargo.lock")
     lock.write_bytes(rename(lock.read_bytes().decode()).encode())
-    # Renaming changes the sort order of `use` lines and of the lock file.
+    # Renaming changes the sort order of `use` lines and of the lock files.
     cargo = shutil.which("cargo") or str(Path.home() / ".cargo/bin/cargo")
-    subprocess.run([cargo, "metadata", "--format-version", "1"], check=True,
-                   stdout=subprocess.DEVNULL)
+    for lock in sorted({Path("."), *(p.parent for d in ("examples", "crates")
+                                     for p in Path(d).rglob("Cargo.lock"))}):
+        subprocess.run([cargo, "metadata", "--format-version", "1"], check=True, cwd=lock,
+                       stdout=subprocess.DEVNULL)
     subprocess.run([cargo, "fmt", "--all"], check=True)
 
 

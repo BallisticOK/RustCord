@@ -378,7 +378,7 @@ mod tests {
             "ClearURLs":{"enabled":false}}}"#;
         let i = import(t, &known(false)).unwrap();
         apply(&mut cfg, &i).unwrap();
-        assert!(cfg.is_enabled("fake_nitro"));
+        assert!(!cfg.is_enabled("fake_nitro"), "archived in RustCord");
         assert!(cfg.is_enabled("clear_urls"));
         assert_eq!(cfg.plugins["fake_nitro"]["other"], toml::Value::Integer(7));
         assert_eq!(cfg.plugins["fake_nitro"]["size"], toml::Value::Integer(10));

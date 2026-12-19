@@ -495,7 +495,7 @@ mod tests {
     #[test]
     fn without_portable_the_os_folders_are_used() {
         let paths = Paths::resolve_with(None, None, None);
-        assert!(paths.config.ends_with("rustcord/config.toml"));
+        assert!(paths.config.ends_with("rustcord-native/config.toml"));
         assert!(paths.data.ends_with("rustcord-native"));
         let paths = Paths::resolve_with(Some("a".into()), Some("b".into()), None);
         assert_eq!(paths.config, Path::new("a"));
@@ -610,7 +610,8 @@ mod tests {
         assert!(text.contains("[other]"), "{text}");
         assert!(text.contains("emoji_size = 64"), "{text}");
         let back = Config::load(&path).unwrap();
-        assert!(back.is_enabled("fake_nitro"));
+        assert_eq!(back.plugins["fake_nitro"]["enabled"].as_bool(), Some(true));
+        assert!(!back.is_enabled("fake_nitro"), "archived in RustCord");
         assert_eq!(
             back.plugins["fake_nitro"]["emoji_size"].as_integer(),
             Some(64)

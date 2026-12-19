@@ -157,7 +157,7 @@ mod tests {
         );
         assert_eq!(
             d(None, Some("/data/xdg"), Some("/home/u")),
-            Some(PathBuf::from("/data/xdg/rustcord"))
+            Some(PathBuf::from("/data/xdg/rustcord-native"))
         );
         assert_eq!(
             d(None, Some("relative/xdg"), Some("/home/u")),

@@ -382,6 +382,7 @@ const PREVIOUS: &[(&str, &[&str])] = &[
         &[
             "8051650cc75a6af1876e75a43d912d6c01907b845f9b66c9795dd7b289aab147",
             "4a495740377ae942339a70f41fc531e4580a8df2b1440caa666cd54c0b7395c0",
+            "d90dd54d88ecd692b0affbe8acd5bf2758efaac7420e411964950c2b0c014fd1",
         ],
     ),
     (
@@ -390,6 +391,7 @@ const PREVIOUS: &[(&str, &[&str])] = &[
             "73876bbefa0d3dc23c5fa256553a4361e7320f84a49fed9bdc23a273c30c6bd0",
             "4f37ea0f746751780061fadac7edc0a95ae2b2b07e912362de6d2a04cbefdda3",
             "32cce3fce4341d7e8670ed45714f364782d8d74093bbe32b173f649faa3c51e9",
+            "328cebe56dd2c9726ae4b17c5c24ee3ba0792389d16608bdcfa294019512ba53",
         ],
     ),
     (
@@ -398,6 +400,7 @@ const PREVIOUS: &[(&str, &[&str])] = &[
             "5690faba9cdf13dbb35315967bdcc1037438cb46e621c3070c65d304c3ba0cd6",
             "2fe0fc09f56e5f377cec10127e0235da0690fe5e093364a2b26d7edc6d19c35b",
             "b1c831e0cfa015b672d766e59689f5cd9ea40ecb7855faa2fbed9c412b6395f5",
+            "ee33274efc3a5f6f6940c9419b76e7aa9e8957f2adc128b5d3721c729607a89f",
         ],
     ),
     // New in the release after 1.1.1.
@@ -425,24 +428,37 @@ const PREVIOUS: &[(&str, &[&str])] = &[
             "fe4b8167794176dbf49c3c74013e84b48872266c3a31139821abb31518486f57",
             "82ac4269b76ed4f47a7014aef8e97d768117c2815d3598bcf7f71ae24ed1eb86",
             "99d1ea1c2b237f9f5c002e5763814d03adbdbbaebe1aefbdd9b9dd6b9fb16d68",
+            "7fd8b7da6232a3c5abf25ca4b928135e4152093564abc58c61d3c8d20963d67d",
         ],
     ),
     // Catppuccin, new in the release after 1.3.8.
     (
         "catppuccin-latte",
-        &["5e9fb139c4ca4cf2b26cb4158683186a43213889216cb30a9c0fbc3aec05b5e5"],
+        &[
+            "5e9fb139c4ca4cf2b26cb4158683186a43213889216cb30a9c0fbc3aec05b5e5",
+            "cff59a549449595f1098deb8aa1e535e47e21d4152308e34bdbfb2e190b189ab",
+        ],
     ),
     (
         "catppuccin-frappe",
-        &["e26c8c5725f8a4764e337dc41acbf43cd258ca34dcfc366aa9db00ed02a9748a"],
+        &[
+            "e26c8c5725f8a4764e337dc41acbf43cd258ca34dcfc366aa9db00ed02a9748a",
+            "83073ca7cfd5a0e4283e07e6341d22377e5b7057e89f319c2e07a5e29efa533b",
+        ],
     ),
     (
         "catppuccin-macchiato",
-        &["7e9527e11f4f57afa1264936f4f7c927e4dfb9bf784fd2a6363651fd7774da21"],
+        &[
+            "7e9527e11f4f57afa1264936f4f7c927e4dfb9bf784fd2a6363651fd7774da21",
+            "e50059a4a0620d5e10ff31b5174f195182935404695ca1b7486e15adab8d0a29",
+        ],
     ),
     (
         "catppuccin-mocha",
-        &["54eff37b432a0af65da918fd8fe6ed44f44c55af70e6cf2ac4ab4e99ade872bb"],
+        &[
+            "54eff37b432a0af65da918fd8fe6ed44f44c55af70e6cf2ac4ab4e99ade872bb",
+            "df955894e85d056c2ade06d99503279707cdec17a57ef9b95d8e8b0cbd343869",
+        ],
     ),
     // ClearVision, new in the release after 1.3.8.
     (
@@ -450,6 +466,7 @@ const PREVIOUS: &[(&str, &[&str])] = &[
         &[
             "b1fb06c95e229a58557e0b7965625db92aa2aac45507e49fb2cb8a1166b66e64",
             "b332bbeb67dc5ee096025fe141fd4b443788927cfc05ca586154eca0a8f1253f",
+            "e41aed939d5f1314ae262fb9710653674cbc4ebd45ef43884c756b0ae65d807f",
         ],
     ),
     // system24, new in the release after 1.3.8.
@@ -458,6 +475,7 @@ const PREVIOUS: &[(&str, &[&str])] = &[
         &[
             "514198b12c4b9f27da16d895ab5e339d4e6dbc02be206bee29ca7bcf5d11b804",
             "c788687bec10ff39861d10388e5a09db077750be4c439c00ab12004ffcf788bf",
+            "280ad6a41094fdcdcbdbff9bf5c22e42c6193170e4144c9573524b76f660e352",
         ],
     ),
 ];

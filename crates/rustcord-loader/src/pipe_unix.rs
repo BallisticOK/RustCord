@@ -276,7 +276,7 @@ mod tests {
         let tmp = Path::new("/tmp");
         assert_eq!(
             socket_path(Some("/run/user/1000".into()), 1000, tmp),
-            PathBuf::from("/run/user/1000/rustcord/loader.sock")
+            PathBuf::from("/run/user/1000/rustcord-native/loader.sock")
         );
         assert_eq!(
             socket_path(None, 1000, tmp),

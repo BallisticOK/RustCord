@@ -1,6 +1,6 @@
 # Built-in light theme (task 2.3.2).
 #
-# Discord's published light surface colours. Field names are RustCord's placeholders until Phoenix's palette is known (2.3.1); see
+# Discord's published light surface colours. Field names are PhoeCord's placeholders until Phoenix's palette is known (2.3.1); see
 # `themes/default.toml` and `docs/plugins/themes.md`.
 
 name = "Discord Light"

@@ -319,7 +319,10 @@ mod tests {
         ] {
             assert!(path.starts_with("R"), "{}", path.display());
         }
-        assert_eq!(p.config_file(), Path::new("R/data/rustcord/config.toml"));
+        assert_eq!(
+            p.config_file(),
+            Path::new("R/data/rustcord-native/config.toml")
+        );
         assert_eq!(p.phoenix_local(), Path::new("R/phoenix"));
         assert_eq!(p.log_line(), "portable: root R");
     }

@@ -907,18 +907,14 @@ enabled = true
     }
 
     #[test]
-    fn the_stream_bypass_is_one_switch_of_many_patches_on_by_default() {
+    fn the_stream_bypass_is_never_wanted_because_fake_nitro_is_archived() {
         let on = |extra: &str| {
             wanted(&config(&format!(
                 "[plugins.fake_nitro]\nenabled = true\n{extra}"
             )))
         };
-        assert_eq!(on(""), vec![Switch::StreamQuality, Switch::StreamHd]);
-        assert_eq!(
-            on("emoji_size = 64"),
-            vec![Switch::StreamQuality, Switch::StreamHd],
-            "FakeNitro's other settings leave it on"
-        );
+        assert!(on("").is_empty());
+        assert!(on("enableStreamQualityBypass = true").is_empty());
         assert!(on("enableStreamQualityBypass = false").is_empty());
         assert!(wanted(&config("[plugins.fake_nitro]\nenabled = false")).is_empty());
         assert_eq!(Switch::StreamQuality.plugin(), "fake_nitro");
