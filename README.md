@@ -1,61 +1,106 @@
+<div align="center">
+
 # RustCord
 
-![](https://img.shields.io/github/package-json/v/BallisticOK/RustCord?style=for-the-badge&logo=github&logoColor=d3869b&label=&color=1d2021&labelColor=282828)
+**A Discord client mod — plugins, themes and extra settings for the Discord you already use.**
 
-A Discord client mod, forked from [Vencord](https://github.com/Vendicated/Vencord).
+[![Version](https://img.shields.io/github/package-json/v/BallisticOK/RustCord?style=flat-square&logo=github&label=devbuild&color=5865F2)](https://github.com/BallisticOK/RustCord/releases)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-3DA639?style=flat-square)](LICENSE)
+[![Forked from Vencord](https://img.shields.io/badge/forked%20from-Vencord-ED4245?style=flat-square)](https://github.com/Vendicated/Vencord)
+[![Discord](https://img.shields.io/badge/community-discord.gg-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/XWh8M3VHC2)
+
+[Download](https://rustcord.site/download) · [Community & support](https://discord.gg/XWh8M3VHC2) · [Plugins](src/plugins) · [Building](#building-from-source) · [The whole project](#the-rustcord-project)
+
+</div>
+
+---
+
+RustCord is a Discord client mod, forked from [Vencord](https://github.com/Vendicated/Vencord). It
+adds plugins, themes and quality-of-life settings to the Discord desktop and web clients, installs
+in a click, and keeps itself up to date.
 
 ## Features
 
--   Easy to install
--   [100+ built in plugins](https://github.com/BallisticOK/RustCord/tree/main/src/plugins)
--   Fairly lightweight despite the many inbuilt plugins
--   Browser support: run RustCord in your browser via extension or UserScript
--   Works on any Discord branch: Stable, Canary or PTB
--   Custom CSS and themes: inbuilt css editor with support to import any css files (including BetterDiscord themes)
--   Privacy friendly: blocks Discord analytics & crash reporting out of the box and has no telemetry
--   Settings sync: keep your plugins and their settings synchronised between devices (optional, self-hosted [RustCord Cloud](https://github.com/BallisticOK/RustCord/tree/cloud))
+- **Over 100 plugins** — RustCord's own and the community's (including Vencord's). Browse them under
+  [`src/plugins`](src/plugins).
+- **Lightweight** despite the long plugin list — nothing you don't enable runs.
+- **Runs in your browser too**, via the extension or a UserScript — not just the desktop app.
+- **Every Discord branch:** Stable, Canary and PTB.
+- **Themes & custom CSS:** a built-in editor that imports any CSS, BetterDiscord themes included.
+- **Privacy-friendly:** blocks Discord's analytics and crash reporting out of the box, and has
+  **no telemetry** of its own.
+- **Settings sync** across devices, optional and self-hostable with
+  [RustCord Cloud](https://github.com/BallisticOK/RustCord/tree/cloud).
 
-## Discord Phoenix (Rust client)
+> **Built-in vs. Community.** Only plugins authored by BallisticOK are labelled *Built-in*; every
+> other plugin, Vencord's included, is *Community*. Credit stays with the people who wrote them.
 
-Discord's new Phoenix client is native Rust (GPUI), not Electron, so the JavaScript patching this codebase
-uses cannot run inside it. RustCord currently supports the Electron desktop client and the web/browser client.
-Phoenix support is being researched as a separate native component.
+## Install / uninstall
 
-## Installing / Uninstalling
+Grab the **[RustCord Installer](https://rustcord.site/download)** — it patches your Discord, and
+unpatches it just as cleanly. Installed copies update themselves from the `devbuild` release.
 
-Download the [RustCord Installer](https://github.com/BallisticOK/RustCord/releases/latest).
+## Discord's new Rust app (Phoenix)
+
+Discord's new desktop app — _Phoenix_ — is one native **Rust/GPUI** program with no JavaScript, so
+the patching this client relies on can't run inside it. It has its own, separate RustCord build:
+
+- Branch: [`phoenix`](https://github.com/BallisticOK/RustCord/tree/phoenix) ·
+  Release: [`phoenix`](https://github.com/BallisticOK/RustCord/releases/tag/phoenix) (**experimental**).
+- The [RustCord Installer](https://rustcord.site/download) detects which Discord app you have — the
+  classic Electron one, the new Rust one, or both — and sets up the right build for each.
+
+This repository's `main` branch is the **Electron / browser** client.
 
 ## Building from source
 
 ```sh
 pnpm install
-pnpm build
-pnpm inject
+pnpm build        # or: pnpm build --dev  while developing
+pnpm inject       # patch your local Discord
+pnpm test         # types + desktop & browser builds + lint + formatting + plugin list
 ```
 
-## Community & Support
+Writing a plugin? See [`docs`](docs) and the existing plugins under [`src/plugins`](src/plugins).
 
-[GitHub Discussions](https://github.com/BallisticOK/RustCord/discussions) and [Issues](https://github.com/BallisticOK/RustCord/issues).
-Please do not ask the Vencord team for help with RustCord.
+## The RustCord project
 
-## Credits & License
+RustCord is one GitHub repository with a branch per part:
 
-RustCord is a fork of [Vencord](https://github.com/Vendicated/Vencord) by Vendicated and contributors,
-and is licensed under the [GNU GPL v3](LICENSE). Original copyright notices are retained in each file.
-If you'd like to support the upstream project, consider [sponsoring Vendicated](https://github.com/sponsors/Vendicated).
+| Part | Branch | Made with |
+|---|---|---|
+| **Client** (this repo) | [`main`](https://github.com/BallisticOK/RustCord/tree/main) | TypeScript, React |
+| **Client for the new Rust Discord** | [`phoenix`](https://github.com/BallisticOK/RustCord/tree/phoenix) | Rust |
+| **Installer** | [`installer`](https://github.com/BallisticOK/RustCord/tree/installer) | Go |
+| **Cloud** (settings sync) | [`cloud`](https://github.com/BallisticOK/RustCord/tree/cloud) | Go, Fiber, Redis |
+| **Website** | [`website`](https://github.com/BallisticOK/RustCord/tree/website) | Astro, Svelte |
+| **Discord bot** | [`bot`](https://github.com/BallisticOK/RustCord/tree/bot) | Node, discord.js |
+
+## Community & support
+
+[GitHub Discussions](https://github.com/BallisticOK/RustCord/discussions),
+[Issues](https://github.com/BallisticOK/RustCord/issues) and the
+[Discord server](https://discord.gg/XWh8M3VHC2). Please **don't** ask the Vencord team for help with
+RustCord.
+
+## Credits & license
+
+RustCord is a fork of [Vencord](https://github.com/Vendicated/Vencord) by Vendicated and
+contributors, licensed under the [GNU GPL v3](LICENSE). Original copyright notices are kept in every
+file. To support the upstream project, consider [sponsoring Vendicated](https://github.com/sponsors/Vendicated).
+
+RustCord is not affiliated with or endorsed by the Vencord project.
 
 ## Disclaimer
 
-Discord is trademark of Discord Inc. and solely mentioned for the sake of descriptivity.
-Mention of it does not imply any affiliation with or endorsement by Discord Inc.
-RustCord is not affiliated with or endorsed by the Vencord project.
+Discord is a trademark of Discord Inc. and is mentioned only for description; this does not imply any
+affiliation with or endorsement by Discord Inc.
 
 <details>
-<summary>Using RustCord violates Discord's terms of service</summary>
+<summary><b>Using any client mod breaks Discord's Terms of Service</b></summary>
 
-Client modifications are against Discord’s Terms of Service.
-
-If your account is very important to you and it getting disabled would be a disaster for you, you should
-probably not use any client mods (not exclusive to RustCord), just to be safe.
+Modifying the Discord client is against Discord's Terms of Service, and Discord can disable an
+account that does it. If your account getting disabled would be a disaster for you, you probably
+shouldn't use any client mod (not just RustCord), to be safe.
 
 </details>
