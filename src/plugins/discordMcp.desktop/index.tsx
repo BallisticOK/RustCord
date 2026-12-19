@@ -79,6 +79,12 @@ const settings = definePluginSettings({
         default: 47823,
         onChange: () => restart()
     },
+    allowedHosts: {
+        type: OptionType.STRING,
+        description: "Extra Host values allowed through a reverse proxy you control, separated by commas, e.g. my-pc.my-tailnet.ts.net:47824 for Tailscale Serve. Leave empty for local apps only. The token is still required",
+        default: "",
+        onChange: () => restart()
+    },
     allowSending: {
         type: OptionType.BOOLEAN,
         description: "Let AI apps take actions: send, schedule, upload, react, edit or delete your messages, change your status. You approve each one unless risk mode is on",
@@ -980,7 +986,8 @@ async function start() {
         token = newToken();
         await DataStore.set(TOKEN_KEY, token);
     }
-    const result = await Native.startServer(settings.store.port, token, activeTools());
+    const extraAllowedHosts = settings.store.allowedHosts.split(",").map(h => h.trim()).filter(Boolean);
+    const result = await Native.startServer(settings.store.port, token, activeTools(), extraAllowedHosts);
     setStatus(result.ok ? { running: true } : { running: false, error: result.error });
     if (!result.ok) logger.error("Failed to start MCP server:", result.error);
 }
