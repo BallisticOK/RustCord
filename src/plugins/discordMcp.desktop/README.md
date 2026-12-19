@@ -36,6 +36,18 @@ Start a new DM, send a friend request, leave a server, and time out, kick or ban
 
 The server only listens on `127.0.0.1`, needs the token for every request and refuses requests from web pages. Treat the token like a password; you can make a new one at any time.
 
+### Remote access through Tailscale Serve
+
+AI apps on another device can reach DiscordMCP through a reverse proxy you control, such as Tailscale Serve:
+
+```bash
+tailscale serve --bg --https=47824 http://127.0.0.1:47823
+```
+
+Then add the Serve host, including its port, to **Allowed Hosts** in the plugin settings, e.g. `my-pc.my-tailnet.ts.net:47824`. Point the AI app at `https://my-pc.my-tailnet.ts.net:47824/mcp` with the same token.
+
+Only allow hosts you control, keep Serve tailnet-only (do not use Funnel or port forwarding for this), and remember the token still grants full read access to your Discord.
+
 ### Sessions and the connect popup
 
 The server speaks MCP Streamable HTTP. `initialize` returns an `Mcp-Session-Id` header; send it on later
