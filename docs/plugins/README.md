@@ -38,7 +38,7 @@ my_plugin/
 
 | | Rust | TypeScript |
 |:---|:---|:---|
-| Tooling | the SDK (`rustcord-plugin-sdk`) and `#[rustcord::plugin]`, target `wasm32-wasip2` | [componentize-js](https://github.com/bytecodealliance/ComponentizeJS) with `jco`, `tsc`, esbuild |
+| Tooling | the SDK (`rustcord-plugin-sdk`) and `#[plugin]`, target `wasm32-wasip2` | [componentize-js](https://github.com/bytecodealliance/ComponentizeJS) with `jco`, `tsc`, esbuild |
 | Size | tens of kilobytes (the SDK example is under 100 KB) | about 12 MB: a whole JavaScript engine is inside |
 | Load time | well under a second | about 17 s per load in a release build on a desktop PC; RustCord does not cache compiled plugins yet |
 | Good for | plugins that run on every gateway event | plugins that run on a few events, authors who know Vencord's TypeScript |

@@ -1,12 +1,12 @@
 //! Hello: logs every `MESSAGE_CREATE`. It logs ids and a running count, never the text.
 
-use rustcord::{Event, Manifest, Outcome, Plugin, host};
+use rustcord::{plugin, Event, Manifest, Outcome, Plugin, host};
 
 struct Hello {
     seen: u64,
 }
 
-#[rustcord::plugin]
+#[plugin]
 impl Plugin for Hello {
     fn new() -> Self {
         Hello { seen: 0 }

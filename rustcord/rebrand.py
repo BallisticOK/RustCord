@@ -77,17 +77,31 @@ def rename(text):
     return text
 
 
+def fix_plugin_attr(text):
+    """`rustcord` begins with `rustc`, a prefix Rust reserves for attributes, so the rebranded
+    `#[plugin]` is rejected. The crate is still imported as `rustcord`; only the
+    attribute changes to the bare `#[plugin]`, brought in by a `use`. Upstream's own form was
+    `#[phoecord::plugin]`, which did not have this problem, so this is purely a rename fallout."""
+    if "#[plugin]" not in text:
+        return text
+    text = text.replace("#[plugin]", "#[plugin]")
+    if "use rustcord::{plugin" not in text and "use rustcord::plugin;" not in text:
+        text = text.replace("use rustcord::{", "use rustcord::{plugin, ")
+    return text
+
+
 def rewrite(path, text):
     for pattern, new in ADDRESSES:
         text = pattern.sub(new, text)
     if path not in EXE_JOINS:
         for pattern, new in DATA_DIRS:
             text = pattern.sub(new, text)
-    return "".join(
+    text = "".join(
         line if CREDIT.search(line) and "PhoeCord" in line and "phoecord" not in line
         else rename(line)
         for line in text.splitlines(keepends=True)
     )
+    return fix_plugin_attr(text)
 
 
 def note_theme_hashes():

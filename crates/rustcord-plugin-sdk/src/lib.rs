@@ -5,11 +5,11 @@
 //!
 //! ```ignore
 //! // Cargo.toml: rustcord = { package = "rustcord-plugin-sdk", path = "..." }
-//! use rustcord::{Event, Manifest, Outcome, Plugin};
+//! use rustcord::{plugin, Event, Manifest, Outcome, Plugin};
 //!
 //! struct Hello;
 //!
-//! #[rustcord::plugin]
+//! #[plugin]
 //! impl Plugin for Hello {
 //!     fn new() -> Self { Hello }
 //!     fn manifest(&mut self) -> Manifest { rustcord::manifest("hello", "Hello", "Says hello") }
@@ -141,7 +141,7 @@ fn text(node: &Node) -> Option<&str> {
     }
 }
 
-/// What `#[rustcord::plugin]` expands to. Not public API.
+/// What `#[plugin]` expands to. Not public API.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __export {

@@ -1,4 +1,4 @@
-//! `#[rustcord::plugin]`: marks the one type of a guest crate that is the plugin. Used through
+//! `#[plugin]`: marks the one type of a guest crate that is the plugin. Used through
 //! `rustcord-plugin-sdk`; no dependencies.
 
 use proc_macro::{TokenStream, TokenTree};
@@ -10,7 +10,7 @@ use proc_macro::{TokenStream, TokenTree};
 pub fn plugin(attr: TokenStream, item: TokenStream) -> TokenStream {
     let code = match (attr.is_empty(), plugin_type(item.clone())) {
         (true, Some(name)) => format!("::rustcord::__export!({name});"),
-        _ => "::core::compile_error!(\"use #[rustcord::plugin] without arguments on \
+        _ => "::core::compile_error!(\"use #[plugin] without arguments on \
               `impl Plugin for YourType`\");"
             .to_string(),
     };

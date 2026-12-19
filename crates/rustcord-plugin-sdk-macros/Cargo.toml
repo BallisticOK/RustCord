@@ -1,6 +1,6 @@
 [package]
 name = "rustcord-plugin-sdk-macros"
-description = "The `#[rustcord::plugin]` attribute of the RustCord plugin SDK"
+description = "The `#[plugin]` attribute of the RustCord plugin SDK"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

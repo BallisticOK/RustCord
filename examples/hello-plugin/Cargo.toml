@@ -11,7 +11,7 @@ license = "MIT"
 crate-type = ["cdylib"]
 
 [dependencies]
-# The SDK must be named `rustcord`: `#[rustcord::plugin]` expands to paths under that name.
+# The SDK must be named `rustcord`: `#[plugin]` expands to paths under that name.
 rustcord = { package = "rustcord-plugin-sdk", path = "../../crates/rustcord-plugin-sdk" }
 
 [workspace]

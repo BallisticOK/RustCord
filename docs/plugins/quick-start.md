@@ -38,7 +38,7 @@ license = "MIT"
 crate-type = ["cdylib"]
 
 [dependencies]
-# The SDK must be named `rustcord`: `#[rustcord::plugin]` expands to paths under that name.
+# The SDK must be named `rustcord`: `#[plugin]` expands to paths under that name.
 rustcord = { package = "rustcord-plugin-sdk", git = "https://github.com/BallisticOK/RustCord" }
 
 [profile.release]
@@ -55,13 +55,13 @@ The SDK is not on crates.io (`publish = false`), so you depend on it by `git`. F
 `src/lib.rs` is [`examples/hello-plugin/src/lib.rs`](../../examples/hello-plugin/src/lib.rs) with your own id:
 
 ```rust
-use rustcord::{Event, Manifest, Outcome, Plugin, host};
+use rustcord::{plugin, Event, Manifest, Outcome, Plugin, host};
 
 struct Hello {
     seen: u64,
 }
 
-#[rustcord::plugin]
+#[plugin]
 impl Plugin for Hello {
     fn new() -> Self {
         Hello { seen: 0 }

@@ -46,7 +46,7 @@ So RustCord splits the work into two layers by one rule: **everything that can b
 | `rustcord-core` | `Val`, ETF, routes, Plugin API | Do I/O or async, depend on our other crates |
 | `rustcord-proxy` | TCP/TLS, `CONNECT`, MITM, REST, Gateway, codecs, CA, trust | Know about specific plugins |
 | `rustcord-plugin-runtime` | Plugin chain, manifest loading, WASM host, limits | Do network I/O |
-| `rustcord-plugin-sdk` | WIT bindings, the guest `Plugin` trait and the `#[rustcord::plugin]` macro (from `rustcord-plugin-sdk-macros`); example `examples/hello-plugin` | Depend on `rustcord-core` or host crates |
+| `rustcord-plugin-sdk` | WIT bindings, the guest `Plugin` trait and the `#[plugin]` macro (from `rustcord-plugin-sdk-macros`); example `examples/hello-plugin` | Depend on `rustcord-core` or host crates |
 | `rustcord-plugins` | Built-in native plugins | Bypass `Host` |
 | `rustcord-loader` | Proxy DLL, AOB, hooks, theme engine, IPC with the proxy | Be required by network plugins |
 | `rustcord-installer` | Client discovery, CA, DLL install/remove, Vencord import | Act without an explicit user action |

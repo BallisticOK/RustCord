@@ -155,7 +155,7 @@ The transport boundary (task 1.1.12): everything between "an event arrived" and 
 | File | What | Easy to break |
 |:---|:---|:---|
 | `src/lib.rs` | Bindings from `wit/rustcord.wit`, the guest `Plugin` trait, `Outcome` and `Tree` helpers, `__export!`. MIT-licensed (`license = "MIT"`), unlike the rest of the workspace | Must build without host crates; the WIT path is relative to the crate |
-| `../rustcord-plugin-sdk-macros/src/lib.rs` | `#[rustcord::plugin]`: appends `::rustcord::__export!(Type)` to the `impl` | The SDK must be the dependency named `rustcord` |
+| `../rustcord-plugin-sdk-macros/src/lib.rs` | `#[plugin]`: appends `::rustcord::__export!(Type)` to the `impl` | The SDK must be the dependency named `rustcord` |
 
 ### `rustcord-plugins`
 
