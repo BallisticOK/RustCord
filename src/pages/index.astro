@@ -104,7 +104,11 @@ const steps = [
 ];
 ---
 
-<Layout description="RustCord is a cosy, cute and safe way to make Discord yours" full>
+<Layout
+    description={`RustCord is a free, open source Discord client mod with ${pluginCount}+ plugins, community themes and cloud sync. For Windows, macOS, Linux and your browser.`}
+    full
+    app
+>
     <!-- HERO -->
     <section class="hero container">
         <div class="hero-copy">
@@ -115,8 +119,8 @@ const steps = [
                 Make Discord feel<br />like <span class="gradient-text yours">yours<svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 Q 12 2 22 8 T 42 8 T 62 8 T 82 8 T 102 8 T 118 7" /></svg></span>
             </h1>
             <p class="lede">
-                RustCord adds {pluginCount}+ plugins, reviewed community plugins, cloud sync and cute little helpers to the
-                Discord you already use. Free, open source, and your Vencord setup moves over by itself.
+                RustCord is a Discord client mod. It adds {pluginCount}+ plugins, community themes, cloud sync and cute little
+                helpers to the Discord you already use. Free, open source, and your Vencord setup moves over by itself.
             </p>
             <div class="hero-actions">
                 <a class="btn btn-primary btn-lg" href="/download">
@@ -296,7 +300,7 @@ const steps = [
             ))}
         </ol>
         <p class="more reveal">
-            Questions? <a href="/support">Read the FAQ</a> or <a href={DISCORD_INVITE}>ask in the Discord</a>. Curious
+            New to this? Read <a href="/discord-client-mods">what a Discord client mod is</a>. Questions? <a href="/support">Read the FAQ</a> or <a href={DISCORD_INVITE}>ask in the Discord</a>. Curious
             how it works? <a href={GITHUB_URL}>It's all on GitHub</a>.
         </p>
     </section>

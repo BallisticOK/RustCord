@@ -16,10 +16,10 @@ const website = item?.website && /^https?:\/\//.test(item.website) ? item.websit
 ---
 
 <Layout
-    title={item?.name ?? `Community ${kind}`}
+    title={item ? `${item.name}: Discord ${kind}` : `Community ${kind}`}
     description={
         item
-            ? `${item.description} A RustCord ${kind} by ${item.author.name}.`
+            ? `${item.description.trim().replace(/([^.!?])$/, "$1.")} A free Discord ${kind} by ${item.author.name} for RustCord.`
             : `A RustCord ${kind} shared by the community`
     }
     breadcrumbs={[
@@ -171,7 +171,7 @@ const website = item?.website && /^https?:\/\//.test(item.website) ? item.websit
     }
 
     function fill(item: StoreListing) {
-        document.title = `${item.name} | RustCord`;
+        document.title = `${item.name}: Discord ${kind} | RustCord`;
         setText("name", item.name);
         setText("description", item.description);
         setText("author", `by ${item.author.name}`);

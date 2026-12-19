@@ -7,13 +7,14 @@ import PageHead from "@components/PageHead.astro";
 import Layout from "@layouts/Layout.astro";
 import { DISCORD_INVITE } from "@scripts/constants";
 import { getSortedCollection } from "@scripts/collections";
+import { jsonForScript } from "@scripts/text";
 import { render } from "astro:content";
 import { marked } from "marked";
 
 const faq = await getSortedCollection("faq");
 const support = await getSortedCollection("support");
 
-const structuredData = JSON.stringify({
+const structuredData = jsonForScript({
     "@context": "https://schema.org",
     "@type": "FAQPage",
     mainEntity: [faq, support].flatMap(c =>
@@ -31,7 +32,7 @@ const structuredData = JSON.stringify({
 
 <Layout
     title="Support & FAQ"
-    description="Browse support articles and frequently asked questions about RustCord"
+    description="Help with installing, updating, fixing or removing RustCord, and answers about safety, bans, Vencord, BetterDiscord plugins and browser support."
     breadcrumbs={[["Support & FAQ", "/support"]]}
 >
     <PageHead eyebrow="Help" title="Support & FAQ" subtitle="Questions that we're asked often." emoji="💬" />

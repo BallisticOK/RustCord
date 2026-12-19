@@ -14,3 +14,8 @@ export function humanFriendlyJoin(elements: any[], mapper: (e: any) => string = 
 
     return s;
 }
+
+/** JSON that is safe inside a <script> tag, even when the text contains "</script>" */
+export function jsonForScript(data: unknown) {
+    return JSON.stringify(data).replaceAll("<", "\\u003c");
+}

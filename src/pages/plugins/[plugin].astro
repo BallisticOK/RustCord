@@ -44,12 +44,14 @@ const images = readme
 const pluginTraits = await getPluginTraits(p);
 const builtIn = isBuiltIn(p);
 
-const readmeHtml = processedReadme && parseMarkdown(processedReadme);
+// The page already has its own main heading
+const readmeHtml =
+    processedReadme && (await parseMarkdown(processedReadme)).replace(/<(\/?)h1(?=[ >])/g, "<$1h2");
 ---
 
 <Layout
-    title={p.name}
-    description={p.description}
+    title={`${p.name}: Discord plugin`}
+    description={`${p.description.trim().replace(/([^.!?])$/, "$1.")} A free Discord plugin that comes with RustCord.`}
     breadcrumbs={[
         ["Plugins", "/plugins"],
         [p.name, "/plugins/" + p.name]

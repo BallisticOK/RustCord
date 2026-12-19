@@ -6,6 +6,8 @@ import "@styles/prose.css";
 import "@styles/global.css";
 import Footer from "@components/Footer.astro";
 import NavBar from "@components/NavBar.astro";
+import { DISCORD_INVITE, GITHUB_URL } from "@scripts/constants";
+import { jsonForScript } from "@scripts/text";
 import type { APIContainerComponent } from "discord-api-types/v10";
 
 export interface Props {
@@ -20,69 +22,64 @@ export interface Props {
     bare?: boolean;
     /** Keeps the page out of search engines */
     noindex?: boolean;
+    /** Describes the RustCord app to search engines. For the pages that are about the app itself. */
+    app?: boolean;
 }
 
-const { title, description, opengraph, breadcrumbs, component, full, bare, noindex } = Astro.props;
+const { title, description, opengraph, breadcrumbs, component, full, bare, noindex, app } = Astro.props;
 
-const structuredData = [
-    // General website information
+const fullTitle = title ? `${title} | RustCord` : "RustCord: free Discord client mod, plugins and themes";
+const absolute = (path: string) => new URL(path, Astro.site).toString();
+const canonical = absolute(Astro.url.pathname);
+const shareImage = absolute("/assets/share.png");
+
+const structuredData: object[] = [
     {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
+        "@type": "Organization",
+        "@id": absolute("/#organization"),
         name: "RustCord",
-        alternateName: "RC",
-        url: Astro.site
+        url: absolute("/"),
+        logo: absolute("/assets/logo.png"),
+        sameAs: [GITHUB_URL, DISCORD_INVITE]
     },
-    // Application information
     {
-        "@context": "https://schema.org",
-        "@type": ["WebApplication", "SoftwareApplication"],
+        "@type": "WebSite",
+        "@id": absolute("/#website"),
         name: "RustCord",
-        operatingSystem: "Windows,macOS,Linux",
-        applicationCategory: "UtilitiesApplication",
-        browserRequirements: "Requires UserScript or extension support. Requires modern JavaScript support.",
-        offers: {
-            "@type": "Offer",
-            price: "0"
-        }
+        url: absolute("/"),
+        inLanguage: "en",
+        publisher: { "@id": absolute("/#organization") }
     }
-] as any[];
+];
 
-// Should show a nicer path for subpages.
+if (app) {
+    structuredData.push({
+        "@type": "SoftwareApplication",
+        "@id": absolute("/#app"),
+        name: "RustCord",
+        description: "A free, open source Discord client mod that adds plugins, themes and extra settings to Discord.",
+        url: absolute("/"),
+        downloadUrl: absolute("/download/"),
+        image: absolute("/assets/logo.png"),
+        operatingSystem: "Windows, macOS, Linux",
+        applicationCategory: "CommunicationApplication",
+        license: "https://www.gnu.org/licenses/gpl-3.0.html",
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        publisher: { "@id": absolute("/#organization") }
+    });
+}
+
 if (breadcrumbs) {
-    const breadcrumbList = {
-        "@context": "https://schema.org",
+    structuredData.push({
         "@type": "BreadcrumbList",
-        itemListElement: [] as any[]
-    };
-
-    for (let i = 0; i < breadcrumbs.length; i++) {
-        const crumb = breadcrumbs[i];
-
-        breadcrumbList.itemListElement.push({
+        itemListElement: [["Home", "/"], ...breadcrumbs].map(([name, url], i) => ({
             "@type": "ListItem",
             position: i + 1,
-            name: crumb[0],
-            item: new URL(crumb[1], Astro.site).toString()
-        });
-    }
-
-    structuredData.push(breadcrumbList);
-}
-
-// SearchAction should only be on the homepage, according to Google.
-if (Astro.url.pathname === "/") {
-    structuredData[0].potentialAction = {
-        "@type": "SearchAction",
-        target: {
-            "@type": "EntryPoint",
-            urlTemplate: new URL("/plugins#{plugin_name}", Astro.site)
-                .toString()
-                .replace("%7B", "{")
-                .replace("%7D", "}")
-        },
-        "query-input": "required name=plugin_name"
-    };
+            name,
+            item: absolute(url.endsWith("/") ? url : url + "/")
+        }))
+    });
 }
 ---
 
@@ -90,39 +87,45 @@ if (Astro.url.pathname === "/") {
 <html lang="en">
     <!-- read if cute :3 -->
     <head>
-        <title>{title ? `${title} | RustCord` : "RustCord"}</title>
+        <title>{fullTitle}</title>
 
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="icon" href="/assets/favicon.png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
 
         <meta name="description" content={description} />
         <meta name="author" content="RustCord and Vencord Contributors" />
-        {noindex && <meta name="robots" content="noindex" />}
+        <meta name="robots" content={noindex ? "noindex" : "max-image-preview:large"} />
         <meta name="theme-color" content="#120d28" />
 
         {opengraph !== false && (
             <>
-                <meta name="og:type" content="website" />
-                <meta name="og:title" content={title ?? "RustCord"} />
-                <meta name="og:description" content={description} />
-                <meta name="og:url" content={Astro.url} />
-                <meta name="og:image" content={new URL("/assets/logo.png", Astro.site)} />
+                <meta property="og:type" content="website" />
+                <meta property="og:site_name" content="RustCord" />
+                <meta property="og:locale" content="en_US" />
+                <meta property="og:title" content={title ?? fullTitle} />
+                <meta property="og:description" content={description} />
+                <meta property="og:url" content={canonical} />
+                <meta property="og:image" content={shareImage} />
+                <meta property="og:image:type" content="image/png" />
+                <meta property="og:image:width" content="1200" />
+                <meta property="og:image:height" content="630" />
+                <meta property="og:image:alt" content="RustCord: plugins and themes for Discord" />
+                <meta name="twitter:card" content="summary_large_image" />
             </>
         )}
-        {/* FIXME: Seems to be a bug in Astro because this statement doesn't work in the above block. */}
-        {title && opengraph !== false && <meta name="og:site_name" content="RustCord" />}
 
         {component && (
-            <script id="discord:component-embed" type="application/json" set:html={JSON.stringify({ component })} />
+            <script id="discord:component-embed" type="application/json" set:html={jsonForScript({ component })} />
         )}
 
-        <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+        <script is:inline type="application/ld+json" set:html={jsonForScript({ "@context": "https://schema.org", "@graph": structuredData })} />
         <link rel="sitemap" href="/sitemap-index.xml" />
         {/* explode darkreader */}
         <meta name="darkreader-lock" />
-        <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).toString()} />
+        {!noindex && <link rel="canonical" href={canonical} />}
     </head>
 
     <body>

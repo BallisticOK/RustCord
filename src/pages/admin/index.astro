@@ -20,7 +20,7 @@ const nav: [group: string, items: [id: string, label: string, icon: string][]][]
 const pluginNames = (await fetchPlugins()).filter(p => !p.required).map(p => p.name).sort();
 ---
 
-<Layout title="Admin" description="RustCord admin dashboard" bare>
+<Layout title="Admin" description="RustCord admin dashboard" bare noindex>
     <div id="gate" class="gate" hidden></div>
 
     <div id="app" class="app" hidden data-plugins={JSON.stringify(pluginNames)}>

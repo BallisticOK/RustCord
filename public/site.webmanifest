@@ -1,0 +1,13 @@
+{
+    "name": "RustCord",
+    "short_name": "RustCord",
+    "description": "Free Discord client mod with plugins, themes and cloud sync",
+    "start_url": "/",
+    "display": "browser",
+    "background_color": "#17112e",
+    "theme_color": "#120d28",
+    "icons": [
+        { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/assets/logo.png", "sizes": "512x512", "type": "image/png" }
+    ]
+}

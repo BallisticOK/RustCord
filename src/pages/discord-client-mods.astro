@@ -1,0 +1,155 @@
+---
+export const prerender = true;
+
+import PageHead from "@components/PageHead.astro";
+import Layout from "@layouts/Layout.astro";
+import { GITHUB_URL } from "@scripts/constants";
+import { fetchPlugins } from "@scripts/data";
+
+const pluginCount = (await fetchPlugins()).filter(p => !p.required && !p.name.endsWith("API")).length;
+
+const mods = [
+    {
+        name: "RustCord",
+        url: "/",
+        about: `A fork of Vencord with ${pluginCount}+ plugins included, reviewed community plugins and themes, sandboxed custom plugins and optional cloud sync.`,
+        pick: "You want plugins ready to switch on, plus an easy and safer way to add more."
+    },
+    {
+        name: "Vencord",
+        url: "https://vencord.dev",
+        about: "The project RustCord is built on. It includes a large set of plugins and works on desktop and in the browser.",
+        pick: "You want the original, with a big community behind it."
+    },
+    {
+        name: "BetterDiscord",
+        url: "https://betterdiscord.app",
+        about: "One of the oldest Discord mods. You download plugins and themes made by other people and add them yourself.",
+        pick: "You want a plugin or theme that was made for BetterDiscord."
+    },
+    {
+        name: "Equicord",
+        url: "https://equicord.org",
+        about: "Another fork of Vencord, which adds many more plugins on top.",
+        pick: "You want as many plugins as possible in one place."
+    }
+];
+---
+
+<Layout
+    title="Discord client mods explained and compared"
+    description="What a Discord client mod is, what it can do, whether it's safe, and how RustCord, Vencord, BetterDiscord and Equicord differ."
+    breadcrumbs={[["Discord client mods", "/discord-client-mods"]]}
+>
+    <PageHead
+        eyebrow="Guide"
+        title="Discord client mods, explained"
+        subtitle="What they are, what they can do, and how to pick one."
+        emoji="🧭"
+    >
+        <a class="btn btn-primary" href="/download">Get RustCord</a>
+        <a class="btn" href="/plugins">See the plugins</a>
+    </PageHead>
+
+    <div class="guide">
+        <section class="card card-pad">
+            <h2>What is a Discord client mod?</h2>
+            <p>
+                A client is the app you use to open Discord. A client mod adds things to that app, such as plugins,
+                themes and extra settings. You keep your account, servers and friends, and people without the mod can
+                still talk to you as usual.
+            </p>
+            <p>
+                Mods are unofficial. Discord doesn't make, check or support them, and that includes RustCord.
+            </p>
+        </section>
+
+        <section class="card card-pad">
+            <h2>What can you do with one?</h2>
+            <ul>
+                <li><b>Change how Discord looks</b> with <a href="/themes">Discord themes</a> or your own CSS</li>
+                <li><b>Add missing features</b> with <a href="/plugins">Discord plugins</a>, such as message reminders, translation and bookmarks</li>
+                <li><b>Cut down on noise</b> with quiet hours, keyword alerts and a focus mode</li>
+                <li><b>Keep more to yourself</b> by removing location data from photos and blocking Discord's tracking</li>
+            </ul>
+        </section>
+
+        <section class="card card-pad wide">
+            <h2>Discord client mods compared</h2>
+            <p>We make RustCord, so we're biased. All four are free, and the right one depends on what you need.</p>
+            <div class="mods">
+                {mods.map(m => (
+                    <div class="mod">
+                        <h3><a href={m.url}>{m.name}</a></h3>
+                        <p>{m.about}</p>
+                        <p><b>Pick it if:</b> {m.pick}</p>
+                    </div>
+                ))}
+            </div>
+        </section>
+
+        <section class="card card-pad">
+            <h2>Are Discord client mods safe?</h2>
+            <p>
+                Client mods are against Discord's Terms of Service. Discord hasn't been known to ban people just for
+                using one, but nobody can promise it never will. If losing your account would be a disaster, don't use
+                any client mod.
+            </p>
+            <p>
+                Only download a mod from its official website, and avoid plugins that send messages for you or spam
+                people. RustCord's <a href={GITHUB_URL}>code is public</a>, so anyone can check what it does.
+            </p>
+        </section>
+
+        <section class="card card-pad">
+            <h2>How do I get started?</h2>
+            <ol>
+                <li><a href="/download">Download RustCord</a> for Windows, macOS, Linux or your browser</li>
+                <li>Pick your Discord in the installer and press <b>Install</b></li>
+                <li>In Discord, open <b>Settings → RustCord → Plugins</b> and switch on what you like</li>
+            </ol>
+            <p>Already use Vencord? Your plugins, settings and themes come with you. <a href="/support">More answers</a></p>
+        </section>
+    </div>
+</Layout>
+
+<style>
+    .guide {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+        gap: 1rem;
+    }
+
+    .wide {
+        grid-column: 1 / -1;
+    }
+
+    h2 {
+        margin: 0 0 0.6rem;
+        font-size: 1.4rem;
+    }
+
+    h3 {
+        margin: 0;
+    }
+
+    li + li {
+        margin-top: 0.5rem;
+    }
+
+    .mods {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 1.25rem;
+        margin-top: 1.25rem;
+    }
+
+    .mod {
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+    }
+
+    .mod p {
+        margin: 0.5rem 0 0;
+    }
+</style>

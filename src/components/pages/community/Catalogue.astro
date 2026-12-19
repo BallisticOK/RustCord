@@ -1,12 +1,16 @@
 ---
 import "@styles/store.css";
-import type { ItemKind } from "@scripts/store";
+import { getItemPaths } from "@scripts/data";
+import { ITEM_PATHS, type ItemKind } from "@scripts/store";
 
 interface Props {
     kind: ItemKind;
 }
 
 const { kind } = Astro.props;
+
+// Plain links from build time, so search engines can find every item. The script swaps in the live list.
+const items = (await getItemPaths(kind)).flatMap(({ props }) => props.item ?? []);
 ---
 
 <div data-catalogue={kind}>
@@ -19,8 +23,21 @@ const { kind } = Astro.props;
         />
         <span class="catalogue-count muted" aria-live="polite"></span>
     </div>
-    <p class="catalogue-status">Loading…</p>
-    <div class="store-grid"></div>
+    <p class="catalogue-status" hidden={items.length > 0}>Loading…</p>
+    <div class="store-grid">
+        {items.map(i => (
+            <a class="store-card" href={ITEM_PATHS[kind] + i.id}>
+                <div class="card-head">
+                    <img src={i.author.avatar} alt="" loading="lazy" />
+                    <div>
+                        <h3>{i.name}</h3>
+                        <span class="muted">by {i.author.name} · v{i.version}</span>
+                    </div>
+                </div>
+                <p>{i.description}</p>
+            </a>
+        ))}
+    </div>
 </div>
 
 <script>
@@ -110,6 +127,7 @@ const { kind } = Astro.props;
                 document.dispatchEvent(new CustomEvent("rustcord:listings", { detail: { kind, count: items.length } }));
             })
             .catch(() => {
+                status.hidden = false;
                 status.textContent = `Couldn't load shared ${kind}s right now. Try again later.`;
             });
     });
