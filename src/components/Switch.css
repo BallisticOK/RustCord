@@ -14,8 +14,9 @@
 }
 
 .vc-switch-checked {
-    background: var(--brand-500);
-    border-color: var(--control-primary-border-default);
+    background: linear-gradient(135deg, var(--rc-accent, #b79dff), var(--rc-accent-2, #7fd6ff));
+    border-color: transparent;
+    box-shadow: 0 0 10px -1px rgba(var(--rc-accent-rgb, 183, 157, 255), 0.85);
 }
 
 .vc-switch-disabled {

@@ -19,6 +19,7 @@
 import ErrorBoundary from "@components/ErrorBoundary";
 import { handleComponentFailed } from "@components/handleComponentFailed";
 import { Paragraph } from "@components/Paragraph";
+import { RUSTCORD_STICKER } from "@utils/logo";
 import { onlyOnce } from "@utils/onlyOnce";
 import { Modal, openModal } from "@webpack/common";
 import type { ComponentType, PropsWithChildren, ReactNode } from "react";
@@ -26,6 +27,13 @@ import type { ComponentType, PropsWithChildren, ReactNode } from "react";
 export function SettingsTab({ intro, children }: PropsWithChildren<{ intro?: ReactNode; }>) {
     return (
         <section className="vc-settings-tab">
+            <div className="vc-settings-header">
+                <img className="vc-settings-header-mascot" src={RUSTCORD_STICKER} alt="" draggable={false} />
+                <div className="vc-settings-header-text">
+                    <span className="vc-settings-header-title">RustCord</span>
+                    <span className="vc-settings-header-sub">your cozy Discord, your way ✨</span>
+                </div>
+            </div>
             {intro && <Paragraph size="md" defaultColor={false} className="vc-settings-intro">{intro}</Paragraph>}
             {children}
         </section>
