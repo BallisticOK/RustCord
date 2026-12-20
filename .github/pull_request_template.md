@@ -2,9 +2,11 @@
 
 ## Screenshots <!-- Remove this section if not applicable -->
 
-## AI usage <!-- Remove this section if not applicable -->
+## Testing
 
-<!-- If you used AI, read https://github.com/BallisticOK/RustCord/blob/main/CONTRIBUTING.md#ai-policy. You must disclose all AI use and ensure compliance with the policy. -->
+<!-- What did you test, and what couldn't you test? -->
+
+## AI usage <!-- Optional. AI generated contributions are welcome. Remove this section if you don't need it -->
 
 ## Checklist before submitting
 <!-- To check a checkbox, replace the space between the brackets with an x: [x] -->
