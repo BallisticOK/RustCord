@@ -130,7 +130,7 @@ export function startCapture(
 
     try {
         context = new AudioContext();
-        const sampleRate = context.sampleRate;
+        const { sampleRate } = context;
         const buffer = createChunkBuffer(sampleRate * chunkSeconds);
         source = context.createMediaStreamSource(stream);
         processor = context.createScriptProcessor(4096, 1, 1);
