@@ -1,0 +1,38 @@
+.vc-scam-shield-badge {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.vc-scam-shield-low {
+    color: var(--text-warning, #faa61a);
+}
+
+.vc-scam-shield-medium {
+    color: var(--text-warning, #faa61a);
+}
+
+.vc-scam-shield-high {
+    color: var(--text-danger, #f04747);
+}
+
+.vc-scam-shield-reasons {
+    margin: 8px 0 8px 18px;
+    list-style: disc;
+}
+
+.vc-scam-shield-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.vc-scam-shield-record {
+    margin-bottom: 10px;
+}
