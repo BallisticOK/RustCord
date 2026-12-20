@@ -60,10 +60,14 @@ adb('install', '-r', apk);
 shell(`pm clear ${app}`);
 adb('logcat', '-c');
 shell(`am start -W -n ${activity}`);
+screenshot('0-loading');
 
 await test('first start downloads RustCord and opens Discord', async () => {
     page = await waitFor('Discord page', () => connect(isDiscord), 240);
-    return waitFor('login form', () => page.evaluate('document.querySelector("input[name=email]") && location.href'), 120);
+    const url = await waitFor('login form', () => page.evaluate('document.querySelector("input[name=email]") && location.href'), 120);
+    await waitFor('"Opening Discord App" to go away', () => page.evaluate('!document.body.innerText.includes("Opening Discord App")'), 30);
+    check(isInFront(), 'another app was opened');
+    return url;
 });
 screenshot('1-login');
 
@@ -78,6 +82,11 @@ if (page) {
     await test('RustCord ran before Discord and captured its code', async () => {
         await waitFor('modules', () => page.evaluate('!!RustCord.Webpack.wreq && !!RustCord.Webpack.Common.FluxDispatcher'), 30);
         return page.evaluate('RustCord.WebpackPatcher.patches.length + " patches waiting for code that loads after signing in"');
+    });
+    await test('Discord allows voice and video', () => {
+        const log = adb('logcat', '-d', '-s', 'RustCord:V').toString();
+        check(log.includes('[BUILD INFO]'), 'Discord did not log anything');
+        check(!log.includes('WebRTC is not supported'), log.match(/WebRTC is not supported[^@]*/)?.[0]);
     });
     await test('styles are in the page', async () => {
         const size = await page.evaluate('document.getElementById("rustcord-android-css")?.textContent.length ?? 0');
@@ -117,6 +126,11 @@ await test('app settings open', async () => {
     await page.evaluate('void RustCordAndroidNative.openSettings()');
     await waitFor('settings', () => screenText().includes('Use desktop layout'), 20);
     screenshot('3-settings');
+    shell('input keyevent KEYCODE_BACK');
+    shell('cmd uimode night yes');
+    await page.evaluate('void RustCordAndroidNative.openSettings()');
+    await waitFor('settings in dark mode', () => screenText().includes('Use desktop layout'), 20);
+    screenshot('3-settings-dark');
     shell('input keyevent KEYCODE_BACK');
 });
 

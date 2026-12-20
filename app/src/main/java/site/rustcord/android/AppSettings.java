@@ -62,6 +62,11 @@ public class AppSettings {
         prefs(ctx).edit().putString(KEY_BRANCH, branch).apply();
     }
 
+    /** Discord switches voice and video off when it sees a WebView, so look like the Chrome the WebView is made from. */
+    public static String mobileUserAgent(String webViewUserAgent) {
+        return webViewUserAgent.replace("; wv)", ")").replaceFirst("Version/[\\d.]+ ", "");
+    }
+
     public static String desktopUserAgent(String currentUserAgent) {
         var matcher = CHROME_VERSION.matcher(currentUserAgent);
         var chromeVersion = matcher.find() ? matcher.group() : "Chrome/120.0.0.0";

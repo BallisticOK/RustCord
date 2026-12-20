@@ -7,7 +7,7 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.res.Configuration;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
@@ -18,12 +18,14 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.RadioGroup;
 import android.widget.Switch;
 import android.widget.Toast;
@@ -77,8 +79,8 @@ public class MainActivity extends Activity {
 
         applyWindowInsets();
 
-        var isDarkMode = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        wv.setBackgroundColor(isDarkMode ? 0xff313338 : 0xffffffff);
+        setBarColor(getColor(R.color.background));
+        wv.setBackgroundColor(getColor(R.color.background));
 
         wv.setWebViewClient(new AppWebViewClient(this));
         wv.setWebChromeClient(new AppChromeClient(this));
@@ -200,6 +202,25 @@ public class MainActivity extends Activity {
             else moveTaskToBack(true);
         });
         return true;
+    }
+
+    /** Colours the areas behind Android's status and navigation bars, with icons that stay readable on it. */
+    @SuppressWarnings("deprecation") // the replacements do not exist on older phones
+    void setBarColor(int color) {
+        findViewById(R.id.root).setBackgroundColor(color);
+        getWindow().setStatusBarColor(color);
+        getWindow().setNavigationBarColor(color);
+
+        var isLight = Color.red(color) * 0.299 + Color.green(color) * 0.587 + Color.blue(color) * 0.114 > 150;
+        var decorView = getWindow().getDecorView();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            var light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            decorView.getWindowInsetsController().setSystemBarsAppearance(isLight ? light : 0, light);
+        } else {
+            var light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) light |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            decorView.setSystemUiVisibility(isLight ? light : 0);
+        }
     }
 
     void enterFullscreen(View view, WebChromeClient.CustomViewCallback callback) {
@@ -368,7 +389,7 @@ public class MainActivity extends Activity {
         s.setUserAgentString(
                 AppSettings.isDesktopUiEnabled(this)
                         ? AppSettings.desktopUserAgent(defaultUserAgent)
-                        : defaultUserAgent
+                        : AppSettings.mobileUserAgent(defaultUserAgent)
         );
     }
 
@@ -413,9 +434,14 @@ public class MainActivity extends Activity {
         editor.setMinLines(10);
         editor.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
 
+        var box = new FrameLayout(this);
+        var padding = Math.round(20 * getResources().getDisplayMetrics().density);
+        box.setPadding(padding, padding / 2, padding, 0);
+        box.addView(editor);
+
         new AlertDialog.Builder(this)
                 .setTitle(R.string.quick_css)
-                .setView(editor)
+                .setView(box)
                 .setCancelable(false)
                 .setPositiveButton(R.string.save, (dialog, which) -> wv.evaluateJavascript(
                         "RustCordNative.quickCss.set(" + JSONObject.quote(editor.getText().toString()) + ")", null))

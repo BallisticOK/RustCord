@@ -26,7 +26,9 @@ public class AppWebViewClient extends WebViewClient {
         // Embedded frames, such as captchas, load in place
         if (!request.isForMainFrame() || Utils.isDiscordUrl(request.getUrl())) return false;
 
-        activity.openExternally(request.getUrl());
+        // Discord's site tries to switch to the official app by itself. Only leave when the user tapped something.
+        if (request.hasGesture()) activity.openExternally(request.getUrl());
+        else Logger.i("Stopped the page from opening " + request.getUrl().getScheme() + "://" + request.getUrl().getHost());
         return true;
     }
 

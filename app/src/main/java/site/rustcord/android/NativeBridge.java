@@ -1,5 +1,6 @@
 package site.rustcord.android;
 
+import android.graphics.Color;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 
@@ -36,6 +37,11 @@ public class NativeBridge {
             return;
         }
         activity.runOnUiThread(() -> activity.saveFile(name, mimeType, data));
+    }
+
+    @JavascriptInterface
+    public void setBarColor(int red, int green, int blue) {
+        activity.runOnUiThread(() -> activity.setBarColor(Color.rgb(red, green, blue)));
     }
 
     @JavascriptInterface

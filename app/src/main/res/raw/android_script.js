@@ -59,6 +59,20 @@
         });
     });
 
+    // Makes the areas behind the status and navigation bars match Discord's theme
+    const canvas = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
+    function updateBarColor() {
+        canvas.clearRect(0, 0, 1, 1);
+        canvas.fillStyle = getComputedStyle(document.body).backgroundColor;
+        canvas.fillRect(0, 0, 1, 1);
+        const [red, green, blue, alpha] = canvas.getImageData(0, 0, 1, 1).data;
+        if (alpha === 255) native.setBarColor(red, green, blue);
+    }
+    addEventListener("load", () => {
+        updateBarColor();
+        new MutationObserver(updateBarColor).observe(document.documentElement, { attributeFilter: ["class", "style"] });
+    });
+
     window.RustCordMobile = {
         // Returns true if this did something, false if the app should move to the background
         onBackPress() {
