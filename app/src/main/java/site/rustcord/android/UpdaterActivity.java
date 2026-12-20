@@ -1,4 +1,4 @@
-package dev.vendicated.vencord;
+package site.rustcord.android;
 
 import android.app.Activity;
 import android.os.Bundle;
@@ -9,6 +9,6 @@ public class UpdaterActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        VencordUpdaterDialog.show(this, null, this::finish);
+        UpdaterDialog.show(this, null, this::finish);
     }
 }

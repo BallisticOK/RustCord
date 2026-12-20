@@ -1,13 +1,13 @@
-package dev.vendicated.vencord;
+package site.rustcord.android;
 
 import android.content.Context;
 
 public class DiscordBranch {
     public static int getRadioButtonId(Context ctx) {
-        switch (VendroidSettings.getBranch(ctx)) {
-            case VendroidSettings.BRANCH_PTB:
+        switch (AppSettings.getBranch(ctx)) {
+            case AppSettings.BRANCH_PTB:
                 return R.id.branch_ptb;
-            case VendroidSettings.BRANCH_CANARY:
+            case AppSettings.BRANCH_CANARY:
                 return R.id.branch_canary;
             default:
                 return R.id.branch_stable;
@@ -17,20 +17,20 @@ public class DiscordBranch {
     public static void setFromRadioButtonId(Context ctx, int radioButtonId) {
         String branch;
         if (radioButtonId == R.id.branch_ptb) {
-            branch = VendroidSettings.BRANCH_PTB;
+            branch = AppSettings.BRANCH_PTB;
         } else if (radioButtonId == R.id.branch_canary) {
-            branch = VendroidSettings.BRANCH_CANARY;
+            branch = AppSettings.BRANCH_CANARY;
         } else {
-            branch = VendroidSettings.BRANCH_STABLE;
+            branch = AppSettings.BRANCH_STABLE;
         }
-        VendroidSettings.setBranch(ctx, branch);
+        AppSettings.setBranch(ctx, branch);
     }
 
     public static String getWebUrl(Context ctx) {
-        switch (VendroidSettings.getBranch(ctx)) {
-            case VendroidSettings.BRANCH_PTB:
+        switch (AppSettings.getBranch(ctx)) {
+            case AppSettings.BRANCH_PTB:
                 return "https://ptb.discord.com/";
-            case VendroidSettings.BRANCH_CANARY:
+            case AppSettings.BRANCH_CANARY:
                 return "https://canary.discord.com/";
             default:
                 return "https://discord.com/";

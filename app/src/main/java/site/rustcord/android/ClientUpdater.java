@@ -1,7 +1,6 @@
-package dev.vendicated.vencord;
+package site.rustcord.android;
 
 import android.content.Context;
-import android.widget.Toast;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -12,13 +11,11 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.Callable;
 
-public final class VencordUpdater {
+public final class ClientUpdater {
     private static final String JS_BUNDLE = "browser.js";
     private static final String CSS_BUNDLE = "browser.css";
     private static final String[] BUNDLES = {JS_BUNDLE, CSS_BUNDLE};
@@ -46,36 +43,49 @@ public final class VencordUpdater {
         return js.isFile() && js.length() > 0;
     }
 
-    /** Installs the bundles if missing. Returns true if it had to download them. */
-    public static boolean ensureInstalled(Context ctx) throws IOException {
-        if (isInstalled(ctx)) return false;
+    /** Installs the bundles if they are missing. */
+    public static void ensureInstalled(Context ctx) throws IOException {
+        if (isInstalled(ctx)) return;
 
-        Toast.makeText(ctx, R.string.downloading_vencord, Toast.LENGTH_LONG).show();
-        installRelease(ctx, withRetries(VencordUpdater::fetchLatestRelease));
-        return true;
+        Release release;
+        try {
+            release = fetchLatestRelease();
+        } catch (IOException ex) {
+            // GitHub's API allows few requests per address and phones often share one, but downloads have no such limit.
+            // With no version known, the next update check replaces this copy.
+            Logger.w("Could not look up the newest client, downloading it directly: " + ex);
+            var assets = new HashMap<String, String>();
+            for (var name : BUNDLES) assets.put(name, Constants.CLIENT_DOWNLOAD_URL + name);
+            release = new Release(null, "RustCord", assets);
+        }
+        installRelease(ctx, release);
     }
 
-    /** Downloads the latest release if it differs from the installed one. Never throws. */
-    public static void autoUpdate(Context ctx) {
+    /**
+     * Downloads the latest release if it differs from the installed one, for the next time the app starts.
+     * Returns the release if there was one. Never throws.
+     */
+    public static Release autoUpdate(Context ctx) {
         try {
             var release = fetchLatestRelease();
-            if (release.hash.equals(VendroidSettings.getInstalledHash(ctx))) return;
+            if (release.hash.equals(AppSettings.getInstalledHash(ctx))) return null;
 
             installRelease(ctx, release);
-            Toast.makeText(ctx, ctx.getString(R.string.updated_to, release.title), Toast.LENGTH_SHORT).show();
+            return release;
         } catch (IOException ex) {
-            Logger.w("Failed to auto update Vencord: " + ex);
+            Logger.w("Failed to auto update RustCord: " + ex);
+            return null;
         }
     }
 
     public static void loadBundles(Context ctx) throws IOException {
-        HttpClient.VencordRuntime = readBundle(new File(bundleDir(ctx), JS_BUNDLE));
+        HttpClient.clientJs = readBundle(new File(bundleDir(ctx), JS_BUNDLE));
         var css = new File(bundleDir(ctx), CSS_BUNDLE);
-        HttpClient.VencordCss = css.isFile() ? readBundle(css) : "";
+        HttpClient.clientCss = css.isFile() ? readBundle(css) : "";
     }
 
     public static Release fetchLatestRelease() throws IOException {
-        try (var is = open(Constants.RELEASE_API_URL).getInputStream()) {
+        try (var is = HttpClient.open(Constants.CLIENT_RELEASE_API_URL).getInputStream()) {
             var json = new JSONObject(HttpClient.readAsText(is));
 
             var title = json.optString("name", "").trim();
@@ -100,58 +110,38 @@ public final class VencordUpdater {
         }
     }
 
-    public static void installRelease(Context ctx, Release release) throws IOException {
+    public static synchronized void installRelease(Context ctx, Release release) throws IOException {
         var dir = bundleDir(ctx);
         if (!dir.isDirectory() && !dir.mkdirs()) {
             throw new IOException("Failed to create " + dir);
         }
 
+        // Download everything before replacing anything, so a lost connection can't leave mismatched files
         for (var name : BUNDLES) {
             var url = release.assetUrl(name);
-            if (url == null || url.isEmpty()) {
-                if (name.equals(JS_BUNDLE))
-                    throw new IOException("Release " + release.title + " has no " + name);
-                continue;
-            }
+            if (url == null || url.isEmpty()) throw new IOException(release.title + " has no " + name);
 
-            var dest = new File(dir, name);
             withRetries(() -> {
-                download(url, dest);
+                download(url, new File(dir, name + ".tmp"));
                 return null;
             });
         }
+        for (var name : BUNDLES) {
+            if (!new File(dir, name + ".tmp").renameTo(new File(dir, name))) {
+                throw new IOException("Failed to replace " + name);
+            }
+        }
 
-        VendroidSettings.setInstalledHash(ctx, release.hash);
+        AppSettings.setInstalledHash(ctx, release.hash);
     }
 
     private static File bundleDir(Context ctx) {
-        return new File(ctx.getFilesDir(), "vencord");
-    }
-
-    private static HttpURLConnection open(String url) throws IOException {
-        var conn = (HttpURLConnection) new URL(url).openConnection();
-        conn.setRequestProperty("User-Agent", Constants.USER_AGENT);
-        conn.setRequestProperty("Accept", "application/vnd.github+json");
-        conn.setConnectTimeout(15000);
-        conn.setReadTimeout(30000);
-        if (conn.getResponseCode() >= 300) {
-            throw new HttpClient.HttpException(conn);
-        }
-        return conn;
+        return new File(ctx.getFilesDir(), "rustcord");
     }
 
     private static void download(String url, File dest) throws IOException {
-        var tmp = new File(dest.getPath() + ".tmp");
-        try (var is = open(url).getInputStream(); var os = new FileOutputStream(tmp)) {
+        try (var is = HttpClient.open(url).getInputStream(); var os = new FileOutputStream(dest)) {
             copy(is, os);
-        } catch (IOException ex) {
-            tmp.delete();
-            throw ex;
-        }
-
-        if (!tmp.renameTo(dest)) {
-            tmp.delete();
-            throw new IOException("Failed to move downloaded file to " + dest);
         }
     }
 
@@ -176,7 +166,7 @@ public final class VencordUpdater {
                 return task.call();
             } catch (Exception ex) {
                 lastError = ex instanceof IOException ? (IOException) ex : new IOException(ex);
-                Logger.w("Vencord download attempt " + attempt + " failed: " + ex);
+                Logger.w("RustCord download attempt " + attempt + " failed: " + ex);
                 if (attempt < MAX_ATTEMPTS) {
                     try {
                         Thread.sleep(1000L * attempt);
@@ -187,6 +177,6 @@ public final class VencordUpdater {
                 }
             }
         }
-        throw lastError == null ? new IOException("Vencord download failed") : lastError;
+        throw lastError == null ? new IOException("RustCord download failed") : lastError;
     }
 }

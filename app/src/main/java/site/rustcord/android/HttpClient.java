@@ -1,12 +1,10 @@
-package dev.vendicated.vencord;
-
-import android.app.Activity;
-import android.content.res.Resources;
+package site.rustcord.android;
 
 import androidx.annotation.NonNull;
 
 import java.io.*;
 import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.Locale;
 
 public class HttpClient {
@@ -32,31 +30,26 @@ public class HttpClient {
                             readAsText(es)
                     );
                 } catch (IOException ex) {
-                    message = "Error while building message lmao. Url is " + conn.getURL().toString();
+                    message = "Could not read the error from " + conn.getURL().toString();
                 }
             }
             return message;
         }
     }
 
-    public static String VencordRuntime;
-    public static String VencordMobileRuntime;
-    public static String VencordCss;
+    public static String clientJs;
+    public static String clientCss;
 
-    public static void fetchVencord(Activity activity) throws IOException {
-        if (VencordRuntime != null) return;
-
-        var res = activity.getResources();
-        try (var is = res.openRawResource(R.raw.vendroid_script)) {
-            VencordMobileRuntime = readAsText(is);
+    static HttpURLConnection open(String url) throws IOException {
+        var conn = (HttpURLConnection) new URL(url).openConnection();
+        conn.setRequestProperty("User-Agent", Constants.USER_AGENT);
+        conn.setRequestProperty("Accept", "application/vnd.github+json");
+        conn.setConnectTimeout(15000);
+        conn.setReadTimeout(30000);
+        if (conn.getResponseCode() >= 300) {
+            throw new HttpException(conn);
         }
-
-        var freshlyInstalled = VencordUpdater.ensureInstalled(activity);
-        if (!freshlyInstalled && VendroidSettings.isAutoUpdatesEnabled(activity)) {
-            VencordUpdater.autoUpdate(activity);
-        }
-
-        VencordUpdater.loadBundles(activity);
+        return conn;
     }
 
     static String readAsText(InputStream is) throws IOException {

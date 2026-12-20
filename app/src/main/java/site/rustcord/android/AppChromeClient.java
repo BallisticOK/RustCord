@@ -1,21 +1,28 @@
-package dev.vendicated.vencord;
+package site.rustcord.android;
 
-import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.net.Uri;
-import android.webkit.*;
+import android.view.View;
+import android.webkit.ConsoleMessage;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebView;
 
 import java.util.Locale;
 
-public class VChromeClient extends WebChromeClient {
+public class AppChromeClient extends WebChromeClient {
     private final MainActivity activity;
 
-    public VChromeClient(MainActivity activity) {
+    public AppChromeClient(MainActivity activity) {
         this.activity = activity;
     }
 
     @Override
     public boolean onConsoleMessage(ConsoleMessage msg) {
+        // The page can log private things, so only debug builds copy them to the system log
+        if (!BuildConfig.DEBUG) return true;
+
         var m = String.format(Locale.ENGLISH, "[Javascript] %s @ %d: %s", msg.message(), msg.lineNumber(), msg.sourceId());
         switch (msg.messageLevel()) {
             case DEBUG:
@@ -32,6 +39,26 @@ public class VChromeClient extends WebChromeClient {
                 break;
         }
         return true;
+    }
+
+    @Override
+    public void onPermissionRequest(PermissionRequest request) {
+        activity.requestMediaPermission(request);
+    }
+
+    @Override
+    public void onPermissionRequestCanceled(PermissionRequest request) {
+        activity.cancelMediaPermission(request);
+    }
+
+    @Override
+    public void onShowCustomView(View view, CustomViewCallback callback) {
+        activity.enterFullscreen(view, callback);
+    }
+
+    @Override
+    public void onHideCustomView() {
+        activity.exitFullscreen();
     }
 
     @Override

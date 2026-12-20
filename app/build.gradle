@@ -2,16 +2,31 @@ plugins {
     id 'com.android.application'
 }
 
+// The workflow passes its run number, so every build is newer than the last
+def buildNumber = (findProperty('buildNumber') ?: '1') as int
+def keystorePath = System.getenv('ANDROID_KEYSTORE')
+
 android {
-    namespace = 'dev.vendicated.vencord'
+    namespace = 'site.rustcord.android'
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "dev.vendicated.vencord"
-        minSdk = 21
+        applicationId = "site.rustcord.android"
+        minSdk = 24
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.1.0"
+        versionCode = buildNumber
+        versionName = "1.0.${buildNumber}"
+    }
+
+    signingConfigs {
+        if (keystorePath) {
+            release {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias = 'rustcord'
+                keyPassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
     }
 
     buildTypes {
@@ -21,6 +36,7 @@ android {
 
         release {
             minifyEnabled = false
+            if (keystorePath) signingConfig = signingConfigs.release
         }
     }
     compileOptions {
@@ -35,4 +51,5 @@ android {
 
 dependencies {
     implementation 'androidx.annotation:annotation:1.9.1'
+    implementation 'androidx.webkit:webkit:1.14.0'
 }

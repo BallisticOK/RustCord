@@ -1,0 +1,118 @@
+name: Android
+# Every push builds and tests the app. Publishing it is a separate choice: run this workflow by hand with "release" on.
+on:
+    push:
+        branches:
+            - android
+            - android-*
+        paths-ignore:
+            - "**.md"
+    workflow_dispatch:
+        inputs:
+            release:
+                description: Publish this build for everyone
+                type: boolean
+                default: false
+
+permissions:
+    contents: read
+    actions: read
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - name: Setup JDK
+              uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+              with:
+                  java-version: 21
+                  distribution: temurin
+
+            - name: Setup Android SDK
+              uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+            - name: Install Android SDK platform
+              run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+            - name: Build
+              run: |
+                  export ANDROID_KEYSTORE="$RUNNER_TEMP/release.jks"
+                  base64 -d <<< "$KEYSTORE_BASE64" > "$ANDROID_KEYSTORE"
+                  ./gradlew lintDebug assembleDebug assembleRelease -PbuildNumber=${{ github.run_number }}
+                  rm "$ANDROID_KEYSTORE"
+                  mkdir apk
+                  mv app/build/outputs/apk/debug/app-debug.apk apk/RustCord-Pocket-debug.apk
+                  mv app/build/outputs/apk/release/app-release.apk apk/RustCord-Pocket.apk
+                  "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs apk/RustCord-Pocket.apk
+              env:
+                  KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+                  ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+
+            - name: Upload APKs
+              uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+              with:
+                  name: RustCord-Pocket
+                  path: apk
+
+    test:
+        needs: build
+        runs-on: ubuntu-latest
+        timeout-minutes: 40
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - name: Use Node.js
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 24
+
+            - name: Download APKs
+              run: gh run download ${{ github.run_id }} -R ${{ github.repository }} -n RustCord-Pocket -D apk
+              env:
+                  GH_TOKEN: ${{ github.token }}
+
+            - name: Start an emulator and run the tests
+              run: |
+                  echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+                  sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+                  export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+                  IMAGE="system-images;android-36;google_apis;x86_64"
+                  (yes || true) | sdkmanager --install emulator platform-tools "$IMAGE" > /dev/null
+                  echo no | avdmanager create avd -n test -k "$IMAGE" -d pixel_6
+                  emulator -avd test -no-window -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
+                  timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat emulator.log; exit 1; }
+                  adb shell settings put global window_animation_scale 0
+                  adb shell dumpsys webviewupdate | grep -i "current webview" || true
+                  node scripts/smokeTest.mjs apk/RustCord-Pocket-debug.apk screenshots
+
+            - name: Upload screenshots
+              if: always()
+              uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+              with:
+                  name: screenshots
+                  path: screenshots
+
+    release:
+        needs: [build, test]
+        if: github.event_name == 'workflow_dispatch' && inputs.release && github.ref == 'refs/heads/android'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            actions: read
+        steps:
+            - name: Publish
+              run: |
+                  gh run download ${{ github.run_id }} -n RustCord-Pocket -D apk
+                  # The app compares the last number of this name with its own version. --latest=false keeps "Latest" on the installer.
+                  TITLE="RustCord Pocket 1.0.${{ github.run_number }}"
+                  NOTES="**Experimental.** RustCord for Android, based on Vendroid. Download RustCord-Pocket.apk and open it to install or update."
+                  gh release view android > /dev/null 2>&1 || gh release create android --target "${{ github.sha }}" --prerelease --latest=false --title "$TITLE" --notes "$NOTES"
+                  gh release upload android --clobber apk/RustCord-Pocket.apk
+                  gh release edit android --prerelease --latest=false --title "$TITLE" --notes "$NOTES"
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}

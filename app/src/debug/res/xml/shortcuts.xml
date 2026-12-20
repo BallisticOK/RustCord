@@ -8,7 +8,7 @@
         android:shortcutLongLabel="@string/open_updater">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="dev.vendicated.vencord.dbg"
-            android:targetClass="dev.vendicated.vencord.UpdaterActivity" />
+            android:targetPackage="site.rustcord.android.dbg"
+            android:targetClass="site.rustcord.android.UpdaterActivity" />
     </shortcut>
 </shortcuts>

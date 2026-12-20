@@ -3,12 +3,11 @@
 import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
-const debugPackage = 'dev.vendicated.vencord.dbg';
-const commandTimeout = 5_000;
-const discoveryTimeout = 30_000;
+const debugPackage = 'site.rustcord.android.dbg';
+const commandTimeout = 30_000;
+const discoveryTimeout = 120_000;
 
 const exec = promisify(execFile);
 
@@ -168,14 +167,9 @@ export async function connect({ packageName = debugPackage, matches = () => true
         throw new Error('Invalid Android package name.');
     }
 
-    const launcher = fileURLToPath(new URL('./launchEmulator', import.meta.url));
-    const { stdout } = await exec(launcher, ['--running'], { timeout: commandTimeout });
+    // Set ANDROID_SERIAL if more than one device is connected
+    const { stdout } = await exec('adb', ['get-serialno'], { timeout: commandTimeout });
     const serial = stdout.trim();
-    const bootStatus = await adb(serial, 'shell', 'getprop', 'sys.boot_completed');
-
-    if (bootStatus !== '1') {
-        throw new Error(`Wait for ${serial} to finish booting with scripts/launchEmulator.`);
-    }
 
     const deadline = Date.now() + discoveryTimeout;
 

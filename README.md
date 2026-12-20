@@ -1,13 +1,28 @@
-# Vendroid
+# RustCord Pocket
 
-Vendroid is a custom Discord client for Android that uses the same Discord web app as desktop.
+RustCord for Android: Discord's website in its own app, with RustCord's plugins and themes built in.
 
-Discord's web site is pretty bad and slow on mobile, so you should probably use a [proper mobile mod](https://vencord.dev/support/#Is-there-a-mobile-version-of-Vencord?) instead
+**Experimental.** There is no public release yet.
 
-| | |
-|:--:|:--:|
-|![image](https://github.com/Vencord/Vendroid/assets/45497981/e6464167-78b1-4f38-8e96-bb355ea5bbc3)|![image](https://github.com/Vencord/Vendroid/assets/45497981/3f6b278e-f18d-4cae-964f-f357f06ca2bd)|
+## Good to know
 
-## Download
+- This is Discord's mobile website, not Discord's Android app. It is slower and has no push notifications.
+- Plugins that need the desktop app, such as DiscordMCP, don't work here. Community plugins and themes can't be installed here yet either.
+- RustCord updates itself inside the app. When the app itself has a new version, it tells you.
+- It needs Android 7 or newer.
 
-Visit the [latest release](https://github.com/Vencord/Vendroid/releases/latest), grab the apk and install it
+## For developers
+
+| What | Where |
+|---|---|
+| The app | `app/src/main/java/site/rustcord/android/` |
+| Code that runs on Discord's page | `app/src/main/res/raw/android_script.js` |
+| RustCord itself | the [`main`](https://github.com/BallisticOK/RustCord/tree/main) branch, downloaded as `browser.js` and `browser.css` |
+
+Every push to `android` builds the app and tests it on an emulator. The APK and screenshots are attached to the run. Nothing is released until someone runs the **Android** workflow by hand with **release** switched on.
+
+With a phone or emulator connected, `./gradlew installDebug` installs the debug version next to the normal one, `node scripts/smokeTest.mjs <apk> <folder>` runs the tests, and `node scripts/cdp.mjs eval "location.href"` runs code on the page.
+
+## Credits
+
+Based on [Vendroid](https://github.com/Vencord/Vendroid) by Vendicated and contributors. GPL-3.0, see [LICENSE](LICENSE).

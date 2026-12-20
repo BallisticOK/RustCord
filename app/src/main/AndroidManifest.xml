@@ -3,20 +3,28 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Voice and video. Android asks the user the first time Discord wants them. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
+    <!-- allowBackup is off because a backup would include the Discord login.
+         enableOnBackInvokedCallback is off because Android 16 otherwise stops sending the back key MainActivity handles. -->
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:enableOnBackInvokedCallback="false"
         android:supportsRtl="true"
         android:theme="@style/LoadingTheme"
-        tools:targetApi="31"
-        >
+        tools:targetApi="33">
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:configChanges="orientation|keyboardHidden|screenSize|layoutDirection"
+            android:configChanges="orientation|keyboard|keyboardHidden|navigation|screenSize|smallestScreenSize|screenLayout|layoutDirection|density|fontScale|uiMode"
             android:launchMode="singleTask"
             android:theme="@style/LoadingTheme">
             <intent-filter>
@@ -26,16 +34,14 @@
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
-            <intent-filter android:autoVerify="true">
+            <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="https" />
-                <data android:scheme="http" />
                 <data android:host="discord.com" />
-                <data android:host="*.discord.com" />
-                <data android:host="discordapp.com" />
-                <data android:host="*.discordapp.com" />
+                <data android:host="ptb.discord.com" />
+                <data android:host="canary.discord.com" />
             </intent-filter>
         </activity>
         <activity

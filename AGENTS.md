@@ -1,11 +1,11 @@
-An android app that uses Webview to load discord.com and injects Vencord
+# RustCord Pocket (Android)
 
-- Run `serial=$(scripts/launchEmulator)` to start or reuse an emulator and wait for Android to finish booting. Run emulator ADB commands with `adb -s "$serial"`.
-- Open Vendroid Debug with `adb -s "$serial" shell am start -n dev.vendicated.vencord.dbg/dev.vendicated.vencord.MainActivity`.
-- Run `scripts/ensureLoggedIn` after opening the debug app. It checks the Discord session and uses `DISCORD_TOKEN` from the repository `.env` if login is needed. If the script reports a missing token, ask the user to add it to `.env`.
-- Use Chrome DevTools or `scripts/cdp.mjs` to debug the WebView. For example, run `scripts/cdp.mjs eval 'location.href'`, pipe JavaScript to `scripts/cdp.mjs eval -`, or run `scripts/cdp.mjs send Page.reload`. The CDP and login scripts use Node.js 24.
-- Javascript code inside the webview can interact with Discord & Vencord, put it in `app/src/main/res/raw/vendroid_script.js`
-- Vencord exposes the entire API as `window.Vencord`, explore this
-- Read Vencord code when relevant. You can probably find it cloned at `../Vencord` or `../vencord`. If not, you can clone it yourself from https://github.com/Vendicated/Vencord.
+An Android app that opens discord.com in a WebView and runs RustCord's web build (`browser.js`) in it. See [README.md](README.md) for where things are and how to test.
 
-After finishing changes, use `./gradlew installDebug` to install the latest debug app to my phone
+- Package `site.rustcord.android` must never change, and neither may the signing key: phones refuse updates that change either.
+- Anything from a link, an intent or the page is untrusted. Quote it with `JSONObject.quote` before it goes into `evaluateJavascript`.
+- `RustCordAndroidNative` is visible to frames embedded in Discord. Never let it return private data or act without showing something to the user.
+- Do network and file work off the main thread.
+- Never ask for, store or commit Discord tokens. Test signed-in features with a person at the phone.
+- Pull in Vendroid's fixes from the `upstream` remote. Never push there.
+- Commits end with `Assisted-by: <model>`.

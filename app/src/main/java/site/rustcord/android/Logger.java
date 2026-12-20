@@ -1,9 +1,9 @@
-package dev.vendicated.vencord;
+package site.rustcord.android;
 
 import android.util.Log;
 
 public final class Logger {
-    private static final String TAG = "Vendroid";
+    private static final String TAG = "RustCord";
 
     public static void e(String message) {
         Log.e(TAG, message);

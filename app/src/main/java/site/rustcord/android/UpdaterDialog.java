@@ -1,4 +1,4 @@
-package dev.vendicated.vencord;
+package site.rustcord.android;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -15,21 +15,21 @@ import android.widget.Toast;
 import java.io.IOException;
 
 /** Shared updater UI for the app and the launcher shortcut. */
-public final class VencordUpdaterDialog {
-    private VencordUpdaterDialog() {}
+public final class UpdaterDialog {
+    private UpdaterDialog() {}
 
     public static void show(Activity activity, Runnable onUpdated, Runnable onDismiss) {
-        var view = activity.getLayoutInflater().inflate(R.layout.dialog_vencord_updater, null);
+        var view = activity.getLayoutInflater().inflate(R.layout.dialog_updater, null);
         var autoUpdateSwitch = (Switch) view.findViewById(R.id.auto_update_switch);
         var status = (TextView) view.findViewById(R.id.update_status);
         var updateButton = (Button) view.findViewById(R.id.update_button);
 
-        autoUpdateSwitch.setChecked(VendroidSettings.isAutoUpdatesEnabled(activity));
+        autoUpdateSwitch.setChecked(AppSettings.isAutoUpdatesEnabled(activity));
         autoUpdateSwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
-                VendroidSettings.setAutoUpdatesEnabled(activity, isChecked));
+                AppSettings.setAutoUpdatesEnabled(activity, isChecked));
 
         var dialog = new AlertDialog.Builder(activity)
-                .setTitle(R.string.vencord_updater)
+                .setTitle(R.string.updater)
                 .setView(view)
                 .setPositiveButton(android.R.string.ok, null);
         if (onDismiss != null) dialog.setOnDismissListener(ignored -> onDismiss.run());
@@ -44,8 +44,8 @@ public final class VencordUpdaterDialog {
 
         new Thread(() -> {
             try {
-                var release = VencordUpdater.fetchLatestRelease();
-                var installedHash = VendroidSettings.getInstalledHash(activity);
+                var release = ClientUpdater.fetchLatestRelease();
+                var installedHash = AppSettings.getInstalledHash(activity);
 
                 activity.runOnUiThread(() -> {
                     if (activity.isFinishing()) return;
@@ -54,7 +54,7 @@ public final class VencordUpdaterDialog {
                         return;
                     }
 
-                    var installed = installedHash == null ? activity.getString(R.string.unknown_version) : "DevBuild " + installedHash;
+                    var installed = installedHash == null ? activity.getString(R.string.unknown_version) : "RustCord " + installedHash;
                     setUpdateStatus(status, activity.getString(R.string.update_available, release.title, installed),
                             release.hash, installedHash);
                     updateButton.setText(R.string.update);
@@ -63,7 +63,7 @@ public final class VencordUpdaterDialog {
                     updateButton.setOnClickListener(v -> installUpdate(activity, release, status, updateButton, onUpdated));
                 });
             } catch (IOException ex) {
-                Logger.e("Failed to check for Vencord updates", ex);
+                Logger.e("Failed to check for RustCord updates", ex);
                 activity.runOnUiThread(() -> {
                     if (!activity.isFinishing()) status.setText(activity.getString(R.string.update_check_failed, ex.getMessage()));
                 });
@@ -87,14 +87,14 @@ public final class VencordUpdaterDialog {
         status.setMovementMethod(LinkMovementMethod.getInstance());
     }
 
-    private static void installUpdate(Activity activity, VencordUpdater.Release release, TextView status,
+    private static void installUpdate(Activity activity, ClientUpdater.Release release, TextView status,
                                       Button updateButton, Runnable onUpdated) {
         updateButton.setEnabled(false);
         updateButton.setText(R.string.updating);
         new Thread(() -> {
             try {
-                VencordUpdater.installRelease(activity, release);
-                VencordUpdater.loadBundles(activity);
+                ClientUpdater.installRelease(activity, release);
+                ClientUpdater.loadBundles(activity);
                 activity.runOnUiThread(() -> {
                     if (activity.isFinishing()) return;
                     setUpdateStatus(status, activity.getString(R.string.updated_to, release.title), release.hash);
@@ -103,7 +103,7 @@ public final class VencordUpdaterDialog {
                     if (onUpdated != null) onUpdated.run();
                 });
             } catch (IOException ex) {
-                Logger.e("Failed to update Vencord", ex);
+                Logger.e("Failed to update RustCord", ex);
                 activity.runOnUiThread(() -> {
                     if (activity.isFinishing()) return;
                     status.setText(activity.getString(R.string.update_failed, ex.getMessage()));

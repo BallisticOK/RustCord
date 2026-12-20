@@ -1,19 +1,20 @@
 <resources>
-    <string name="app_name">Vendroid</string>
-    <string name="vendroid_settings">Vendroid Settings</string>
-    <string name="vencord_updater">Vencord Updater</string>
-    <string name="open_updater">Open Updater</string>
-    <string name="use_desktop_ui">Use desktop UI</string>
-    <string name="discord_branch">Discord branch</string>
+    <!-- Short, because home screens cut long names off. The app's full name is RustCord Pocket. -->
+    <string name="app_name">RustCord</string>
+    <string name="settings">RustCord Pocket settings</string>
+    <string name="updater">RustCord updater</string>
+    <string name="open_updater">Check for updates</string>
+    <string name="use_desktop_ui">Use desktop layout</string>
+    <string name="discord_branch">Discord version</string>
     <string name="branch_stable">Stable</string>
     <string name="branch_ptb">PTB</string>
     <string name="branch_canary">Canary</string>
-    <string name="discord_branch_change_notice">Changing branches will automatically reload the app. You will have to log in again.</string>
-    <string name="switching_discord_branch">Switching Discord branch...</string>
-    <string name="auto_updates">Auto updates</string>
+    <string name="discord_branch_change_notice">Changing this reloads the app, and you will have to log in again.</string>
+    <string name="switching_discord_branch">Switching Discord version…</string>
+    <string name="auto_updates">Update automatically</string>
     <string name="updates">Updates</string>
-    <string name="downloading_vencord">Downloading Vencord…</string>
-    <string name="vencord_download_failed">Failed to download Vencord. Please check your connection and try again.</string>
+    <string name="downloading_rustcord">Downloading RustCord…</string>
+    <string name="rustcord_download_failed">RustCord couldn\'t be downloaded. Check your connection and try again.</string>
     <string name="checking_for_updates">Checking for updates…</string>
     <string name="up_to_date">Up to date (%1$s)</string>
     <string name="update_available">Update available: %1$s (installed: %2$s)</string>
@@ -21,7 +22,19 @@
     <string name="update">Update</string>
     <string name="updating">Updating…</string>
     <string name="retry">Retry</string>
+    <string name="close">Close</string>
     <string name="update_failed">Update failed: %1$s</string>
-    <string name="update_check_failed">Failed to check for updates: %1$s</string>
+    <string name="update_check_failed">Couldn\'t check for updates: %1$s</string>
     <string name="updated_to">Updated to %1$s</string>
+    <string name="updated_for_next_start">%1$s is ready for the next time you open the app</string>
+    <string name="app_update_title">New version of the app</string>
+    <string name="app_update_message">%1$s is out. Download it and open the file to update. You stay logged in.</string>
+    <string name="download">Download</string>
+    <string name="later">Later</string>
+    <string name="quick_css">QuickCSS</string>
+    <string name="quick_css_hint">Type or paste CSS here</string>
+    <string name="save">Save</string>
+    <string name="file_saved">File saved</string>
+    <string name="file_save_failed">The file couldn\'t be saved</string>
+    <string name="no_app_for_link">No app on this phone can open that link</string>
 </resources>
