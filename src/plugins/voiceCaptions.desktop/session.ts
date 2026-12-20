@@ -12,6 +12,7 @@
 export interface ChunkToken {
     generation: number;
     epoch: number;
+    source: string;
 }
 
 export function createCaptionSession(maxInFlight = 2) {
@@ -20,14 +21,16 @@ export function createCaptionSession(maxInFlight = 2) {
     let generation = 0;
     let epoch = 0;
     let inFlight = 0;
+    let source = "system";
 
     return {
         // Returns the new generation, or null if a session is already
         // starting/active so overlapping starts cannot both capture.
-        requestStart(): number | null {
+        requestStart(startSource = "system"): number | null {
             if (state !== "idle") return null;
             state = "starting";
             paused = false;
+            source = startSource;
             return ++generation;
         },
         activate(gen: number): boolean {
@@ -60,7 +63,7 @@ export function createCaptionSession(maxInFlight = 2) {
         isPaused: () => paused,
         currentEpoch: () => epoch,
         token(): ChunkToken | null {
-            return state === "active" ? { generation, epoch } : null;
+            return state === "active" ? { generation, epoch, source } : null;
         },
         tryBeginChunk(token: ChunkToken): boolean {
             if (state !== "active" || paused) return false;
@@ -74,7 +77,9 @@ export function createCaptionSession(maxInFlight = 2) {
         },
         isCurrent(token: ChunkToken): boolean {
             return state === "active" && token.generation === generation && token.epoch === epoch;
-        }
+        },
+        isStartingOrActive: () => state !== "idle",
+        activeSource: () => source
     };
 }
 
@@ -82,4 +87,10 @@ export function createCaptionSession(maxInFlight = 2) {
 // attributed to a person. Only the microphone source is reliably "You".
 export function speakerLabelForSource(source: string): string {
     return source === "microphone" ? "You" : "System audio";
+}
+
+// If captions were started from a voice channel, leaving (or moving) while
+// permission/helper checks are pending must abort the start.
+export function shouldAbortStart(startVoiceChannelId: string | null | undefined, currentVoiceChannelId: string | null | undefined): boolean {
+    return !!startVoiceChannelId && currentVoiceChannelId !== startVoiceChannelId;
 }

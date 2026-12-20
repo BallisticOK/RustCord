@@ -64,6 +64,12 @@ export interface Capture {
     stop(): void;
 }
 
+export function stopStreamTracks(stream: { getTracks(): Array<{ stop(): void; }>; }) {
+    stream.getTracks().forEach(track => {
+        try { track.stop(); } catch { /* already stopped */ }
+    });
+}
+
 // Collects audio and hands over a chunk every chunkSeconds, skipping near-silence
 export function startCapture(
     stream: MediaStream,
@@ -72,9 +78,17 @@ export function startCapture(
     onError: (error: unknown) => void
 ): Capture {
     const context = new AudioContext();
-    const source = context.createMediaStreamSource(stream);
-    // ScriptProcessorNode is deprecated but still the simplest reliable tap in Electron
-    const processor = context.createScriptProcessor(4096, 1, 1);
+    let source: MediaStreamAudioSourceNode;
+    let processor: ScriptProcessorNode;
+    try {
+        source = context.createMediaStreamSource(stream);
+        // ScriptProcessorNode is deprecated but still the simplest reliable tap in Electron
+        processor = context.createScriptProcessor(4096, 1, 1);
+    } catch (e) {
+        stopStreamTracks(stream);
+        void context.close().catch(() => {});
+        throw e;
+    }
     let pending: Float32Array[] = [];
     let pendingLength = 0;
     const chunkLength = context.sampleRate * chunkSeconds;
@@ -111,8 +125,8 @@ export function startCapture(
             processor.onaudioprocess = null;
             processor.disconnect();
             source.disconnect();
-            stream.getTracks().forEach(track => track.stop());
-            void context.close();
+            stopStreamTracks(stream);
+            void context.close().catch(() => {});
         }
     };
 }

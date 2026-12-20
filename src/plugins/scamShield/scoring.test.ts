@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { messageFingerprint, ScamInput, scoreMessage, shouldReassessDismissed, snowflakeCreatedAt } from "./scoring";
+import { messageFingerprint, ScamInput, scoreMessage, shouldAssessEdit, shouldReassessDismissed, snowflakeCreatedAt } from "./scoring";
 
 const base: ScamInput = {
     content: "",
@@ -88,5 +88,24 @@ describe("ScamShield dismissed-message edits", () => {
 
     it("does not reassess messages that were never dismissed", () => {
         assert.equal(shouldReassessDismissed(undefined, "free nitro", []), false);
+    });
+});
+
+describe("ScamShield edited-message reassessment", () => {
+    it("reassesses any edited message, not just dismissed ones", () => {
+        const before = messageFingerprint("hello mate", []);
+        assert.equal(shouldAssessEdit(before, undefined, "free nitro https://discorcl-gift.example", []), true);
+        assert.equal(shouldAssessEdit(undefined, undefined, "free nitro https://discorcl-gift.example", []), true);
+    });
+
+    it("skips unchanged updates to avoid duplicate notifications", () => {
+        const fingerprint = messageFingerprint("free nitro https://discorcl-gift.example", []);
+        assert.equal(shouldAssessEdit(fingerprint, undefined, "free nitro https://discorcl-gift.example", []), false);
+    });
+
+    it("keeps unchanged dismissals but reassesses changed ones", () => {
+        const dismissed = messageFingerprint("hello mate", []);
+        assert.equal(shouldAssessEdit(undefined, dismissed, "hello mate", []), false);
+        assert.equal(shouldAssessEdit(undefined, dismissed, "scan this QR code to log in", []), true);
     });
 });

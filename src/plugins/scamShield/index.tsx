@@ -18,7 +18,7 @@ import { copyWithToast } from "@utils/discord";
 import definePlugin, { OptionType } from "@utils/types";
 import { ChannelStore, MessageStore, Modal, NavigationRouter, openModal, RelationshipStore, showToast, useEffect, UserStore, useState } from "@webpack/common";
 
-import { FriendIdentity, messageFingerprint, RiskLevel, ScamVerdict, scoreMessage, shouldReassessDismissed, snowflakeCreatedAt } from "./scoring";
+import { FriendIdentity, messageFingerprint, RiskLevel, ScamVerdict, scoreMessage, shouldAssessEdit, snowflakeCreatedAt } from "./scoring";
 
 interface WarningRecord {
     messageId: string;
@@ -39,7 +39,15 @@ const THRESHOLDS: Record<string, number> = { relaxed: 60, balanced: 35, strict: 
 
 // messageId -> fingerprint of the dismissed content; edits change the fingerprint
 const dismissed = new Map<string, string>();
+// Last fingerprint assessed per message, so edits are reassessed once per change
+const lastAssessed = new Map<string, string>();
 let warnings: WarningRecord[] = [];
+
+function rememberAssessed(message: Message) {
+    lastAssessed.delete(message.id);
+    lastAssessed.set(message.id, fingerprintOf(message));
+    while (lastAssessed.size > 500) lastAssessed.delete(lastAssessed.keys().next().value!);
+}
 
 const settings = definePluginSettings({
     sensitivity: {
@@ -264,22 +272,28 @@ export default definePlugin({
     flux: {
         MESSAGE_CREATE({ message, optimistic }: { message: Message; optimistic: boolean; }) {
             if (optimistic) return;
+            rememberAssessed(message);
             const verdict = verdictFor(message);
             if (!isFlagged(verdict)) return;
             void recordWarning(message, verdict);
             notifyHighRisk(message, verdict);
         },
 
-        // A dismissed message edited into a scam gets reassessed; unchanged
-        // content (e.g. an embed loading) keeps the dismissal
+        // All edited messages are reassessed, so a benign message edited
+        // into a high-risk scam still notifies. Unchanged content (embed
+        // loads) and unchanged dismissals are skipped to avoid spam.
         MESSAGE_UPDATE({ message }: { message: Message; }) {
             try {
-                if (!message?.id || !dismissed.has(message.id)) return;
+                if (!message?.id) return;
                 const full: Message = MessageStore.getMessage(message.channel_id, message.id) ?? message;
-                if (!shouldReassessDismissed(dismissed.get(message.id), full.content ?? "", full.attachments?.map(a => a.filename) ?? []))
+                if (!full.author) return;
+                if (!shouldAssessEdit(lastAssessed.get(message.id), dismissed.get(message.id), full.content ?? "", full.attachments?.map(a => a.filename) ?? []))
                     return;
-                dismissed.delete(message.id);
-                void persistDismissed();
+                rememberAssessed(full);
+                if (dismissed.has(message.id)) {
+                    dismissed.delete(message.id);
+                    void persistDismissed();
+                }
                 const verdict = verdictFor(full);
                 if (!isFlagged(verdict)) return;
                 void recordWarning(full, verdict);

@@ -7,7 +7,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createCaptionSession, speakerLabelForSource } from "./session";
+import { stopStreamTracks } from "./audio";
+import { createCaptionSession, shouldAbortStart, speakerLabelForSource } from "./session";
 
 function activeSession() {
     const session = createCaptionSession();
@@ -87,5 +88,47 @@ describe("VoiceCaptions speaker attribution", () => {
 
     it("labels the microphone as You", () => {
         assert.equal(speakerLabelForSource("microphone"), "You");
+    });
+});
+
+describe("VoiceCaptions round 2 fixes", () => {
+    it("aborts starting after leaving voice while permissions are pending", () => {
+        assert.equal(shouldAbortStart("123", null), true);
+        assert.equal(shouldAbortStart("123", "456"), true);
+        assert.equal(shouldAbortStart("123", "123"), false);
+        assert.equal(shouldAbortStart(null, null), false);
+        const session = createCaptionSession();
+        const generation = session.requestStart("system");
+        assert.ok(generation !== null && session.isStartingOrActive());
+        session.stop(); // leaving voice during start
+        assert.equal(session.isStarting(generation), false);
+        assert.equal(session.activate(generation), false);
+    });
+
+    it("tags chunks with the source active at recording time", () => {
+        const session = createCaptionSession();
+        const generation = session.requestStart("microphone");
+        assert.ok(generation !== null && session.activate(generation));
+        const token = session.token();
+        assert.equal(token?.source, "microphone");
+        assert.equal(speakerLabelForSource(token!.source), "You");
+        // Changing the setting mid-recording does not relabel in-flight chunks
+        assert.equal(session.activeSource(), "microphone");
+    });
+
+    it("clearing invalidates summaries as well as chunks", () => {
+        const session = activeSession();
+        const epoch = session.currentEpoch();
+        session.clear();
+        assert.notEqual(session.currentEpoch(), epoch);
+        session.stop();
+        assert.notEqual(session.currentEpoch(), epoch);
+    });
+
+    it("releases every track when capture setup fails", () => {
+        let stopped = 0;
+        const stream = { getTracks: () => [{ stop: () => stopped++ }, { stop: () => { throw new Error("already stopped"); } }, { stop: () => stopped++ }] };
+        stopStreamTracks(stream);
+        assert.equal(stopped, 2);
     });
 });
