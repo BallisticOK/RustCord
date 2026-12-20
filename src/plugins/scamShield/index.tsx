@@ -16,9 +16,9 @@ import { Message, RenderModalProps } from "@rustcord/discord-types";
 import { Devs } from "@utils/constants";
 import { copyWithToast } from "@utils/discord";
 import definePlugin, { OptionType } from "@utils/types";
-import { ChannelStore, Modal, NavigationRouter, openModal, RelationshipStore, showToast, useEffect, UserStore,useState } from "@webpack/common";
+import { ChannelStore, MessageStore, Modal, NavigationRouter, openModal, RelationshipStore, showToast, useEffect, UserStore, useState } from "@webpack/common";
 
-import { FriendIdentity, RiskLevel, ScamVerdict, scoreMessage, snowflakeCreatedAt } from "./scoring";
+import { FriendIdentity, messageFingerprint, RiskLevel, ScamVerdict, scoreMessage, shouldReassessDismissed, snowflakeCreatedAt } from "./scoring";
 
 interface WarningRecord {
     messageId: string;
@@ -37,7 +37,8 @@ const MAX_RECORDS = 100;
 // Score needed before a badge shows, per sensitivity setting. Low risk stays quiet unless strict.
 const THRESHOLDS: Record<string, number> = { relaxed: 60, balanced: 35, strict: 15 };
 
-const dismissed = new Set<string>();
+// messageId -> fingerprint of the dismissed content; edits change the fingerprint
+const dismissed = new Map<string, string>();
 let warnings: WarningRecord[] = [];
 
 const settings = definePluginSettings({
@@ -96,9 +97,14 @@ function friendIdentities(): FriendIdentity[] {
     });
 }
 
+const fingerprintOf = (message: Message) =>
+    messageFingerprint(message.content ?? "", message.attachments?.map(a => a.filename) ?? []);
+
 function verdictFor(message: Message): ScamVerdict | null {
     try {
-        if (!message?.author || dismissed.has(message.id)) return null;
+        if (!message?.author) return null;
+        // Dismissed warnings stay dismissed only while the message is unchanged
+        if (dismissed.get(message.id) === fingerprintOf(message)) return null;
         if (message.author.id === UserStore.getCurrentUser()?.id) return null;
         if (splitLines(settings.store.trustedSenders).includes(message.author.id)) return null;
 
@@ -129,7 +135,7 @@ const isFlagged = (verdict: ScamVerdict | null): verdict is ScamVerdict =>
     !!verdict && verdict.score >= (THRESHOLDS[settings.store.sensitivity as string] ?? 35);
 
 async function recordWarning(message: Message, verdict: ScamVerdict) {
-    if (warnings.some(w => w.messageId === message.id)) return;
+    warnings = warnings.filter(w => w.messageId !== message.id);
     warnings = [{
         messageId: message.id,
         channelId: message.channel_id,
@@ -142,9 +148,13 @@ async function recordWarning(message: Message, verdict: ScamVerdict) {
     await DataStore.set(WARNINGS_KEY, warnings);
 }
 
-async function dismiss(messageId: string) {
-    dismissed.add(messageId);
-    await DataStore.set(DISMISSED_KEY, [...dismissed].slice(-MAX_RECORDS));
+async function persistDismissed() {
+    await DataStore.set(DISMISSED_KEY, [...dismissed.entries()].slice(-MAX_RECORDS));
+}
+
+async function dismiss(message: Message) {
+    dismissed.set(message.id, fingerprintOf(message));
+    await persistDismissed();
 }
 
 function trustSender(authorId: string) {
@@ -185,12 +195,22 @@ function WarningModal({ message, verdict, modalProps }: { message: Message; verd
                 <Paragraph>Do not open these unless you are sure they are genuine. Real Discord staff will never ask for your password, token or a QR scan.</Paragraph>
             </>}
             <div className="vc-scam-shield-actions">
-                <Button size="small" onClick={() => { void dismiss(message.id); modalProps.onClose(); }}>Mark as safe</Button>
+                <Button size="small" onClick={() => { void dismiss(message); modalProps.onClose(); }}>Mark as safe</Button>
                 <Button size="small" variant="secondary" onClick={() => { trustSender(message.author.id); modalProps.onClose(); }}>Trust sender</Button>
                 <Button size="small" variant="secondary" onClick={modalProps.onClose}>Close</Button>
             </div>
         </Modal>
     );
+}
+
+function notifyHighRisk(message: Message, verdict: ScamVerdict) {
+    if (verdict.level !== "high" || !settings.store.notifyHighRisk) return;
+    const channel = ChannelStore.getChannel(message.channel_id);
+    showNotification({
+        title: "Scam Shield: high risk message",
+        body: verdict.reasons[0] ?? "A message looks like a scam.",
+        onClick: () => NavigationRouter.transitionTo(`/channels/${channel?.guild_id ?? "@me"}/${message.channel_id}/${message.id}`)
+    });
 }
 
 function RecentWarnings() {
@@ -228,12 +248,17 @@ export default definePlugin({
     name: "ScamShield",
     description: "Warns about likely Discord scams (fake Nitro, QR login, lookalike links, impersonators) with plain-English reasons. All checks run locally",
     tags: ["Privacy", "Utility"],
-    authors: [Devs.BallisticOK],
+    authors: [Devs.sudonothere],
     settings,
 
     async start() {
         warnings = await DataStore.get<WarningRecord[]>(WARNINGS_KEY) ?? [];
-        for (const id of await DataStore.get<string[]>(DISMISSED_KEY) ?? []) dismissed.add(id);
+        // Older versions stored bare message ids; those get an empty
+        // fingerprint so any edit reassesses them
+        const saved = await DataStore.get<Array<string | [string, string]>>(DISMISSED_KEY) ?? [];
+        for (const entry of saved)
+            if (Array.isArray(entry)) dismissed.set(entry[0], entry[1]);
+            else dismissed.set(entry, "");
     },
 
     flux: {
@@ -242,14 +267,24 @@ export default definePlugin({
             const verdict = verdictFor(message);
             if (!isFlagged(verdict)) return;
             void recordWarning(message, verdict);
-            if (verdict.level === "high" && settings.store.notifyHighRisk) {
-                const channel = ChannelStore.getChannel(message.channel_id);
-                showNotification({
-                    title: "Scam Shield: high risk message",
-                    body: verdict.reasons[0] ?? "A message looks like a scam.",
-                    onClick: () => NavigationRouter.transitionTo(`/channels/${channel?.guild_id ?? "@me"}/${message.channel_id}/${message.id}`)
-                });
-            }
+            notifyHighRisk(message, verdict);
+        },
+
+        // A dismissed message edited into a scam gets reassessed; unchanged
+        // content (e.g. an embed loading) keeps the dismissal
+        MESSAGE_UPDATE({ message }: { message: Message; }) {
+            try {
+                if (!message?.id || !dismissed.has(message.id)) return;
+                const full: Message = MessageStore.getMessage(message.channel_id, message.id) ?? message;
+                if (!shouldReassessDismissed(dismissed.get(message.id), full.content ?? "", full.attachments?.map(a => a.filename) ?? []))
+                    return;
+                dismissed.delete(message.id);
+                void persistDismissed();
+                const verdict = verdictFor(full);
+                if (!isFlagged(verdict)) return;
+                void recordWarning(full, verdict);
+                notifyHighRisk(full, verdict);
+            } catch { /* never break message updates */ }
         }
     },
 

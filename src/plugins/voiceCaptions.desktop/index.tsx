@@ -16,9 +16,10 @@ import { Devs } from "@utils/constants";
 import { copyWithToast } from "@utils/discord";
 import { Logger } from "@utils/Logger";
 import definePlugin, { IconComponent, OptionType, PluginNative } from "@utils/types";
-import { Modal, openModal, showToast, useEffect, UserStore, useState, VoiceStateStore } from "@webpack/common";
+import { Modal, openModal, showToast, useEffect, UserStore, useState } from "@webpack/common";
 
 import { Capture, startCapture } from "./audio";
+import { createCaptionSession, speakerLabelForSource } from "./session";
 
 const Native = RustCordNative.pluginHelpers.VoiceCaptions as PluginNative<typeof import("./native")>;
 const logger = new Logger("VoiceCaptions");
@@ -86,8 +87,7 @@ const settings = definePluginSettings({
 
 let lines: CaptionLine[] = [];
 let capture: Capture | null = null;
-let paused = false;
-let transcribing = 0;
+const session = createCaptionSession();
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach(listener => listener());
 
@@ -98,27 +98,13 @@ const cleanText = (text: string) =>
 // Whisper sometimes hallucinates these on noise; they are never real captions
 const HALLUCINATIONS = new Set(["[blank_audio]", "(silence)", "[silence]", "thank you.", "thanks for watching!"]);
 
-function speakerLabel() {
-    if (settings.store.source === "microphone") return "You";
-    try {
-        const me = UserStore.getCurrentUser();
-        const channelId = VoiceStateStore.getVoiceStateForUser(me.id)?.channelId;
-        if (!channelId) return "Voice chat";
-        const others = Object.values(VoiceStateStore.getVoiceStatesForChannel(channelId))
-            .filter(state => state.userId !== me.id && !state.mute && !state.selfMute);
-        if (others.length === 1) {
-            const user = UserStore.getUser(others[0].userId);
-            return user?.globalName ?? user?.username ?? "Voice chat";
-        }
-    } catch { /* fall through to the generic label */ }
-    return "Voice chat";
-}
-
 async function handleChunk(wavBase64: string) {
-    if (paused || transcribing >= 2) return; // drop chunks rather than build up a backlog
-    transcribing++;
+    const token = session.token();
+    if (!token || !session.tryBeginChunk(token)) return; // paused, stale, or backlog full: drop the chunk
     try {
         const { text, error } = await Native.transcribe(settings.store.helperUrl, wavBase64, settings.store.language);
+        // Cleared, stopped or replaced while transcribing: drop the result
+        if (!session.isCurrent(token)) return;
         if (error) {
             logger.warn(error);
             stopCaptions();
@@ -127,22 +113,26 @@ async function handleChunk(wavBase64: string) {
         }
         const cleaned = (text ?? "").trim();
         if (!cleaned || HALLUCINATIONS.has(cleaned.toLowerCase())) return;
-        lines = [...lines, { at: Date.now(), speaker: speakerLabel(), text: cleaned }].slice(-500);
+        lines = [...lines, { at: Date.now(), speaker: speakerLabelForSource(settings.store.source ?? "system"), text: cleaned }].slice(-500);
         notify();
     } finally {
-        transcribing--;
+        session.endChunk();
     }
 }
 
 async function startCaptions() {
-    if (capture) return;
-    const { ok, error } = await Native.checkHelper(settings.store.helperUrl);
-    if (!ok) {
-        showToast({ text: error ?? "Transcription helper is not reachable.", variant: "critical" });
-        return;
-    }
-
+    const generation = session.requestStart();
+    if (generation === null) return; // already starting or active
+    notify();
     try {
+        const { ok, error } = await Native.checkHelper(settings.store.helperUrl);
+        if (!session.isStarting(generation)) return; // stopped while checking
+        if (!ok) {
+            session.failStart(generation);
+            showToast({ text: error ?? "Transcription helper is not reachable.", variant: "critical" });
+            return;
+        }
+
         let stream: MediaStream;
         if (settings.store.source === "microphone") {
             stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -150,25 +140,40 @@ async function startCaptions() {
             stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
             stream.getVideoTracks().forEach(track => track.stop());
             if (!stream.getAudioTracks().length) {
+                stream.getTracks().forEach(track => track.stop());
+                session.failStart(generation);
                 showToast({ text: "No system audio was shared. Pick a screen/window and tick share audio if asked.", variant: "critical" });
                 return;
             }
         }
-        paused = false;
+        if (!session.isStarting(generation)) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+        }
         capture = startCapture(stream, 4, wav => void handleChunk(wav), e => logger.warn("Capture failed", e));
+        session.activate(generation);
         notify();
         showToast({ text: "Voice Captions on. Audio is transcribed locally and not saved.", variant: "success" });
     } catch (e) {
+        session.failStart(generation);
         logger.warn("Couldn't start capture", e);
         showToast({ text: "Couldn't start capturing audio. Check Discord's permission to record.", variant: "critical" });
+    } finally {
+        notify();
     }
 }
 
 function stopCaptions(clear = false) {
+    session.stop();
     capture?.stop();
     capture = null;
-    paused = false;
     if (clear) lines = [];
+    notify();
+}
+
+function clearTranscript() {
+    session.clear(); // in-flight chunks/summaries can no longer repopulate it
+    lines = [];
     notify();
 }
 
@@ -209,26 +214,27 @@ function CaptionsPanel({ modalProps }: { modalProps: RenderModalProps; }) {
             return;
         }
         setSummarising(true);
+        const epoch = session.currentEpoch();
         const { text, error } = await Native.summarise(settings.store.ollamaPort, settings.store.ollamaModel.trim(), transcript);
         setSummarising(false);
-        setSummary(error ?? text ?? "");
+        if (epoch === session.currentEpoch()) setSummary(error ?? text ?? "");
     }
 
     return (
         <Modal {...modalProps} title="Voice Captions" size="lg">
             <Paragraph>
-                {capture
-                    ? paused ? "⏸ Captions paused." : "🔴 Captioning locally. Audio is not saved; the transcript clears when you leave voice."
+                {session.isActive()
+                    ? session.isPaused() ? "⏸ Captions paused." : "🔴 Captioning locally. Audio is not saved; the transcript clears when you leave voice."
                     : "Captions are off. They only start when you press Start, and audio is transcribed on this computer."}
             </Paragraph>
             <div className="vc-voice-captions-actions">
-                {!capture
+                {!session.isActive()
                     ? <Button size="small" onClick={() => void startCaptions()}>Start captions</Button>
                     : <>
-                        <Button size="small" onClick={() => { paused = !paused; notify(); }}>{paused ? "Resume" : "Pause"}</Button>
+                        <Button size="small" onClick={() => { session.togglePaused(); notify(); }}>{session.isPaused() ? "Resume" : "Pause"}</Button>
                         <Button size="small" variant="dangerPrimary" onClick={() => stopCaptions()}>Stop</Button>
                     </>}
-                <Button size="small" variant="secondary" onClick={() => { lines = []; setSummary(""); notify(); }}>Clear</Button>
+                <Button size="small" variant="secondary" onClick={() => { clearTranscript(); setSummary(""); }}>Clear</Button>
                 <Button size="small" variant="secondary" onClick={() => copyWithToast(transcriptText(), "Transcript copied")}>Copy transcript</Button>
             </div>
             <div className="vc-voice-captions-actions">
@@ -279,7 +285,7 @@ const CaptionsChatBarButton: ChatBarButtonFactory = ({ isMainChat }) => {
     }, []);
     if (!isMainChat) return null;
     return (
-        <ChatBarButton tooltip={capture ? "Voice Captions (on)" : "Voice Captions"} onClick={openPanel}>
+        <ChatBarButton tooltip={session.isActive() ? "Voice Captions (on)" : "Voice Captions"} onClick={openPanel}>
             <CaptionsIcon />
         </ChatBarButton>
     );
@@ -289,7 +295,7 @@ export default definePlugin({
     name: "VoiceCaptions",
     description: "Live local captions for voice chat with a private transcript and catch-up summaries. Needs a local whisper.cpp helper; see the plugin README",
     tags: ["Voice", "Accessibility", "Utility"],
-    authors: [Devs.BallisticOK],
+    authors: [Devs.sudonothere],
     settings,
 
     chatBarButton: {
@@ -301,7 +307,7 @@ export default definePlugin({
         // Leaving voice stops captioning and clears the transcript
         VOICE_STATE_UPDATES({ voiceStates }: { voiceStates: Array<{ userId: string; channelId?: string | null; }>; }) {
             const me = UserStore.getCurrentUser();
-            if (capture && voiceStates.some(state => state.userId === me?.id && !state.channelId))
+            if ((session.isActive() || capture) && voiceStates.some(state => state.userId === me?.id && !state.channelId))
                 stopCaptions(true);
         }
     },

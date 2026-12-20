@@ -24,6 +24,8 @@ never message text.
 - High-risk arrivals can show a notification. The badge modal lets you copy a suspicious link
   instead of opening it, mark the message safe, or trust the sender/domain.
 - Settings include DM/server toggles, trusted senders and domains, and recent warning history.
+- Marking a message safe dismisses that exact content. If the message is later edited, it is
+  reassessed, so a benign message cannot be dismissed and then edited into a scam.
 
 ## Known limitations
 

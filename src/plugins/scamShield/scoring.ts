@@ -206,3 +206,26 @@ export function snowflakeCreatedAt(id: string): number | undefined {
         return undefined;
     }
 }
+
+// Fingerprint of the parts of a message that scoring looks at. Dismissals are
+// stored against this, so editing a dismissed message into something else
+// gets it reassessed, while unrelated updates (embeds loading) do not.
+// Only the hash is stored, never the message text.
+export function messageFingerprint(content: string, attachmentNames: string[] = []): string {
+    const text = `${content ?? ""}\0${[...attachmentNames].sort().join("\0")}`;
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 0x01000193);
+    }
+    return (hash >>> 0).toString(16);
+}
+
+export function shouldReassessDismissed(
+    dismissedFingerprint: string | undefined,
+    content: string,
+    attachmentNames: string[] = []
+): boolean {
+    if (dismissedFingerprint === undefined) return false;
+    return dismissedFingerprint !== messageFingerprint(content, attachmentNames);
+}

@@ -7,7 +7,8 @@ session transcript and optional catch-up summaries via Ollama.
 
 - Off by default. Captioning only starts when you press **Start captions**.
 - Audio is sent only to a transcription helper running on `127.0.0.1` — the plugin refuses
-  non-localhost helper addresses. Nothing is uploaded anywhere.
+  non-localhost helper addresses and refuses HTTP redirects, so a helper cannot bounce audio or
+  transcripts to a remote server. Nothing is uploaded anywhere.
 - No audio is saved. The transcript lives in memory only, and is cleared when you leave voice,
   stop the plugin, or press Clear. Copying it is a separate explicit action.
 - Summaries use your local Ollama, the same as CatchMeUp. No API key is involved.
@@ -36,8 +37,9 @@ renderer cannot tap per-user voice streams (that is only possible on web, where 
 has a `MediaStream`). So this plugin captions one of:
 
 - **System audio** — everything you hear, captured through the screen-share picker. This includes
-  voice chat, but also games and videos. Speaker labels are best-effort: with one other unmuted
-  person in the channel their name is used, otherwise lines are labelled "Voice chat".
+  voice chat, but also games and videos. Lines are labelled "System audio", never a person's name:
+  mixed audio cannot be reliably attributed, and game/video audio should not be put in someone's
+  mouth.
 - **My microphone** — only your own voice, labelled "You".
 
 Audio is cut into 4-second chunks, near-silent chunks are skipped, and each chunk is transcribed
@@ -47,7 +49,7 @@ by the local helper, so captions lag a few seconds behind speech.
 
 - No floating overlay yet; captions live in the panel opened from the chat bar CC button. An
   overlay needs a stable patch point in the voice UI, which should be researched in a live session.
-- Speaker attribution from mixed system audio is approximate, especially with several people talking.
+- System-audio lines are not attributed to individual speakers (see above).
 - Accuracy depends on the Whisper model size, accents and background noise.
 - If a per-user audio tap becomes available on desktop (native module or WebRTC receiver tracks),
   captions could get reliable speaker labels and skip game audio entirely.
