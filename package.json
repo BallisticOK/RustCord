@@ -31,7 +31,8 @@
         "fmt": "oxfmt \"**/*.{css,html,json,yml,yaml}\"",
         "fmt:check": "pnpm fmt --check",
         "lint:fix": "pnpm lint --fix",
-        "test": "pnpm test:ts && pnpm buildStandalone --dev && pnpm buildWebStandalone --dev && pnpm lint && pnpm fmt:check && pnpm generatePluginJson",
+        "test:unit": "tsx --test src/plugins/scamShield/scoring.test.ts src/plugins/voiceCaptions.desktop/privacy.test.ts src/plugins/voiceCaptions.desktop/session.test.ts",
+        "test": "pnpm test:unit && pnpm test:ts && pnpm buildStandalone --dev && pnpm buildWebStandalone --dev && pnpm lint && pnpm fmt:check && pnpm generatePluginJson",
         "test:ts": "tsc --noEmit",
         "bump": "./scripts/bump.sh"
     },

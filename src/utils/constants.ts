@@ -733,6 +733,11 @@ export const Devs = /* #__PURE__*/ Object.freeze({
     zerox00sec: {
         name: "0x00sec",
         id: 0n
+    },
+    // Replace 0n with your Discord user id to get the contributor badge
+    sudonothere: {
+        name: "sudonothere",
+        id: 0n
     }
 } satisfies Record<string, Dev>);
 

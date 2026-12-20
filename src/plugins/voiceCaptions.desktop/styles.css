@@ -1,0 +1,29 @@
+.vc-voice-captions-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+    flex-wrap: wrap;
+}
+
+.vc-voice-captions-lines {
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 12px;
+    border-radius: 8px;
+    color: #fff;
+    line-height: 1.45;
+}
+
+.vc-voice-captions-time {
+    opacity: 0.65;
+    font-size: 0.8em;
+}
+
+.vc-voice-captions-empty {
+    opacity: 0.7;
+}
+
+.vc-voice-captions-summary {
+    white-space: pre-wrap;
+}
