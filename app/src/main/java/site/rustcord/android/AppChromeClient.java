@@ -1,6 +1,7 @@
 package site.rustcord.android;
 
 import android.content.ActivityNotFoundException;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.view.View;
 import android.webkit.ConsoleMessage;
@@ -49,6 +50,12 @@ public class AppChromeClient extends WebChromeClient {
     @Override
     public void onPermissionRequestCanceled(PermissionRequest request) {
         activity.cancelMediaPermission(request);
+    }
+
+    @Override
+    public Bitmap getDefaultVideoPoster() {
+        // Android otherwise shows a big grey play button on every video that is still loading
+        return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
     }
 
     @Override
