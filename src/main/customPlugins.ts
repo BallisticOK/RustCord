@@ -67,41 +67,65 @@ interface FetchRequest {
     body?: string;
 }
 
-async function proxyFetch(request: FetchRequest, allowedHosts: string[]) {
-    const url = new URL(request.url);
-    if (url.protocol !== "https:") throw new Error("Only https:// URLs are allowed");
+const MAX_REDIRECTS = 5;
 
+async function validateAndPin(url: URL, allowedHosts: string[]) {
+    if (url.protocol !== "https:") throw new Error("Only https:// URLs are allowed");
     const host = url.hostname.toLowerCase();
     if (!allowedHosts.some(h => hostMatches(host, h))) throw new Error(`${host} isn't one of this plugin's approved sites`);
 
-    // Keep plugins away from the user's own machine and local network
     const addresses = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
     if (addresses.some(a => isPrivateAddress(a.address))) throw new Error(`${host} points to a private network address`);
 
-    const method = (request.method ?? "GET").toUpperCase();
+    const pinnedUrl = new URL(url.href);
+    const addr = addresses[0].address;
+    pinnedUrl.hostname = addr.includes(":") ? `[${addr}]` : addr;
+    return { pinnedUrl, host };
+}
+
+async function proxyFetch(request: FetchRequest, allowedHosts: string[]) {
+    let url = new URL(request.url);
+    let method = (request.method ?? "GET").toUpperCase();
     if (!["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"].includes(method)) throw new Error(`Method ${method} isn't allowed`);
 
-    const headers = Object.fromEntries(Object.entries(request.headers ?? {})
+    const baseHeaders = Object.fromEntries(Object.entries(request.headers ?? {})
         .filter(([k]) => !/^(cookie|host|origin|referer)$/i.test(k)));
+    let body: string | undefined = method === "GET" || method === "HEAD" ? undefined : request.body;
 
-    const res = await net.fetch(url.href, {
-        method,
-        headers,
-        body: method === "GET" || method === "HEAD" ? undefined : request.body,
-        credentials: "omit",
-        redirect: "error",
-        signal: AbortSignal.timeout(FETCH_TIMEOUT)
-    });
+    for (let i = 0; i <= MAX_REDIRECTS; i++) {
+        const { pinnedUrl, host } = await validateAndPin(url, allowedHosts);
 
-    const buffer = await res.arrayBuffer();
-    if (buffer.byteLength > MAX_RESPONSE_SIZE) throw new Error("Response is larger than 5 MB");
+        const res = await net.fetch(pinnedUrl.href, {
+            method,
+            headers: { ...baseHeaders, Host: host },
+            body,
+            credentials: "omit",
+            redirect: "manual",
+            signal: AbortSignal.timeout(FETCH_TIMEOUT)
+        });
 
-    return {
-        status: res.status,
-        statusText: res.statusText,
-        headers: Object.fromEntries(res.headers),
-        body: new TextDecoder().decode(buffer)
-    };
+        if (res.status >= 300 && res.status < 400) {
+            const location = res.headers.get("location");
+            if (!location) throw new Error(`Redirect ${res.status} without a Location header`);
+            if (i === MAX_REDIRECTS) throw new Error("Too many redirects");
+            url = new URL(location, url);
+            // Redirects drop the body and switch to GET (except 307/308)
+            if (res.status !== 307 && res.status !== 308) { method = "GET"; body = undefined; }
+            continue;
+        }
+
+        const buffer = await res.arrayBuffer();
+        if (buffer.byteLength > MAX_RESPONSE_SIZE) throw new Error("Response is larger than 5 MB");
+
+        return {
+            status: res.status,
+            statusText: res.statusText,
+            headers: Object.fromEntries(res.headers),
+            body: new TextDecoder().decode(buffer)
+        };
+    }
+
+    throw new Error("Too many redirects");
 }
 
 // Store plugins always load. Plugins from the plugins folder only load with Plugin Dev Mode on

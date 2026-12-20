@@ -31,6 +31,7 @@ let sender: WebContents | null = null;
 let token = "";
 let tools: McpTool[] = [];
 let port = 0;
+let allowedHosts = new Set<string>();
 
 // Streamable HTTP sessions: made on initialize and sent back in Mcp-Session-Id. Requests that carry a
 // known id belong to that client; an unknown or expired id gets 404 so the client initializes again.
@@ -153,9 +154,11 @@ async function handleMessage(msg: any, ctx: RequestContext) {
 }
 
 async function handleRequest(req: IncomingMessage, res: ServerResponse) {
-    // Only local clients, never web pages: a browser always sends Origin on cross-site requests.
+    // Only local clients, plus any extra Host values the user explicitly allowed for a
+    // reverse proxy they control (for example Tailscale Serve). Never web pages: a
+    // browser always sends Origin on cross-site requests.
     const host = (req.headers.host ?? "").toLowerCase();
-    if (host !== `127.0.0.1:${port}` && host !== `localhost:${port}`) return send(res, 403, rpcError(null, -32000, "Forbidden host"));
+    if (host !== `127.0.0.1:${port}` && host !== `localhost:${port}` && !allowedHosts.has(host)) return send(res, 403, rpcError(null, -32000, "Forbidden host"));
     if (req.headers.origin) return send(res, 403, rpcError(null, -32000, "Browser requests are not allowed"));
 
     const url = (req.url ?? "").split("?")[0];
@@ -210,12 +213,13 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse) {
     return send(res, 200, Array.isArray(payload) ? replies : replies[0]);
 }
 
-export function startServer(e: IpcMainInvokeEvent, listenPort: number, authToken: string, toolList: McpTool[]) {
+export function startServer(e: IpcMainInvokeEvent, listenPort: number, authToken: string, toolList: McpTool[], extraAllowedHosts: string[] = []) {
     stopServer();
     sender = e.sender;
     token = authToken;
     tools = toolList;
     port = listenPort;
+    allowedHosts = new Set(extraAllowedHosts.map(h => h.trim().toLowerCase()).filter(Boolean));
 
     return new Promise<{ ok: boolean; error?: string; }>(resolve => {
         const s = createServer((req, res) => {

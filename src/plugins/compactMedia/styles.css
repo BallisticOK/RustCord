@@ -1,0 +1,6 @@
+/* Transition hint for collapsed media */
+[class*="messageListItem"] [class*="embedWrapper"],
+[class*="messageListItem"] [class*="imageContainer"],
+[class*="messageListItem"] [class*="videoContainer"] {
+    position: relative;
+}
