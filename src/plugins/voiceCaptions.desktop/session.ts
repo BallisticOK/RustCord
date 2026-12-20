@@ -12,6 +12,7 @@
 export interface ChunkToken {
     generation: number;
     epoch: number;
+    pauseRevision: number;
     source: string;
 }
 
@@ -20,6 +21,7 @@ export function createCaptionSession(maxInFlight = 2) {
     let paused = false;
     let generation = 0;
     let epoch = 0;
+    let pauseRevision = 0;
     let inFlight = 0;
     let source = "system";
 
@@ -56,18 +58,21 @@ export function createCaptionSession(maxInFlight = 2) {
             epoch++;
         },
         togglePaused() {
-            if (state === "active") paused = !paused;
+            if (state === "active") {
+                paused = !paused;
+                pauseRevision++;
+            }
             return paused;
         },
         isActive: () => state === "active",
         isPaused: () => paused,
         currentEpoch: () => epoch,
         token(): ChunkToken | null {
-            return state === "active" ? { generation, epoch, source } : null;
+            return state === "active" ? { generation, epoch, pauseRevision, source } : null;
         },
         tryBeginChunk(token: ChunkToken): boolean {
             if (state !== "active" || paused) return false;
-            if (token.generation !== generation || token.epoch !== epoch) return false;
+            if (token.generation !== generation || token.epoch !== epoch || token.pauseRevision !== pauseRevision) return false;
             if (inFlight >= maxInFlight) return false;
             inFlight++;
             return true;
@@ -76,7 +81,8 @@ export function createCaptionSession(maxInFlight = 2) {
             inFlight = Math.max(0, inFlight - 1);
         },
         isCurrent(token: ChunkToken): boolean {
-            return state === "active" && token.generation === generation && token.epoch === epoch;
+            return state === "active" && !paused && token.generation === generation
+                && token.epoch === epoch && token.pauseRevision === pauseRevision;
         },
         isStartingOrActive: () => state !== "idle",
         activeSource: () => source
@@ -93,4 +99,10 @@ export function speakerLabelForSource(source: string): string {
 // permission/helper checks are pending must abort the start.
 export function shouldAbortStart(startVoiceChannelId: string | null | undefined, currentVoiceChannelId: string | null | undefined): boolean {
     return !!startVoiceChannelId && currentVoiceChannelId !== startVoiceChannelId;
+}
+
+// Clear even after the user stopped capturing; a transcript can still exist.
+export function shouldClearOnVoiceUpdate(userId: string | undefined, voiceStates: { userId: string; channelId?: string | null; }[], previousChannelId: string | null): boolean {
+    return !!userId && voiceStates.some(state => state.userId === userId
+        && (!state.channelId || (!!previousChannelId && state.channelId !== previousChannelId)));
 }

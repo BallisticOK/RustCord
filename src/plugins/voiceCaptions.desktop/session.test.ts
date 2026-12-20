@@ -7,8 +7,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { stopStreamTracks } from "./audio";
-import { createCaptionSession, shouldAbortStart, speakerLabelForSource } from "./session";
+import { createChunkBuffer, stopStreamTracks } from "./audio";
+import { createCaptionSession, shouldAbortStart, shouldClearOnVoiceUpdate, speakerLabelForSource } from "./session";
 
 function activeSession() {
     const session = createCaptionSession();
@@ -74,9 +74,12 @@ describe("VoiceCaptions session lifecycle", () => {
         assert.ok(token);
         assert.equal(session.tryBeginChunk(token), false);
         session.togglePaused();
-        assert.ok(session.tryBeginChunk(token));
-        assert.ok(session.tryBeginChunk(token));
-        assert.equal(session.tryBeginChunk(token), false); // backlog cap
+        const resumed = session.token();
+        assert.ok(resumed);
+        assert.equal(session.tryBeginChunk(token), false);
+        assert.ok(session.tryBeginChunk(resumed));
+        assert.ok(session.tryBeginChunk(resumed));
+        assert.equal(session.tryBeginChunk(resumed), false); // backlog cap
     });
 });
 
@@ -130,5 +133,50 @@ describe("VoiceCaptions round 2 fixes", () => {
         const stream = { getTracks: () => [{ stop: () => stopped++ }, { stop: () => { throw new Error("already stopped"); } }, { stop: () => stopped++ }] };
         stopStreamTracks(stream);
         assert.equal(stopped, 2);
+    });
+});
+
+describe("VoiceCaptions privacy regression tests", () => {
+    it("clears retained transcripts after a stopped session leaves or changes voice", () => {
+        const session = activeSession();
+        session.stop();
+        assert.equal(session.isStartingOrActive(), false);
+        assert.equal(shouldClearOnVoiceUpdate("me", [{ userId: "me", channelId: null }], "123"), true);
+        assert.equal(shouldClearOnVoiceUpdate("me", [{ userId: "me", channelId: "456" }], "123"), true);
+        assert.equal(shouldClearOnVoiceUpdate("me", [{ userId: "me", channelId: "123" }], "123"), false);
+        assert.equal(shouldClearOnVoiceUpdate("me", [{ userId: "other", channelId: null }], "123"), false);
+    });
+
+    it("discards partial audio when cleared", () => {
+        const buffer = createChunkBuffer(4);
+        assert.equal(buffer.push(new Float32Array([1, 1])), null);
+        buffer.clear();
+        assert.equal(buffer.push(new Float32Array([2, 2])), null);
+        assert.deepEqual(buffer.push(new Float32Array([3, 3])), new Float32Array([2, 2, 3, 3]));
+    });
+
+    it("discards audio from before and during a pause", () => {
+        const buffer = createChunkBuffer(4);
+        assert.equal(buffer.push(new Float32Array([1, 1])), null);
+        buffer.setPaused(true);
+        assert.equal(buffer.push(new Float32Array([9, 9, 9, 9])), null);
+        buffer.setPaused(false);
+        assert.equal(buffer.push(new Float32Array([2, 2])), null);
+        assert.deepEqual(buffer.push(new Float32Array([3, 3])), new Float32Array([2, 2, 3, 3]));
+    });
+
+    it("discards results from before a pause even after resuming", () => {
+        const session = activeSession();
+        const token = session.token();
+        assert.ok(token && session.tryBeginChunk(token));
+        const epoch = session.currentEpoch();
+        session.togglePaused();
+        assert.equal(session.isCurrent(token), false);
+        session.togglePaused();
+        assert.equal(session.isCurrent(token), false);
+        assert.equal(session.currentEpoch(), epoch); // summaries of prior captions remain valid
+        session.endChunk();
+        const fresh = session.token();
+        assert.ok(fresh && session.tryBeginChunk(fresh) && session.isCurrent(fresh));
     });
 });

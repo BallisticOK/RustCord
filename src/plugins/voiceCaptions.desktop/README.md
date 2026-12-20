@@ -10,7 +10,9 @@ session transcript and optional catch-up summaries via Ollama.
   non-localhost helper addresses and refuses HTTP redirects, so a helper cannot bounce audio or
   transcripts to a remote server. Nothing is uploaded anywhere.
 - No audio is saved. The transcript and any catch-up summary live in memory only, and are cleared when you leave voice,
-  stop the plugin, or press Clear. Copying it is a separate explicit action.
+  stop the plugin, or press Clear. Leaving or switching voice channels also clears a retained
+  transcript after Stop. Pause and Clear discard partially buffered audio. Copying the transcript
+  is a separate explicit action.
 - Summaries use your local Ollama, the same as CatchMeUp. No API key is involved.
 
 ## Setup: local transcription helper

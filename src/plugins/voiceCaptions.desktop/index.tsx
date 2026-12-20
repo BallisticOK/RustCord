@@ -19,7 +19,7 @@ import definePlugin, { IconComponent, OptionType, PluginNative } from "@utils/ty
 import { Modal, openModal, SelectedChannelStore, showToast, useEffect, UserStore, useState } from "@webpack/common";
 
 import { Capture, startCapture, stopStreamTracks } from "./audio";
-import { createCaptionSession, shouldAbortStart, speakerLabelForSource } from "./session";
+import { createCaptionSession, shouldAbortStart, shouldClearOnVoiceUpdate, speakerLabelForSource } from "./session";
 
 const Native = RustCordNative.pluginHelpers.VoiceCaptions as PluginNative<typeof import("./native")>;
 const logger = new Logger("VoiceCaptions");
@@ -88,6 +88,7 @@ const settings = definePluginSettings({
 let lines: CaptionLine[] = [];
 let summary = "";
 let capture: Capture | null = null;
+let voiceChannelId: string | null = null;
 const session = createCaptionSession();
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach(listener => listener());
@@ -126,6 +127,7 @@ async function startCaptions() {
     const startVoiceChannelId = SelectedChannelStore.getVoiceChannelId();
     const generation = session.requestStart(source);
     if (generation === null) return; // already starting or active
+    voiceChannelId = startVoiceChannelId ?? null;
     notify();
     let stream: MediaStream | null = null;
     const aborted = () => !session.isStarting(generation)
@@ -182,12 +184,17 @@ function stopCaptions(clear = false) {
     session.stop();
     capture?.stop();
     capture = null;
-    if (clear) { lines = []; summary = ""; }
+    if (clear) {
+        lines = [];
+        summary = "";
+        voiceChannelId = null;
+    }
     notify();
 }
 
 function clearTranscript() {
     session.clear(); // in-flight chunks/summaries can no longer repopulate it
+    capture?.clearBuffer();
     lines = [];
     summary = "";
     notify();
@@ -246,7 +253,7 @@ function CaptionsPanel({ modalProps }: { modalProps: RenderModalProps; }) {
                 {!session.isActive()
                     ? <Button size="small" onClick={() => void startCaptions()}>Start captions</Button>
                     : <>
-                        <Button size="small" onClick={() => { session.togglePaused(); notify(); }}>{session.isPaused() ? "Resume" : "Pause"}</Button>
+                        <Button size="small" onClick={() => { capture?.setPaused(session.togglePaused()); notify(); }}>{session.isPaused() ? "Resume" : "Pause"}</Button>
                         <Button size="small" variant="dangerPrimary" onClick={() => stopCaptions()}>Stop</Button>
                     </>}
                 <Button size="small" variant="secondary" onClick={() => clearTranscript()}>Clear</Button>
@@ -319,11 +326,15 @@ export default definePlugin({
     },
 
     flux: {
-        // Leaving voice stops captioning and clears the transcript
+        // Leaving or moving voice stops captioning and clears retained transcripts, even when idle
         VOICE_STATE_UPDATES({ voiceStates }: { voiceStates: Array<{ userId: string; channelId?: string | null; }>; }) {
             const me = UserStore.getCurrentUser();
-            if ((session.isStartingOrActive() || capture) && voiceStates.some(state => state.userId === me?.id && !state.channelId))
+            if (shouldClearOnVoiceUpdate(me?.id, voiceStates, voiceChannelId)) {
                 stopCaptions(true);
+            } else if (session.isStartingOrActive() || lines.length || summary) {
+                const ownState = voiceStates.find(state => state.userId === me?.id);
+                if (ownState?.channelId) voiceChannelId = ownState.channelId;
+            }
         }
     },
 

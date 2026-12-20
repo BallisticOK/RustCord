@@ -62,6 +62,42 @@ export function encodeWavBase64(samples: Float32Array, sampleRate = TARGET_SAMPL
 
 export interface Capture {
     stop(): void;
+    clearBuffer(): void;
+    setPaused(paused: boolean): void;
+}
+
+// Keep audio from before a clear or during a pause out of the next chunk.
+export function createChunkBuffer(chunkLength: number) {
+    let pending: Float32Array[] = [];
+    let pendingLength = 0;
+    let paused = false;
+
+    function clear() {
+        pending = [];
+        pendingLength = 0;
+    }
+
+    return {
+        clear,
+        setPaused(value: boolean) {
+            paused = value;
+            clear();
+        },
+        push(input: Float32Array): Float32Array | null {
+            if (paused) return null;
+            pending.push(new Float32Array(input));
+            pendingLength += input.length;
+            if (pendingLength < chunkLength) return null;
+            const merged = new Float32Array(pendingLength);
+            let offset = 0;
+            for (const part of pending) {
+                merged.set(part, offset);
+                offset += part.length;
+            }
+            clear();
+            return merged;
+        }
+    };
 }
 
 export function stopStreamTracks(stream: { getTracks(): Array<{ stop(): void; }>; }) {
@@ -77,56 +113,49 @@ export function startCapture(
     onChunk: (wavBase64: string) => void,
     onError: (error: unknown) => void
 ): Capture {
-    const context = new AudioContext();
-    let source: MediaStreamAudioSourceNode;
-    let processor: ScriptProcessorNode;
-    try {
-        source = context.createMediaStreamSource(stream);
-        // ScriptProcessorNode is deprecated but still the simplest reliable tap in Electron
-        processor = context.createScriptProcessor(4096, 1, 1);
-    } catch (e) {
+    let context: AudioContext | undefined;
+    let source: MediaStreamAudioSourceNode | undefined;
+    let processor: ScriptProcessorNode | undefined;
+    let stopped = false;
+
+    function stop() {
+        if (stopped) return;
+        stopped = true;
+        if (processor) processor.onaudioprocess = null;
         stopStreamTracks(stream);
-        void context.close().catch(() => {});
+        try { processor?.disconnect(); } catch { /* already disconnected */ }
+        try { source?.disconnect(); } catch { /* already disconnected */ }
+        if (context) void context.close().catch(() => {});
+    }
+
+    try {
+        context = new AudioContext();
+        const sampleRate = context.sampleRate;
+        const buffer = createChunkBuffer(sampleRate * chunkSeconds);
+        source = context.createMediaStreamSource(stream);
+        processor = context.createScriptProcessor(4096, 1, 1);
+        processor.onaudioprocess = event => {
+            if (stopped) return;
+            try {
+                const merged = buffer.push(event.inputBuffer.getChannelData(0));
+                if (!merged || rms(merged) < 0.008) return;
+                onChunk(encodeWavBase64(resample(merged, sampleRate)));
+            } catch (e) {
+                onError(e);
+            }
+        };
+        source.connect(processor);
+        processor.connect(context.destination);
+        return {
+            stop() {
+                buffer.clear();
+                stop();
+            },
+            clearBuffer: buffer.clear,
+            setPaused: buffer.setPaused
+        };
+    } catch (e) {
+        stop();
         throw e;
     }
-    let pending: Float32Array[] = [];
-    let pendingLength = 0;
-    const chunkLength = context.sampleRate * chunkSeconds;
-
-    processor.onaudioprocess = event => {
-        try {
-            const input = event.inputBuffer.getChannelData(0);
-            pending.push(new Float32Array(input));
-            pendingLength += input.length;
-            if (pendingLength < chunkLength) return;
-
-            const merged = new Float32Array(pendingLength);
-            let offset = 0;
-            for (const part of pending) {
-                merged.set(part, offset);
-                offset += part.length;
-            }
-            pending = [];
-            pendingLength = 0;
-
-            // Rough voice activity gate so silence and faint game noise are not transcribed
-            if (rms(merged) < 0.008) return;
-            onChunk(encodeWavBase64(resample(merged, context.sampleRate)));
-        } catch (e) {
-            onError(e);
-        }
-    };
-
-    source.connect(processor);
-    processor.connect(context.destination);
-
-    return {
-        stop() {
-            processor.onaudioprocess = null;
-            processor.disconnect();
-            source.disconnect();
-            stopStreamTracks(stream);
-            void context.close().catch(() => {});
-        }
-    };
 }
