@@ -60,6 +60,7 @@ adb('install', '-r', apk);
 shell(`pm clear ${app}`);
 adb('logcat', '-c');
 shell(`am start -W -n ${activity}`);
+await waitFor('app in front', isInFront, 20);
 screenshot('0-loading');
 
 await test('first start downloads RustCord and opens Discord', async () => {
@@ -87,6 +88,8 @@ if (page) {
         const log = adb('logcat', '-d', '-s', 'RustCord:V').toString();
         check(log.includes('[BUILD INFO]'), 'Discord did not log anything');
         check(!log.includes('WebRTC is not supported'), log.match(/WebRTC is not supported[^@]*/)?.[0]);
+        const broken = log.match(/Patch by RustCordPocket[^@]*/)?.[0];
+        check(!broken, broken);
     });
     await test('styles are in the page', async () => {
         const size = await page.evaluate('document.getElementById("rustcord-android-css")?.textContent.length ?? 0');

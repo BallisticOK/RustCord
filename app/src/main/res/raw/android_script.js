@@ -3,7 +3,7 @@
     const {
         Webpack: { findLazy, onceReady, Common },
         Components: { Button, Flex, WebsiteIcon },
-        Plugins: { plugins }
+        Plugins: { addPatch, plugins }
     } = RustCord;
     const native = RustCordAndroidNative;
 
@@ -29,6 +29,15 @@
         Icon: WebsiteIcon,
         Component: PocketSettings
     });
+
+    // Discord allows voice and video in "Chrome" but not in "Chrome Mobile", although both work the same
+    addPatch({
+        find: 'indexOf("OculusBrowser")',
+        replacement: {
+            match: /"Chrome"===(\i\(\)\.name)/g,
+            replace: '"Chrome"===$1?.replace(" Mobile","")'
+        }
+    }, "RustCordPocket");
 
     RustCordNative.quickCss.openEditor = async () => native.openQuickCss(await RustCordNative.quickCss.get());
 
