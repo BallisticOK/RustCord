@@ -9,7 +9,7 @@ session transcript and optional catch-up summaries via Ollama.
 - Audio is sent only to a transcription helper running on `127.0.0.1` — the plugin refuses
   non-localhost helper addresses and refuses HTTP redirects, so a helper cannot bounce audio or
   transcripts to a remote server. Nothing is uploaded anywhere.
-- No audio is saved. The transcript lives in memory only, and is cleared when you leave voice,
+- No audio is saved. The transcript and any catch-up summary live in memory only, and are cleared when you leave voice,
   stop the plugin, or press Clear. Copying it is a separate explicit action.
 - Summaries use your local Ollama, the same as CatchMeUp. No API key is involved.
 

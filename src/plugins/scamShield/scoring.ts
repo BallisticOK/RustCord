@@ -229,3 +229,17 @@ export function shouldReassessDismissed(
     if (dismissedFingerprint === undefined) return false;
     return dismissedFingerprint !== messageFingerprint(content, attachmentNames);
 }
+
+// Every edited message is reassessed, not just dismissed ones, so a benign
+// message edited into a high-risk scam still notifies. Unchanged content
+// (embed loads, reactions) and unchanged dismissals are skipped to avoid spam.
+export function shouldAssessEdit(
+    lastAssessedFingerprint: string | undefined,
+    dismissedFingerprint: string | undefined,
+    content: string,
+    attachmentNames: string[] = []
+): boolean {
+    const fingerprint = messageFingerprint(content, attachmentNames);
+    if (dismissedFingerprint === fingerprint) return false;
+    return lastAssessedFingerprint !== fingerprint;
+}
